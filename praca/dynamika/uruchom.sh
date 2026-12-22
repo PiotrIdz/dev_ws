@@ -10,8 +10,11 @@ export ROS_HOME="$run/ros" GZ_HOMEDIR="$run/gz"
 mkdir -p "$ROS_HOME" "$GZ_HOMEDIR"
 echo "Log symulacji w $run/gazebo.log"
 output="praca/dynamika/${1:-seria}"
+duration=${2:-1.5}
+python3 -c 'import sys; sys.exit(0 if 0.3 <= float(sys.argv[1]) <= 1.5 else "Wymagany czas 0.3 do 1.5 s")' "$duration"
 mkdir "$output"
-setsid ros2 launch rws_1 launch_sim.launch.py gz_extra_args:=-s > "$run/gazebo.log" 2>&1 &
+printf "%s\n" "$duration" > "$output/czas_s.txt"
+setsid ros2 launch rws_1 launch_sim.launch.py gz_extra_args:=-s time_to_goal:="$duration" > "$run/gazebo.log" 2>&1 &
 pid=$!
 trap 'kill -INT -- "-$pid" 2>/dev/null || true' EXIT
 until grep -q "Configured and activated rws_trajectory_controller" "$run/gazebo.log"; do

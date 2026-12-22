@@ -95,3 +95,26 @@ We wszystkich 12 próbach czas regulacji mieścił się między 1,513 a 1,520 s.
 Dwukrotny wzrost amplitudy przy zachowaniu tego samego czasu ruchu wiązał się z około dwukrotnym wzrostem błędu nadążania. Po podzieleniu RMS przez amplitudę otrzymałem około 2,93% w każdym z czterech wariantów. Dla liniowej referencji przejście od 10% do 90% zajmuje 0,8 × 1,5 s, czyli 1,2 s. Zmierzone czasy narastania są bliskie tej wartości. Wynik zależy więc w dużej mierze od zadanego przebiegu trajektorii i interfejsu pozycyjnego. Nie pozwala wyznaczyć dynamiki fizycznego silnika.
 
 W badanej konfiguracji odstęp między kolejnymi decyzjami algorytmu wizyjnego wynosi 1,8 s. Od tego odstępu do najdłuższego zmierzonego czasu regulacji pozostaje 0,28 s. Część tego czasu zajmuje przekazanie komendy i rozpoczęcie ruchu. W badaniu zamkniętej pętli trzeba sprawdzić, czy klatka wykorzystana do kolejnej decyzji pochodzi jeszcze z fazy ruchu.
+
+### Wpływ czasu trajektorii na błąd nadążania
+
+W pierwszej serii wraz z amplitudą zmieniała się prędkość zadana. Aby sprawdzić, czy podobny błąd wystąpi przy różnych amplitudach i tej samej prędkości, skróciłem czas trajektorii z 1,5 do 0,75 s. Zachowałem kolejność ruchów, kąty oraz liczbę powtórzeń. Dla każdej osi i amplitudy wykonałem po trzy ruchy z pozycji zerowej. Tabela zawiera średnie z tych powtórzeń. RMS obliczyłem w przedziale od początku zmiany referencji przez zadany czas trajektorii.
+
+| Oś | Kąt [rad] | Czas zadany [s] | Prędkość zadana [rad/s] | Narastanie 10–90% [s] | Wejście w pasmo ±2% do końca obserwacji [s] | RMS [mrad] |
+|---|---:|---:|---:|---:|---:|---:|
+| Azymut | 0,1 | 0,75 | 0,133 | 0,600 | 0,800 | 5,721 |
+| Azymut | 0,2 | 0,75 | 0,267 | 0,600 | 0,800 | 11,450 |
+| Elewacja kamery | 0,1 | 0,75 | 0,133 | 0,604 | 0,801 | 5,717 |
+| Elewacja kamery | 0,2 | 0,75 | 0,267 | 0,604 | 0,800 | 11,439 |
+
+![Błąd nadążania przy jednakowej prędkości zadanej](dynamika/porownanie.png)
+
+Rys. 4. Różnica między referencją a położeniem odczytanym w Gazebo dla prędkości zadanej 0,133 rad/s. Każdy kolor obejmuje trzy powtórzenia. Źródło własne.
+
+Po skróceniu czasu trajektorii o połowę czas narastania zmalał z około 1,2 do 0,6 s. W obu seriach odpowiada to czasowi przejścia liniowej referencji między progami pomiarowymi. Przy stałej amplitudzie RMS wzrósł około 1,95 raza. Natomiast dla jednakowej prędkości zadanej na obu osiach błąd w środkowej części ruchu wynosił około 6 mrad mimo dwukrotnej różnicy amplitud. RMS całego ruchu wynosił odpowiednio około 5,72 i 5,86 mrad. W krótszej próbie początkowe narastanie błędu zajmowało większą część okna obliczeń.
+
+Między 40% a 80% amplitudy obliczyłem iloraz mediany błędu i nachylenia referencji. Dla wszystkich wariantów średnie z trzech powtórzeń mieściły się w granicach 44,85–45,33 ms. Taką samą różnicę położeń dałoby przesunięcie liniowej referencji w czasie o około 45 ms. Na podstawie samego odcinka liniowego nie można rozróżnić czystego opóźnienia i bezwładności układu. Po zatrzymaniu referencji błąd zanikał stopniowo.
+
+W seriach wystąpiły odpowiednio 52 i 50 powtórzeń znacznika czasu. Po pozostawieniu tylko pierwszej lub tylko ostatniej próbki dla każdego znacznika największa zmiana RMS względem pełnego zapisu wyniosła 0,011 mrad. Ten sposób traktowania powtórzeń nie zmienia wniosku o wzroście błędu przy szybszym ruchu.
+
+Każdy czas trajektorii sprawdziłem w osobnym uruchomieniu symulatora, w stałej kolejności prób. Powtórzenia opisują powtarzalność w obrębie sesji. Wspólna prędkość wystąpiła tylko dla jednej pary wariantów. Wyniki dotyczą dodatnich ruchów modelu z interfejsem pozycyjnym. Nie wystarczają do oceny rzeczywistych napędów ani do ustalenia, który czas ruchu daje mniejszy błąd na obrazie kamery.

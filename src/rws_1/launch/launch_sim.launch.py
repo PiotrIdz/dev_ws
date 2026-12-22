@@ -77,6 +77,7 @@ def generate_launch_description():
         SetEnvironmentVariable(
             'RWS_TRIAL_TARGET', marker, condition=IfCondition(show_markers),
         ),
+        DeclareLaunchArgument('time_to_goal', default_value='1.5'),
         DeclareLaunchArgument('gz_extra_args', default_value='--render-engine-gui ogre'),
         rsp,
         gazebo,
@@ -101,7 +102,9 @@ def generate_launch_description():
         ),
         Node(
             package='rws_control', executable='gimbal_controller',
-            parameters=[sim_time, {'min_delta_rad': ParameterValue(
+            parameters=[sim_time, {'time_to_goal': ParameterValue(
+                LaunchConfiguration('time_to_goal'), value_type=float,
+            ), 'min_delta_rad': ParameterValue(
                 IfElseSubstitution(center_marker, '0.001', '0.01'), value_type=float,
             )}],
         ),
