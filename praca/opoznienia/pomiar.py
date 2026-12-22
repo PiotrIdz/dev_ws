@@ -1,0 +1,124 @@
+"""Rejestracja zamkniętej pętli kamery w izolowanej symulacji."""
+from collections import deque
+import csv
+from math import hypot, nan, sqrt
+from pathlib import Path
+import sys
+import time
+
+import cv2
+import rclpy
+from geometry_msgs.msg import Vector3
+from camera_markers import marker_center
+from center_camera import CenterCamera
+
+
+def stamp(msg):
+    return msg.header.stamp.sec*10**9 + msg.header.stamp.nanosec
+
+
+class Pilot(CenterCamera):
+    def __init__(self, path, block):
+        super().__init__()
+        self.frames = deque(maxlen=32)
+        self.states = deque(maxlen=100)
+        self.files = []
+        self.block = block
+        self.record = False
+        for key, columns in [
+            ('obrazy', 'ns du dv'),
+            ('stany', 'ns yaw pitch'),
+            ('decyzje', 'ns obraz_ns stan_ns du dv wynik zad_yaw zad_pitch'),
+        ]:
+            stream = (path / f'{key}_{block}.csv').open('x')
+            self.files.append(stream)
+            writer = csv.writer(stream, lineterminator='\n')
+            writer.writerow(('proba odchylenie_rad wiek_ms '+columns).split())
+            setattr(self, key, writer)
+
+    def now(self):
+        return self.get_clock().now().nanoseconds
+
+    def on_image(self, msg):
+        if msg.encoding != 'rgb8':
+            raise ValueError(msg.encoding)
+        center = marker_center(msg, self.marker)
+        du, dv = (nan, nan) if center is None else center - [msg.width//2, msg.height//2]
+        self.frames.append((stamp(msg), msg, du, dv))
+        if self.record:
+            self.obrazy.writerow([*self.trial, stamp(msg), du, dv])
+
+    def on_joints(self, msg):
+        super().on_joints(msg)
+        self.joint_ns = stamp(msg)
+        yaw = self.joints['turret_yaw_joint']
+        pitch = self.joints['sensor_pitch_joint']
+        self.states.append((self.joint_ns, yaw, pitch))
+        if self.record:
+            self.stany.writerow([*self.trial, self.joint_ns, yaw, pitch])
+
+    def step(self):
+        # Zamiast timera klasy bazowej używam terminów względem początku próby.
+        pass
+
+    def wait(self, condition):
+        limit = time.monotonic()+60
+        while not condition():
+            if time.monotonic() > limit:
+                raise TimeoutError('Brak postępu symulacji lub sygnałów')
+            rclpy.spin_once(self, timeout_sec=.1)
+
+    def run(self):
+        self.wait(lambda: self.info is not None and len(self.frames) >= 15
+                  and self.states and self.command.get_subscription_count() and self.now() > 0)
+        print('CameraInfo', list(self.info.k), flush=True)
+        if self.info.width != 1280 or self.info.height != 720 or self.marker != 'middle':
+            raise ValueError('Niezgodna konfiguracja kamery')
+        order = [(0.1, 0), (0.2, 200), (0.1, 300), (0.2, 0), (0.1, 200), (0.2, 300)]
+        offset = 2*(self.block-1)
+        for i, (angle, age) in enumerate(order[offset:]+order[:offset], 1):
+            self.trial = (i, angle, age)
+            # Przybliżone ustawienie centralne dla turkusowego znacznika przy spawn_z=0.
+            yaw, pitch = .010-angle/sqrt(2), .139-angle/sqrt(2)
+            self.command.publish(Vector3(x=yaw, y=0., z=pitch))
+            ready = self.now()+2600000000
+            self.wait(lambda: self.now() >= ready)
+            if hypot(self.states[-1][1]-yaw, self.states[-1][2]-pitch) > .0005:
+                raise ValueError('Nieosiągnięta pozycja początkowa')
+            for ns, _, du, dv in self.frames:
+                self.obrazy.writerow([*self.trial, ns, du, dv])
+            for state in self.states:
+                self.stany.writerow([*self.trial, *state])
+            self.record = True
+            self.centered = False
+            start = self.now()
+            for k in range(7):
+                self.wait(lambda: self.now() >= start+k*1800000000)
+                now = self.now()
+                ns, self.image, du, dv = max(
+                    (f for f in self.frames if f[0] <= now-age*1000000), key=lambda f:f[0])
+                if now-ns > (age+150)*1000000:
+                    raise ValueError('Zbyt stara klatka w buforze')
+                cmd = super().step()
+                status = 'korekta' if cmd else ('pasmo' if self.centered else 'brak')
+                self.decyzje.writerow([*self.trial, now, ns, self.joint_ns, du, dv, status,
+                                       cmd.x if cmd else '', cmd.z if cmd else ''])
+                print(self.trial, k, 'wiek', (now-ns)/1e6, 'px', round(hypot(du,dv), 2),
+                      status, flush=True)
+            self.wait(lambda: self.frames[-1][0] >= start+12000000000)
+            self.record = False
+            for stream in self.files:
+                stream.flush()
+
+
+if __name__ == '__main__':
+    cv2.setNumThreads(1)
+    rclpy.init()
+    node = Pilot(Path(sys.argv[1]), int(sys.argv[2]))
+    try:
+        node.run()
+    finally:
+        for stream in node.files:
+            stream.close()
+        node.destroy_node()
+        rclpy.try_shutdown()

@@ -141,3 +141,46 @@ We wszystkich czterech warunkach bezwzględna różnica RMS między serią B a �
 Sprawdziłem również pierwsze 100 ms po zakończeniu rampy. Dla elewacji o 0,2 rad średni błąd bezwzględny w B był mniejszy o 0,238 mrad od średniej z A1 i A2, gdy za koniec rampy przyjąłem pierwszą próbkę osiągającą poziom docelowy z tolerancją 0,000001 rad. Po wyznaczeniu tej chwili z prostej dopasowanej do środkowej części referencji (20–80% amplitudy) różnica zmalała do 0,005 mrad. Wynik w krótkim oknie zależy więc od synchronizacji. Nie ma podstaw, aby przypisać tę poprawę dociążeniu.
 
 W badanym zakresie nie wykazałem wyraźnego wpływu łącznej zmiany masy i bezwładności na dokładność odwzorowania trajektorii. Użyłem interfejsu pozycyjnego i nie mierzyłem momentu napędowego. Podobne kąty mogą wymagać różnych momentów. Jedna sesja z większym obciążeniem nie pozwala potwierdzić równoważności wariantów ani oddzielić wpływu masy od wpływu bezwładności.
+
+## 6. Pilotaż wpływu wieku obrazu na centrowanie znacznika
+
+### 6.1. Pytanie badawcze i metoda
+
+Czy przy tym samym czasie trajektorii i okresie korekty wybór starszego obrazu zmienia czas potrzebny do wycentrowania nieruchomego znacznika? Szczególnie istotna jest pierwsza decyzja po rozpoczęciu ruchu. Wtedy bieżące ustawienie kamery może już różnić się od ustawienia, przy którym powstał analizowany obraz. Zagadnienie zmiennych opóźnień w sterowaniu wizyjnym omawiają [Bengtsson, Haage i Johansson (2002)](https://doi.org/10.1016/S1474-6670(17)33946-0). W tym doświadczeniu badam nieruchomy znacznik i prosty wybór klatki z bufora.
+
+Wiek obrazu wyznaczyłem jako różnicę między wskazaniem zegara symulacji na początku decyzji i znacznikiem czasu z nagłówka komunikatu Image. Przyjąłem interpretację nagłówka zgodną z [definicją komunikatu w ROS 2 Jazzy](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/Image.msg). Czas ten nie obejmuje obliczeń wykonywanych po wyborze klatki. Osobno rejestrowałem czas pomiaru położenia przegubów.
+
+Porównałem najnowszą dostępną klatkę z najnowszą dostępną klatką w wieku co najmniej 200 lub 300 ms. Poziomy dobrałem wstępnie na podstawie przebiegów z serii 02. Nie są to opóźnienia zmierzone na fizycznym stanowisku. Kamera obserwowała ten sam turkusowy znacznik. Dwa nominalne początkowe odchylenia w przestrzeni przegubów, 0,1 i 0,2 rad, rozłożyłem równomiernie na obie osie. Podstawę ustawiłem na wysokości 0 m, tak jak w teście projekcji. W trzech uruchomieniach symulatora wykonałem po sześć prób w cyklicznie zmienionej kolejności. Każda trwała 12 s czasu symulacji i obejmowała siedem decyzji co 1,8 s. Czas trajektorii pozostawiłem równy 1,5 s.
+
+Za czas centrowania przyjąłem początek pierwszego odcinka trwającego co najmniej 1,8 s, w którym na kolejnych odebranych obrazach odległość środka znacznika od punktu głównego nie przekraczała 4 px. Brak detekcji lub odstęp między klatkami powyżej dwóch nominalnych okresów obrazu przerywał potwierdzanie. Położenie na wszystkich odebranych klatkach oceniałem tym samym detektorem co w sterowniku, niezależnie od wyboru klatki w buforze. Końcowy błąd kątowy obliczyłem z geometrii oraz położeń przegubów w ostatniej sekundzie. Nie dysponowałem osobnym odczytem pozy kamery z silnika symulacji.
+
+### 6.2. Wyniki pilotażu
+
+W 18 próbach zarejestrowałem 126 decyzji i 6434 klatki w oknach obserwacji. Na każdej odebranej klatce detektor znalazł znacznik. Wiek najnowszego dostępnego obrazu wynosił od 17 do 49 ms. Dla minimalnego wieku 200 ms uzyskałem od 201 do 232 ms, a dla 300 ms od 300 do 329 ms. Zakresy nie pokrywały się. Przed pierwszym ruchem przy każdym odchyleniu początkowym wynik detekcji był zbliżony we wszystkich wariantach wieku, odpowiednio około 114 i 230 px.
+
+| Odchylenie [rad] | Wybór obrazu | Mediana czasu [s] | Zakres czasu [s] | Mediana liczby poleceń | Mediana końcowego błędu [px] |
+|---|---|---:|---:|---:|---:|
+| 0,1 | najnowszy | 1,511 | 1,505–1,532 | 1 | 2,33 |
+| 0,1 | ≥ 200 ms | 1,544 | 1,505–1,578 | 1 | 2,33 |
+| 0,1 | ≥ 300 ms | 4,911 | 4,744–6,744 | 3 | 0,56 |
+| 0,2 | najnowszy | 2,368 | 2,333–2,398 | 2 | 0,06 |
+| 0,2 | ≥ 200 ms | 4,143 | 4,120–4,166 | 2 | 0,15 |
+| 0,2 | ≥ 300 ms | 4,976 | 4,963–5,071 | 3 | 0,73 |
+
+![Błąd na kolejnych obrazach dla sześciu warunków doświadczenia](opoznienia/seria_01/przebiegi.png)
+
+Rys. 6. Błąd centrowania na bieżących klatkach. Każda linia przedstawia jedną próbę. Zielone pole oznacza pasmo tolerancji. Skala pionowa jest liniowa do 4 px i logarytmiczna powyżej tej wartości. Źródło własne, Python i Matplotlib.
+
+Przy odchyleniu 0,2 rad i minimalnym wieku 200 ms we wszystkich trzech blokach podczas drugiej decyzji sterownik uznał położenie za wystarczająco dokładne. Na dwóch obrazach sąsiadujących w czasie z tą decyzją błąd przekraczał jednak 4 px. W pierwszym bloku wybrany obraz miał 231 ms, a stan przegubów 5 ms. Błąd na wybranym obrazie wynosił 3,24 px. Klatki kontrolne wskazały 5,67 i 5,70 px. Kolejne polecenie wysłano dopiero po upływie następnego okresu decyzji. Liczba poleceń pozostała taka sama jak dla najnowszego obrazu. Różnica median czasu wyniosła 1,775 s.
+
+Przy odchyleniu 0,1 rad i minimalnym wieku 300 ms we wszystkich blokach wystąpiła odwrotna sytuacja. Sterownik zlecił ruch, chociaż obie klatki kontrolne wskazywały błąd poniżej 4 px. Kamera ponownie wyszła poza pasmo przed potwierdzeniem centrowania. W tym wariancie końcowy błąd był mniejszy niż przy najnowszym obrazie, jednak osiągnięcie wyniku trwało dłużej. Przy odchyleniu 0,2 rad i wieku co najmniej 300 ms sama zgodność decyzji o przekroczeniu progu nie gwarantowała prawidłowej wielkości korekty. W bloku 1 wybrana klatka wskazywała 17,97 px wobec około 5,6 px na klatkach kontrolnych.
+
+### 6.3. Ograniczenia i decyzja o dalszych badaniach
+
+W każdej próbie potwierdziłem centrowanie przed końcem obserwacji. Po potwierdzeniu nie odnotowałem kolejnego wyjścia poza pasmo. W jednej próbie przy odchyleniu 0,1 rad i wieku co najmniej 300 ms przerwa w rejestracji wpłynęła na wyznaczony czas. Po zwiększeniu dopuszczalnej luki do 100 ms wynik zmienił się z 6,744 na 4,533 s, a mediana tego wariantu z 4,911 na 4,744 s. W pozostałych 17 próbach czasy się nie zmieniły. Wartość podstawową zachowałem zgodnie z przyjętym wcześniej kryterium.
+
+W ostatniej sekundzie różnica między położeniem środka znacznika z rzutu geometrycznego i z detekcji wynosiła około 0,65–0,81 px. Z tego względu różnic rzędu setnych części piksela nie interpretuję jako potwierdzenia dokładności bezwzględnej. Wyniki dotyczą jednego znacznika, jednego kierunku początkowego odchylenia i trzech powtórzeń każdego warunku. Zmierzone czasy obejmują działanie konkretnego sterownika z okresem decyzji 1,8 s. Nie wyznaczają uniwersalnej granicy stabilności.
+
+W badaniu głównym warto sprawdzić, czy zależność utrzyma się po zmianie fazy początku próby względem zegarów kamery i sterownika. Do weryfikacji pozostaje również pomiar orientacji bezpośrednio w symulatorze. Pilotaż wskazuje, że końcowy błąd sam w sobie nie opisuje kosztu dodatkowego ruchu ani oczekiwania na kolejną decyzję.
+
+[Dane, procedura i skrypty analizy](opoznienia/README.md) · [Literatura](Literatura.md)

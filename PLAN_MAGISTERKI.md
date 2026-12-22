@@ -1,5 +1,7 @@
 # Plan badań do pracy magisterskiej
 
+Por. [pilotaż i instrukcja odtworzenia](praca/opoznienia/README.md), [materiały do nauki](praca/Nauka.md), [bibliografia](praca/Literatura.md).
+
 ## Wybrany problem
 
 Proponowany temat pracy „Wpływ wieku obrazu na czas i dokładność centrowania nieruchomego znacznika przez dwuosiowy gimbal w środowisku Gazebo”.

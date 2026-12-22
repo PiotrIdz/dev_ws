@@ -75,8 +75,10 @@ class CenterCamera(Node):
         yaw, gun, pitch = (self.joints[name] for name in names)
         yaw -= math.atan2(du, fx)
         pitch -= math.atan2(dv, fy)
-        self.command.publish(Vector3(x=yaw, y=gun, z=pitch))
+        command = Vector3(x=yaw, y=gun, z=pitch)
+        self.command.publish(command)
         self.get_logger().info(f'{self.marker}: błąd {error:.1f} px')
+        return command
 
 
 def main():

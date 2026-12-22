@@ -19,6 +19,7 @@ def generate_launch_description():
     spawn_z = LaunchConfiguration('spawn_z')
     show_markers = LaunchConfiguration('show_markers')
     center_marker = LaunchConfiguration('center_marker')
+    pilot = LaunchConfiguration('camera_pilot')
     marker = LaunchConfiguration('marker')
     overlay_mode = LaunchConfiguration('overlay_mode')
     marker_model = os.path.join(share, 'worlds', 'camera_markers.sdf')
@@ -69,6 +70,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value=os.path.join(share, 'worlds', 'empty.world')),
         DeclareLaunchArgument('spawn_z', default_value='0.1'),
+        DeclareLaunchArgument('camera_pilot', default_value='false'),
         DeclareLaunchArgument('center_marker', default_value='false'),
         DeclareLaunchArgument('show_markers', default_value=center_marker),
         DeclareLaunchArgument(
@@ -88,7 +90,7 @@ def generate_launch_description():
         bridge,
         controllers,
         Node(
-            package='rws_1', executable='camera_preview.py',
+            package='rws_1', executable='camera_preview.py', condition=UnlessCondition(pilot),
             parameters=[sim_time, {
                 'overlay_mode': overlay_mode, 'marker': marker, 'marker_model': marker_model,
                 'spawn_z': ParameterValue(spawn_z, value_type=float),
@@ -100,7 +102,8 @@ def generate_launch_description():
         ),
         Node(
             package='rws_1', executable='center_camera.py',
-            parameters=[sim_time, {'marker': marker}], condition=IfCondition(center_marker),
+            parameters=[sim_time, {'marker': marker}],
+            condition=IfCondition(IfElseSubstitution(pilot, 'false', center_marker)),
         ),
         Node(
             package='rws_control', executable='gimbal_controller',
