@@ -1,0 +1,2 @@
+sim_start_s,flight_s,yaw_rad,launcher_pitch_rad,camera_pitch_rad,outcome,contact_entity,x_world_m,y_world_m,z_world_m,trajectory_samples,target,target_x_m,target_y_m,target_z_m,camera_axis_error_rad,plane_status,plane_dy_m,plane_dz_m,plane_error_m
+11.466,0.374,-0.2999325263,-2.120747752e-09,0.1214198113,contact,"default::ground_plane::link::collision",5.556351792,-1.718374453,0,20,near,3,-1.35,1.05,0.001225605003,crossed,0.4222107686,-0.4710182294,0.6325504767

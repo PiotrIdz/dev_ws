@@ -1,0 +1,36 @@
+---
+controller_manager:
+  ros__parameters:
+    update_rate: 200
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    rws_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+rws_trajectory_controller:
+  ros__parameters:
+    joints:
+      - turret_yaw_joint
+      - gun_pitch_joint
+      - sensor_pitch_joint
+
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+    # PID – do dopracowania
+    gains:
+      turret_yaw_joint: {p: 40.0, i: 0.0, d: 2.0}
+      gun_pitch_joint: {p: 250.0, i: 0.0, d: 15.0}
+      sensor_pitch_joint: {p: 80.0, i: 0.0, d: 5.0}
+
+    constraints:
+      goal_time: 10.0
+      stopped_velocity_tolerance: 0.2
+      turret_yaw_joint: {trajectory: 1.0, goal: 0.5}
+      gun_pitch_joint: {trajectory: 1.0, goal: 0.5}
+      sensor_pitch_joint: {trajectory: 1.0, goal: 0.5}

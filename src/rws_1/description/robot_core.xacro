@@ -1,0 +1,398 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"  >
+
+  <!-- materials -->
+    
+  <material name="mat_black">
+    <color rgba="0.08 0.08 0.08 1.0"/>
+  </material>
+
+  <material name="mat_gray">
+    <color rgba="0.35 0.35 0.35 1.0"/>
+  </material>
+
+  <material name="mat_green">
+    <color rgba="0.12 0.18 0.12 1.0"/>
+  </material>
+
+  <material name="mat_blue">
+    <color rgba="0.10 0.20 0.70 1.0"/>
+  </material>
+
+
+  <xacro:property name="camera_offset" value="0.14 0 -0.04"/>
+  <xacro:property name="muzzle_offset" value="1.32 0 0"/>
+  <link name="world"/>
+
+  <!-- =========================Base pedestal + ring======================== -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.12" rpy="0 0 0"/>    
+      <mass value="50.0"/>
+      <inertia ixx="0.74" ixy="0" ixz="0"
+              iyy="0.74" iyz="0"
+              izz="1"/>
+    </inertial>
+
+    <!-- lower column -->
+    <visual>
+      <origin xyz="0 0 0.1" rpy="0 0 0"/>
+      <geometry>
+          <cylinder radius="0.16" length="0.2"/>
+      </geometry>
+      <material name="mat_gray"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.10" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.16" length="0.20"/>
+      </geometry>
+    </collision>
+
+    <!-- upper ring -->
+    <visual>
+      <origin xyz="0 0 0.22" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.3" length="0.04"/>
+      </geometry>
+      <material name="mat_gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.24" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.30" length="0.08"/>
+      </geometry>
+    </collision>
+
+  </link>
+
+  <joint name="world_to_base" type="fixed">
+      <parent link="world"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- =========================Rotating turret body (yaw)======================== -->
+  <link name="turret_link">
+    <inertial>
+      <origin xyz="0 0 0.22" rpy="0 0 0"/>
+      <mass value="50.0"/>
+      <inertia ixx="1.848" ixy="0" ixz="0"
+                iyy="1.933" iyz="0"
+                izz="2.168"/>
+    </inertial>
+
+      <!-- main body ring -->
+    <visual>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.3" length="0.04"/></geometry>
+      <material name="mat_green"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.3" length="0.04"/></geometry>
+    </collision>
+
+    <!-- main body right -->
+    <visual>
+      <origin xyz="0 0.2 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.52 0.1 0.4"/></geometry>
+      <material name="mat_green"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.2 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.52 0.1 0.4"/></geometry>
+    </collision>
+
+    <!-- main body left -->
+    <visual>
+      <origin xyz="0 -0.2 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.52 0.1 0.4"/></geometry>
+      <material name="mat_green"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.2 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.52 0.1 0.4"/></geometry>
+    </collision>
+
+  </link>
+
+  <!-- Turret jaw joint -->
+  <joint name="turret_yaw_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="turret_link"/>
+    <!-- axis passes through turret centerline -->
+    <origin xyz="0 0 0.24" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="70.0" velocity="1.5"/>
+    <dynamics damping="0.9" friction="0.25"/>
+  </joint>
+
+  <!-- ========================= Cradle ======================== -->
+  <link name="cradle_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="40.0"/>
+      <inertia ixx="0.195" ixy="0" ixz="0"
+               iyy="0.567" iyz="0"
+               izz="0.695"/>
+    </inertial>
+
+    <!-- mantlet -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.4 0.22 0.1"/></geometry>
+      <material name="mat_gray"/>
+    </visual>
+
+    <!-- rotation pin left -->
+    <visual>
+      <origin xyz="0 0.18 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.14"/></geometry>
+      <material name="mat_gray"/>
+    </visual>
+    <!-- rotation pin right-->
+    <visual>
+      <origin xyz="0 -0.22 0" rpy="1.570796 0  0"/>
+      <geometry><cylinder radius="0.035" length="0.22"/></geometry>
+      <material name="mat_gray"/>
+    </visual>
+    
+    <!-- collision mantlet -->
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.4 0.22 0.1"/></geometry>
+    </collision>
+    <!-- rotation pin left -->
+    <collision>
+      <origin xyz="0 0.14 0" rpy="1.570796 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.06"/></geometry>
+    </collision>
+    <!-- otation pin right -->    
+    <collision>
+      <origin xyz="0 -0.14 0" rpy="1.570796 0  0"/>
+      <geometry><cylinder radius="0.035" length="0.38"/></geometry>
+    </collision>
+
+    
+  </link>
+
+  <!-- Gun pitch joint -->
+  <joint name="gun_pitch_joint" type="revolute">
+    <parent link="turret_link"/>
+    <child link="cradle_link"/>
+    <origin xyz="0 0 0.35" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <!-- typical RWS: -15°..+60° -->
+    <limit lower="-0.261799" upper="1.0472" effort="60.0" velocity="1.5"/>
+    <dynamics damping="1.0" friction="0.25"/>
+  </joint>
+
+  <!-- =========================
+       Gun + barrel (single)
+       ========================= -->
+  <link name="gun_link">
+    <inertial>
+      <origin xyz="0.70 0 0" rpy="0 0 0"/>
+      <mass value="4.0"/>
+      <inertia ixx="0.00267" ixy="0" ixz="0"
+               iyy="4.4097" iyz="0"
+               izz="4.4097"/>
+    </inertial>
+
+    <!-- receiver -->
+    <visual>
+      <origin xyz="0.35 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.30 0.10 0.10"/></geometry>
+      <material name="mat_black"/>
+    </visual>
+
+    <!-- barrel -->
+    <visual>
+      <origin xyz="0.88 0 0" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.018" length="0.85"/></geometry>
+      <material name="mat_black"/>
+    </visual>
+
+    <!-- muzzle ring -->
+    <visual>
+      <origin xyz="1.30 0 0" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.022" length="0.03"/></geometry>
+      <material name="mat_gray"/>
+    </visual>
+    
+    <!-- collision receiver -->
+    <collision>
+      <origin xyz="0.35 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.30 0.10 0.10"/></geometry>
+    </collision>
+    <!-- collision barrel -->
+    <collision>
+      <origin xyz="0.88 0 0" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.018" length="0.85"/></geometry>
+    </collision>
+    <!-- collision muzzle ring -->
+    <collision>
+      <origin xyz="1.30 0 0" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.022" length="0.03"/></geometry>
+    </collision>
+  </link>
+
+  <!-- gun mounted centrally in cradle -->
+  <joint name="gun_mount" type="fixed">
+    <parent link="cradle_link"/>
+    <child link="gun_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- =========================
+       Sensor pod next to gun (camera/EO/IR look)
+       ========================= -->
+  <link name="sensor_pod_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="10.0"/>
+      <inertia ixx="0.0497" ixy="0" ixz="0"
+               iyy="0.0813" iyz="0"
+               izz="0.0643"/>
+    </inertial>
+
+    <!-- pod body -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.24 0.14 0.2"/></geometry>
+      <material name="mat_green"/>
+    </visual>
+
+    <!-- big lens -->
+    <visual>
+      <origin xyz="0.135 0 -0.04" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.055" length="0.03"/></geometry>
+      <material name="mat_black"/>
+    </visual>
+
+    <!-- small lens -->
+    <visual>
+      <origin xyz="0.135 0 0.06" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.030" length="0.03"/></geometry>
+      <material name="mat_black"/>
+    </visual>
+    
+    <!-- big lens -->
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.24 0.14 0.2"/></geometry>
+    </collision>
+    <!-- colision pod body -->
+    <collision>
+      <origin xyz="0.135 0 -0.04" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.055" length="0.03"/></geometry>
+    </collision>
+    <!-- small lens -->
+    <collision>
+      <origin xyz="0.135 0 0.06" rpy="0 1.570796 0"/>
+      <geometry><cylinder radius="0.030" length="0.03"/></geometry>
+    </collision>
+
+  </link>
+
+  <!-- mount to cradle, offset to the side (like many RWS) -->
+  <joint name="sensor_pitch_joint" type="revolute">
+    <parent link="turret_link"/>
+    <child link="sensor_pod_link"/>
+    <origin xyz="0 -0.4 0.35" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <!-- typical RWS: -15°..+60° -->
+    <limit lower="-0.261799" upper="1.0472" effort="100.0" velocity="1.5"/>
+    <dynamics damping="1.0" friction="0.25"/>
+  </joint>
+  
+
+  <!-- camera link + optical frame inside the pod (for ROS usage) -->
+  <link name="camera_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.000045" ixy="0" ixz="0"
+               iyy="0.0000625" iyz="0"
+               izz="0.0000625"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.03 0.03"/></geometry>
+      <material name="mat_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.03 0.03"/></geometry>
+    </collision>
+  </link>
+
+  <!-- place "camera" where the  lens is -->
+  <joint name="camera_mount" type="fixed">
+    <parent link="sensor_pod_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${camera_offset}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796"/>
+  </joint>
+
+  <!-- =========================
+       Laser Range Finder (LRF) frame
+       ========================= -->
+  <link name="lrf_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.00002" ixy="0" ixz="0"
+               iyy="0.00002" iyz="0"
+               izz="0.00002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.03 0.03"/></geometry>
+      <material name="mat_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.03 0.03"/></geometry>
+    </collision>
+  </link>
+
+  <!-- place LRF near the camera (same mounting point or slightly offset) -->
+  <joint name="lrf_mount" type="fixed">
+    <parent link="sensor_pod_link"/>
+    <child link="lrf_link"/>
+    <origin xyz="0.14 0 0.06" rpy="0 0 0"/>
+  </joint>
+
+  <!-- optical frame for LRF (optional but useful, same convention as camera) -->
+  <link name="lrf_optical_frame"/>
+  <joint name="lrf_optical_joint" type="fixed">
+    <parent link="lrf_link"/>
+    <child link="lrf_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796"/>
+  </joint>
+
+  <!-- =========================
+       Muzzle frame (projectile origin)
+       ========================= -->
+  <link name="muzzle_link"/>
+  <joint name="muzzle_joint" type="fixed">
+    <parent link="gun_link"/>
+    <child link="muzzle_link"/>
+    <!-- muzzle at the end of barrel (approx) -->
+    <origin xyz="${muzzle_offset}" rpy="0 0 0"/>
+  </joint>
+
+
+
+
+</robot>
