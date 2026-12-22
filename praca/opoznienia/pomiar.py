@@ -83,6 +83,12 @@ class Pilot(CenterCamera):
         if trace:
             schedule = [(a, w, phase) for a, w in order for phase in (15, 75)]
             random.Random(800+self.block).shuffle(schedule)
+        if os.getenv('MGR_VERIFY') == '1':
+            if not trace:
+                raise ValueError('Weryfikacja wymaga rejestracji fazy')
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'weryfikacja'))
+            from plan import plan
+            schedule = plan(self.block)
         for i, (angle, age, phase) in enumerate(schedule, 1):
             self.trial = (i, angle, age)
             # Przybliżone ustawienie centralne dla turkusowego znacznika przy spawn_z=0.

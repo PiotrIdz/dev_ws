@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/src/rws_1/scripts:$PYTHONPATH"
 mode=${MGR_PHASE:-0}
 folder=opoznienia
 if [[ "$mode" == 1 ]]; then folder=faza; fi
+if [[ "${MGR_VERIFY:-0}" == 1 ]]; then mode=1; folder=weryfikacja; fi
 out="praca/$folder/${1:?Podaj nowy katalog serii}"
 first=${2:-1}
 [[ "$first" =~ ^[123]$ ]] || exit 2
