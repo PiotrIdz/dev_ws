@@ -516,3 +516,21 @@ Korzystamy z rzeczywistego obrotu zarejestrowanego w zakończonej próbie. Poró
 Następnie zobacz [wykres przesunięcia znacznika](faza/seria_01/przesuniecie.png). Przesunięcie obrazu przy zbliżonym wieku klatki może się wyraźnie różnić. Obrót osi odczytany z Gazebo opisuje te dane dokładniej. Powód jest geometryczny i wynika z nieruchomej sceny. Nie należy przedstawiać tego jako odkrycia nowej zależności fizycznej. Wartość eksperymentu polega na sprawdzeniu, jak geometria, czas i reguła progowa razem wpływają na pracę tego konkretnego układu.
 
 **Propozycja przygotowania do obrony.** Najpierw odtwórz rachunek wieku zdjęcia bez skryptu. Potem na pustej kartce narysuj cykle 100 ms i 1,8 s. Na koniec pokaż rysunek z dwoma zdjęciami w wieku 314 ms i wyjaśnij, dlaczego mniejszy błąd końcowy nie musi oznaczać szybszego centrowania. Jeśli potrafisz też wskazać, czego na tej podstawie nie wiemy o rzeczywistym urządzeniu, rozumiesz sedno eksperymentu.
+
+## 22. Dlaczego nieruchoma kamera pokazała błąd 0,707 px
+
+Narysuj cztery kwadraty w jednym rzędzie. Podpisz ich środki liczbami 0, 1, 2 i 3. Środek całego rzędu leży między 1 a 2, czyli w punkcie 1,5. Teraz przyłóż linijkę do lewej krawędzi pierwszego kwadratu. Przy szerokości kwadratu równej jednej jednostce odczytasz 2. Zmieniło się miejsce przyłożenia zera linijki. Rysunek pozostał ten sam.
+
+W kamerze mamy 1280 kolumn i 720 wierszy. Numer środkowej kolumny wypada pomiędzy 639 a 640, a wiersza pomiędzy 359 a 360. W [kontroli na osi](weryfikacja/seria_02/os.csv) płytka i kula pozwoliły odtworzyć wynik 639,5 i 359,5. Gdy odejmiesz od niego 640 i 360, dostajesz dwie składowe po −0,5 px. Długość wektora wynosi 0,7071 px. Przy naszej ogniskowej odpowiada to kątowi około 0,638 mrad.
+
+**Czy po przeliczeniu kamera ustawia się z dokładnością 0,041 px?**
+
+Wartość 0,041 px opisuje medianę różnicy między dwoma sposobami wyznaczania położenia znacznika w ostatniej sekundzie. Do oceny faktycznego ustawienia osi służy kąt z symulatora. W nowych próbach wyniósł on od 0,558 do 0,745 mrad. Można bardzo dokładnie zmierzyć położenie obiektu, który wciąż znajduje się obok osi.
+
+**Dlaczego porównujemy współrzędne, skoro mamy już długość błędu?**
+
+Otwórz [zestawienie prób](weryfikacja/seria_02/proby.csv). W bloku 1 w próbie 4 odczytaj du2, dv2 oraz du_przed i dv_przed. Starsza klatka wskazywała lewy górny obszar względem środka, a na klatce kontrolnej znacznik leżał po prawej stronie i niżej. Odległość w obu przypadkach przekraczała 4 px. Z samej długości można ustalić, czy program wydałby polecenie. Do sprawdzenia jego kierunku potrzebne są znaki składowych.
+
+**Czy po zmianie początku współrzędnych można poprawić wcześniejsze czasy?**
+
+Przeliczenie współrzędnych na zachowanym zdjęciu jest proste. Inna decyzja zmieniłaby jednak ruch kamery, a tym samym obraz dostępny później. Dlatego nie wolno podmieniać czasów na podstawie samego przeliczenia klatek. W [sześciu parach](weryfikacja/seria_02/pary.csv) porównujemy rzeczywiście wykonane próby. Sprawdź kolumnę roznica_gz_s. Znak różnicy czasu można zweryfikować bez pomiaru obrazu, korzystając z zapisanego kierunku osi kamery.

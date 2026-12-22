@@ -470,6 +470,76 @@ W położeniu początkowym testu projekcji uwzględnienie kształtu znacznika zm
 
 [Protokół](faza/Protokol.md) · [Dane, definicje miar i odtworzenie](faza/README.md)
 
+## 8. Weryfikacja pomiaru położenia i czasu centrowania
+
+### 8.1. Skąd wynika różnica około 0,7 px
+
+W podrozdziale 7.4 porównywałem długości wektorów różnic. Po rozłożeniu ich na składowe zauważyłem, że w 36 próbach mediana różnicy między wynikiem detekcji a rzutem środka kuli w ostatniej sekundzie wyniosła −0,510 px w poziomie i −0,553 px w pionie. Zbliżone wartości oraz jednakowy znak obu składowych skłoniły mnie do sprawdzenia, gdzie w każdym z obliczeń znajduje się początek układu współrzędnych.
+
+W obrazie o szerokości 1280 pikseli pierwsza kolumna ma indeks 0, a ostatnia 1279. Środkowe kolumny mają indeksy 639 i 640. Punkt leżący dokładnie między ich środkami ma więc współrzędną 639,5. Jeżeli odległość liczę od lewej krawędzi obrazu, środek pierwszego piksela leży w odległości 0,5 px od tej krawędzi. W tym układzie ten sam punkt ma współrzędną 640. Dla 720 wierszy otrzymuję odpowiednio 359,5 i 360. W obu opisach przyjmuję zwrot osi pionowej w dół.
+
+Funkcja wyznaczająca środek obszaru w [bibliotece OpenCV](https://github.com/opencv/opencv/blob/4.x/modules/imgproc/src/connectedcomponents.cpp) uśrednia indeksy kolumn i wierszy. Sprawdziłem to na maskach kwadratów o bokach 10, 11 i 64 pikseli. W każdym przypadku wynik odpowiadał średniej arytmetycznej skrajnych indeksów. Przykład drugiego sposobu liczenia współrzędnych podaje [specyfikacja języka GLSL](https://github.com/KhronosGroup/GLSL/blob/main/chapters/variables.adoc) w opisie domyślnego położenia środków pikseli w oknie. Aby ustalić, jakie wartości otrzymuję na wyjściu symulatora, wykonałem osobny pomiar.
+
+W pustej scenie Gazebo umieściłem nieruchomą kamerę. W odległości 5 m na jej osi optycznej umieściłem kolejno środek kwadratowej płytki o boku 0,30 m i środek kuli o promieniu 0,12 m. Dla obu obiektów użyłem tego samego detektora co w próbach centrowania. W każdym ustawieniu na pięciu kolejnych obrazach otrzymałem środek $(639{,}5,\ 359{,}5)$ px. W komunikacie CameraInfo punkt główny miał współrzędne $(640,\ 360)$ px. Odległość między tymi parami liczb wynosi
+
+$$
+\sqrt{0{,}5^2+0{,}5^2}=0{,}7071\ \mathrm{px}.
+$$
+
+Wynik odtworzyłem dla dwóch kształtów bez przegubów, ruchu kamery i obliczania transformacji z odczytów położenia. Do dalszego porównania z rzutem geometrycznym przeliczyłem wynik detekcji według zależności $u'=\hat u+0{,}5$ i $v'=\hat v+0{,}5$. Obie wartości ustaliłem przed nową serią prób. Przeliczenie dotyczy porównania współrzędnych na tym stanowisku. W przypadku innej kamery należałoby najpierw sprawdzić, w jakim układzie wyznaczono jej punkt główny.
+
+### 8.2. Zmiana strony rozpoczęcia ruchu
+
+W serii głównej przy odchyleniu 0,2 rad i minimalnym wieku obrazu 200 ms druga korekta została odroczona we wszystkich sześciu próbach. Sprawdziłem, czy taki sam przebieg otrzymam po zmianie znaków obu początkowych odchyleń przegubów. Pozostawiłem też dotychczasowe ustawienie, żeby ocenić powtarzalność wcześniejszego wyniku w nowych uruchomieniach symulatora.
+
+Pozycje początkowe wyznaczyłem ze wzorów $\psi_0=0{,}010-a/\sqrt{2}$ oraz $\theta_0=0{,}139-a/\sqrt{2}$ w radianach. Dla dotychczasowego kierunku przyjąłem $a=0{,}2$ rad, a dla przeciwnego $a=-0{,}2$ rad. Znak określa stronę startu względem przybliżonej pozycji środkowej. Początkowy kąt między osią kamery a kierunkiem do znacznika wynosił odpowiednio około 203,74 i 202,89 mrad. Symetria zadanych zmian kątów przegubów nie zapewnia więc dokładnej symetrii odchyleń optycznych.
+
+W każdym z trzech uruchomień Gazebo przeprowadziłem cztery próby w wylosowanej kolejności. Dla obu kierunków porównałem najnowszy obraz z obrazem w wieku co najmniej 200 ms. Fazę ustaliłem na 15 ms. Zmierzone wartości wyniosły od 14 do 18 ms. Wiek wykorzystanych zdjęć we wszystkich decyzjach mieścił się odpowiednio w przedziałach 20–56 i 200–232 ms. Zachowałem kryterium centrowania z rozdziału 6 i dotychczasowe obliczenia sterownika. Zmianę współrzędnych o pół piksela sprawdzałem dopiero na zarejestrowanych pomiarach.
+
+### 8.3. Porównanie pomiaru z geometrią
+
+Przed pierwszą decyzją uwzględniłem ostatnie 300 ms postoju, a po ruchu ostatnią sekundę każdej próby. W obu oknach dla każdej współrzędnej wyznaczyłem medianę detekcji i medianę położenia środka elipsy obliczonego z geometrii. W tabeli podaję mediany odległości między tymi punktami z sześciu prób dla każdego kierunku.
+
+| Kierunek startu | Okno pomiaru | Przed przeliczeniem [px] | Po przeliczeniu [px] |
+|---|---|---:|---:|
+| Dotychczasowy | Przed ruchem | 0,679 | 0,043 |
+| Przeciwny | Przed ruchem | 0,739 | 0,032 |
+| Dotychczasowy | Ostatnia sekunda | 0,725 | 0,032 |
+| Przeciwny | Ostatnia sekunda | 0,750 | 0,047 |
+
+W ostatniej sekundzie dla wszystkich 12 prób mediana rozbieżności zmalała z 0,736 do 0,041 px. Największa pozostała różnica wyniosła 0,053 px. Podobny spadek wystąpił w pozycjach początkowych, gdy środek znacznika był oddalony od środka kadru o ponad 220 px. Wynik potwierdza, że główną część zaobserwowanej rozbieżności wyjaśnia sposób przypisania współrzędnych pikselom. W pozostałej części mogą mieć udział odwzorowanie brzegu kuli na siatce pikseli, sposób wydzielenia barwy i dokładność modelu geometrycznego. Ich udziału nie rozdzieliłem.
+
+![Porównanie położeń i sparowane czasy centrowania](weryfikacja/seria_02/weryfikacja.png)
+
+Rys. 10. Po lewej odległość między detekcją a środkiem idealnej elipsy przed przeliczeniem współrzędnych i po nim. Poziome kreski oznaczają mediany z 12 prób. Po prawej każda linia łączy dwie próby z tego samego bloku i kierunku startu. Źródło własne, Python i Matplotlib.
+
+### 8.4. Czas centrowania i przebieg drugiej korekty
+
+W oknach obserwacji zarejestrowałem 4317 klatek oraz 84 decyzje. Na każdej odebranej klatce wykryłem znacznik. We wszystkich 12 próbach centrowanie zostało potwierdzone i do końca obserwacji nie wystąpiło kolejne wyjście poza pasmo. Zwiększenie dopuszczalnej przerwy między zdjęciami do 100 ms nie zmieniło żadnego czasu wejścia.
+
+| Kierunek startu | Blok | Najnowszy obraz [s] | Minimum 200 ms [s] | Różnica [s] | Liczba poleceń dla starszych zdjęć |
+|---|---:|---:|---:|---:|---:|
+| Dotychczasowy | 1 | 2,411 | 4,637 | 2,226 | 3 |
+| Dotychczasowy | 2 | 2,410 | 4,190 | 1,780 | 2 |
+| Dotychczasowy | 3 | 2,394 | 4,639 | 2,245 | 3 |
+| Przeciwny | 1 | 2,474 | 4,704 | 2,230 | 3 |
+| Przeciwny | 2 | 2,461 | 4,671 | 2,210 | 3 |
+| Przeciwny | 3 | 2,476 | 4,259 | 1,783 | 2 |
+
+W każdej parze użycie starszego obrazu wydłużyło czas centrowania. Mediana różnic wyniosła 2,226 s dla dotychczasowego kierunku oraz 2,210 s dla przeciwnego. Sprawdziłem również czas wejścia do pasma kątowego na podstawie orientacji kamery odczytanej z Gazebo. Także według tego kryterium czas wzrósł we wszystkich sześciu parach, o 1,797–2,242 s. Końcowy błąd kątowy z Gazebo mieścił się w zakresie 0,558–0,745 mrad. Dla dotychczasowego kierunku mediany przy najnowszym i starszym obrazie wyniosły odpowiednio 0,635 i 0,608 mrad, a dla przeciwnego 0,717 i 0,713 mrad. Przy trzech parach dla każdego kierunku nie rozstrzygam, czy tak małe różnice końcowe są powtarzalne.
+
+Przy najnowszym obrazie w każdej próbie wystarczyły dwa polecenia. Przy starszym obrazie tylko w dwóch z sześciu prób wystąpiło oczekiwane odroczenie drugiej korekty. Po jednym takim przypadku zaobserwowałem dla każdej strony startu. Różnice czasu wyniosły 1,780 oraz 1,783 s. W pozostałych czterech próbach drugie polecenie wysłano bez odroczenia, ale następnie potrzebne było jeszcze trzecie. W tych parach czas wzrósł o 2,210–2,245 s.
+
+Po zauważeniu tej różnicy w pierwszym bloku dodatkowo porównałem kierunki wektorów błędu. W próbie 4 bloku 1 zdjęcie w wieku 232 ms wskazywało przesunięcie $(-3{,}38,\ -2{,}72)$ px. Na klatkach bezpośrednio przed decyzją i po niej uzyskałem odpowiednio $(3{,}62,\ 4{,}28)$ i $(3{,}64,\ 4{,}32)$ px. Wszystkie trzy odległości przekraczały 4 px, lecz obie składowe zmieniły znak. Przy trzeciej decyzji odległość wynosiła już 9,87 px. We wszystkich czterech próbach z dodatkowym poleceniem wektor z wybranego zdjęcia tworzył kąt rozwarty z każdym z dwóch wektorów kontrolnych. Sprawdzenie samego przekroczenia progu pomija tę różnicę.
+
+### 8.5. Znaczenie wyniku dla oceny układu
+
+Przy ponownym porównaniu zapisanych drugich decyzji z progiem 4 px po przeliczeniu współrzędnych trzy z dwunastu wyników znalazły się po drugiej stronie progu. W dwóch przypadkach odległość zmalała poniżej granicy, a w jednym wzrosła powyżej niej. Dotyczyło to wyłącznie wariantu ze starszym obrazem. Już pierwsza poprawka obliczona w zmienionym układzie współrzędnych mogłaby zmienić późniejsze położenie kamery. Z zapisanych zdjęć nie wyznaczę więc czasu centrowania po zmianie programu.
+
+W serii weryfikacyjnej powtórzył się wzrost czasu centrowania dla obu stron startu. Wcześniejszy wniosek o oczekiwaniu przez jeden okres decyzji wymaga zawężenia do prób, w których sterownik rzeczywiście pominął korektę. W pozostałych przypadkach na czas wpłynęło wykonanie dodatkowego ruchu. W badanym układzie do wyjaśnienia przebiegu potrzebne są czas zdjęcia, obie składowe błędu i historia poleceń. Wnioski dotyczą dwóch stron jednej przekątnej w przestrzeni przegubów, jednej fazy nominalnej, jednej sceny i trzech uruchomień symulatora.
+
+[Plan przed pomiarami](weryfikacja/Protokol.md) · [Dane i sposób odtworzenia obliczeń](weryfikacja/README.md)
+
 ## Bibliografia
 
 ### Publikacje naukowe
@@ -497,3 +567,5 @@ W położeniu początkowym testu projekcji uwzględnienie kształtu znacznika zm
 6. ROS 2 Jazzy. [sensor_msgs/CameraInfo](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/CameraInfo.msg). Definicja komunikatu, dostęp 22.12.2026.
 7. ROS 2 Jazzy. [sensor_msgs/Image](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/Image.msg). Definicja komunikatu, dostęp 22.12.2026.
 8. ros2_control. [gz_ros2_control](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html). Jazzy, część Position Command Interface, dostęp 22.12.2026.
+9. OpenCV. [Connected Components, CCStatsOp](https://github.com/opencv/opencv/blob/4.x/modules/imgproc/src/connectedcomponents.cpp). Kod biblioteki, gałąź 4.x, dostęp 23.12.2026.
+10. Khronos Group. [The OpenGL Shading Language. Built-In Language Variables](https://github.com/KhronosGroup/GLSL/blob/main/chapters/variables.adoc). Opis gl_FragCoord, dostęp 23.12.2026.
