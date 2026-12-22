@@ -118,3 +118,26 @@ Między 40% a 80% amplitudy obliczyłem iloraz mediany błędu i nachylenia refe
 W seriach wystąpiły odpowiednio 52 i 50 powtórzeń znacznika czasu. Po pozostawieniu tylko pierwszej lub tylko ostatniej próbki dla każdego znacznika największa zmiana RMS względem pełnego zapisu wyniosła 0,011 mrad. Ten sposób traktowania powtórzeń nie zmienia wniosku o wzroście błędu przy szybszym ruchu.
 
 Każdy czas trajektorii sprawdziłem w osobnym uruchomieniu symulatora, w stałej kolejności prób. Powtórzenia opisują powtarzalność w obrębie sesji. Wspólna prędkość wystąpiła tylko dla jednej pary wariantów. Wyniki dotyczą dodatnich ruchów modelu z interfejsem pozycyjnym. Nie wystarczają do oceny rzeczywistych napędów ani do ustalenia, który czas ruchu daje mniejszy błąd na obrazie kamery.
+
+### Wrażliwość odpowiedzi położeniowej na obciążenie modułu optycznego
+
+Sprawdziłem, czy zmiana właściwości bezwładnościowych modułu optycznego wpływa na przebieg kąta odczytanego z symulatora. Wykorzystałem serię 04 jako punkt odniesienia (A1). Następnie podwoiłem masę korpusu oraz wszystkie trzy główne momenty bezwładności względem jego środka masy (B, seria 05). Na końcu przywróciłem parametry początkowe i ponownie uruchomiłem symulację (A2, seria 06). Czas zadany wynosił 0,75 s. Każda seria obejmowała po trzy ruchy z położenia zerowego dla każdej kombinacji osi i kąta.
+
+Kamera i dalmierz miały łącznie 0,5 kg. Po scaleniu elementów połączonych na stałe odczytałem z Gazebo masę zespołu 20,5 kg w serii B i 10,5 kg w serii A2. Dla A1 zachował się opis modelu, bez osobnego odczytu masy z symulatora. Po przeliczeniu momentu bezwładności całego zespołu ze środka masy na oś elewacji za pomocą twierdzenia Steinera otrzymałem odpowiednio 0,17368 i 0,09238 kg·m². Oznacza to wzrost o około 88%. Środek masy samego korpusu leży na osi elewacji, więc zwiększenie jego masy nie wprowadza dodatkowego momentu grawitacyjnego wokół tej osi.
+
+| Oś i kąt | RMS A1 [mrad] | RMS B [mrad] | RMS A2 [mrad] | B względem średniej A1 i A2 [mrad] |
+|---|---:|---:|---:|---:|
+| Azymut 0,1 rad | 5,721 | 5,726 | 5,727 | +0,002 |
+| Azymut 0,2 rad | 11,450 | 11,458 | 11,457 | +0,004 |
+| Elewacja 0,1 rad | 5,717 | 5,717 | 5,719 | −0,001 |
+| Elewacja 0,2 rad | 11,439 | 11,435 | 11,455 | −0,012 |
+
+![Rozrzut błędu nadążania dla dwóch mas korpusu](dynamika/obciazenie.png)
+
+Rys. 5. Punkty przedstawiają kolejne powtórzenia, poziome kreski oznaczają średnie. Zakresy pionowe zawężono, aby uwidocznić rozrzut. Źródło własne. Wykres wykonano w Pythonie za pomocą biblioteki Matplotlib na podstawie danych z ROS 2.
+
+We wszystkich czterech warunkach bezwzględna różnica RMS między serią B a średnią z A1 i A2 była mniejsza od różnicy między A1 i A2. Dla czasu narastania i czasu wejścia w pasmo ±2% analogiczne różnice nie przekroczyły 2,2 ms przy medianie odstępu próbkowania 5 ms. Jest to porównanie opisowe. Sam okres próbkowania nie wyznacza granicy wykrywalności różnicy średnich.
+
+Sprawdziłem również pierwsze 100 ms po zakończeniu rampy. Dla elewacji o 0,2 rad średni błąd bezwzględny w B był mniejszy o 0,238 mrad od średniej z A1 i A2, gdy za koniec rampy przyjąłem pierwszą próbkę osiągającą poziom docelowy z tolerancją 0,000001 rad. Po wyznaczeniu tej chwili z prostej dopasowanej do środkowej części referencji (20–80% amplitudy) różnica zmalała do 0,005 mrad. Wynik w krótkim oknie zależy więc od synchronizacji. Nie ma podstaw, aby przypisać tę poprawę dociążeniu.
+
+W badanym zakresie nie wykazałem wyraźnego wpływu łącznej zmiany masy i bezwładności na dokładność odwzorowania trajektorii. Użyłem interfejsu pozycyjnego i nie mierzyłem momentu napędowego. Podobne kąty mogą wymagać różnych momentów. Jedna sesja z większym obciążeniem nie pozwala potwierdzić równoważności wariantów ani oddzielić wpływu masy od wpływu bezwładności.

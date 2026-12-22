@@ -1,0 +1,60 @@
+
+Requesting state for world [default]...
+
+- Link [41]
+  - Name: sensor_pod_link
+  - Parent: rws_1 [15]
+  - Mass (kg): 10.500000
+  - Inertial Pose [ XYZ (m) ] [ RPY (rad) ]:
+    [0.006667 0.000000 -0.000000]
+    [0.000000 -0.000000 0.000000]
+  - Inertial Matrix (kg.m^2):
+    [0.050965 0.000000 -0.000000]
+    [0.000000 0.091916 0.000000]
+    [-0.000000 0.000000 0.073716]
+  - Pose [ XYZ (m) ] [ RPY (rad) ]:
+    [-0.000000 -0.400000 0.590000]
+    [-0.000000 0.000003 -0.000000]
+  - Sensor [52]
+    - Name: rws_camera
+    - Parent: rws_1 [15]
+    - Pose [ XYZ (m) ] [ RPY (rad) ]:
+      [0.140000 0.000000 -0.040000]
+      [0.000000 -0.000000 0.000000]
+    - Horizontal field of view (rad): 1.047
+    - Image width (px): 1280
+    - Image height (px): 720
+    - Near clip (m): 0.05
+    - Far clip (m): 200
+    - Pixel format: RGB_INT8
+    - Save frames: 0
+    - Save frames path:
+    - Image noise:
+      - Mean: 0
+      - Bias mean: 0
+      - Standard deviation: 0
+      - Bias standard deviation: 0
+      - Precision: 0
+      - Dynamic bias standard deviation: 0
+      - Dynamic bias correlation time (s): 0
+    - Distortion K1: 0
+    - Distortion K2: 0
+    - Distortion K3: 0
+    - Distortion P1: 0
+    - Distortion P2: 0
+    - Distortion center: 0.5 0.5
+    - Lens type: stereographic
+    - Lens scale to horizontal field of view (rad): 1
+    - Lens C1: 1
+    - Lens C2: 1
+    - Lens C3: 0
+    - Lens focal length (m): 1
+    - Lens function: tan
+    - Lens cutoff angle (rad): 1.5708
+    - Lens texture size: 256
+    - Lens intrinsics Fx: 277
+    - Lens intrinsics Fy: 277
+    - Lens intrinsics Cx: 160
+    - Lens intrinsics Cy: 120
+    - Lens intrinsics skew: 0
+    - Visibility mask: 4294967295

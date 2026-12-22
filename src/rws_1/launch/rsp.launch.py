@@ -3,11 +3,11 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import Command, FindExecutable, LaunchConfiguration
 from launch.actions import DeclareLaunchArgument
 from launch_ros.actions import Node
 
-import xacro
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -18,7 +18,9 @@ def generate_launch_description():
     # Process the URDF file
     pkg_path = os.path.join(get_package_share_directory('rws_1'))
     xacro_file = os.path.join(pkg_path,'description','robot.urdf.xacro')
-    robot_description_config = xacro.process_file(xacro_file).toxml()
+    robot_description_config = ParameterValue(
+        Command([FindExecutable(name='xacro'), ' ', xacro_file,
+                 ' pod_scale:=', LaunchConfiguration('pod_scale')]), value_type=str)
     
     # Create a robot_state_publisher node
     params = {'robot_description': robot_description_config, 'use_sim_time': use_sim_time}
@@ -37,5 +39,6 @@ def generate_launch_description():
             default_value='false',
             description='Use sim time if true'),
 
+        DeclareLaunchArgument('pod_scale', default_value='1.0', choices=['1.0', '2.0']),
         node_robot_state_publisher
     ])

@@ -26,7 +26,8 @@ def generate_launch_description():
 
     rsp = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'rsp.launch.py')),
-        launch_arguments={'use_sim_time': 'true'}.items(),
+        launch_arguments={'use_sim_time': 'true',
+                          'pod_scale': LaunchConfiguration('pod_scale')}.items(),
     )
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(gz_share, 'launch', 'gz_sim.launch.py')),
@@ -77,6 +78,7 @@ def generate_launch_description():
         SetEnvironmentVariable(
             'RWS_TRIAL_TARGET', marker, condition=IfCondition(show_markers),
         ),
+        DeclareLaunchArgument('pod_scale', default_value='1.0', choices=['1.0', '2.0']),
         DeclareLaunchArgument('time_to_goal', default_value='1.5'),
         DeclareLaunchArgument('gz_extra_args', default_value='--render-engine-gui ogre'),
         rsp,

@@ -32,3 +32,26 @@ W pomiarze 02 czas odtworzono z konfiguracji pierwotnego eksperymentu. Od pomiar
 RMS liczony jest po próbkach od początku zmiany referencji przez zadany czas ruchu. Kolumna speed_rad_s zawiera nachylenie prostej dopasowanej do referencji między 40% a 80% amplitudy. W tym samym zakresie dzielę medianę różnicy położeń przez nachylenie i przeliczam wynik na milisekundy (lag_equiv_ms). To czas potrzebny na pokonanie tej różnicy przy danej prędkości. Nie rozdziela on wpływu regulatora, symulatora i próbkowania.
 
 Skrypt porownanie.py zestawia wszystkie trzy powtórzenia dla dwóch ruchów o tej samej prędkości. Sprawdza też zmianę RMS po pozostawieniu tylko pierwszej albo tylko ostatniej próbki o tym samym czasie. Dane źródłowe pozostają bez zmian.
+
+## Zmiana obciążenia modułu optycznego
+
+Trzeci argument uruchom.sh wybiera mnożnik masy i tensora bezwładności korpusu. Wariant 1.0 zachowuje 10 kg, wariant 2.0 daje 20 kg. Kamera i dalmierz pozostają bez zmian. Po przebudowaniu rws_1 można wykonać nowe próby z katalogu dev_ws.
+
+```bash
+bash praca/dynamika/uruchom.sh ciezki 0.75 2.0
+bash praca/dynamika/uruchom.sh kontrolny 0.75 1.0
+```
+
+W pliku modul.txt znajduje się odczyt z działającego Gazebo po scaleniu członów połączonych na stałe. Porównanie archiwalnych serii 04, 05 i 06 można odtworzyć bez uruchamiania ROS 2. Wykresy tworzy Matplotlib 3.6.3, obliczenia wykonuje NumPy 1.26.4 w Pythonie 3.12. Skrypt nie korzysta z modeli generatywnych ani usług sieciowych.
+
+```bash
+python3 praca/dynamika/obciazenie.py
+```
+
+Skrypt przelicza także miary i wykresy poszczególnych serii. Nazwy katalogów można zmienić w SERIES. Pierwszą serię wykonano przed dodaniem odczytu parametrów z Gazebo. Wariant początkowy wynika z ówczesnego pliku Xacro. Dla drugiej i trzeciej serii skrypt sprawdza masę i zmianę momentu bezwładności z modul.txt.
+
+W obciazenie.csv kolumny z nazwami serii zawierają średnie z trzech prób. B_minus_mean_A to wynik wariantu ciężkiego pomniejszony o średnią z dwóch sesji podstawowych. A2_minus_A1 pokazuje różnicę między sesjami podstawowymi. Nie jest to przedział ufności.
+
+Dodatkowe miary start_mae_mrad i stop_mae_mrad opisują średni w czasie błąd bezwzględny w oknach 100 ms od pierwszej zmiany referencji oraz od osiągnięcia przez nią wartości docelowej z tolerancją 0,000001 rad. Całkę obliczam metodą trapezów z interpolacją na końcach okna. Dla tych dwóch miar pozostawiam pierwszy odczyt przy powtórzonym czasie. Przesunięcie granicy o jeden okres próbkowania może zmienić wynik, szczególnie po zakończeniu rampy.
+
+W ramach kontroli wrażliwości miary z przedrostkiem fit_ wykorzystują drugą metodę synchronizacji. Dopasowuję linię prostą do odcinka referencji między 20% a 80% amplitudy i wyznaczam chwile jej przecięcia z poziomem zerowym i końcowym. Te chwile wyznaczają początek odpowiednich okien 100 ms. Wyniki obu metod pozostają w tabeli.

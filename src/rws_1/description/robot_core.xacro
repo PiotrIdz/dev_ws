@@ -250,13 +250,15 @@
   <!-- =========================
        Sensor pod next to gun (camera/EO/IR look)
        ========================= -->
+  <xacro:arg name="pod_scale" default="1.0"/>
+  <xacro:property name="pod_factor" value="$(arg pod_scale)"/>
   <link name="sensor_pod_link">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <mass value="10.0"/>
-      <inertia ixx="0.0497" ixy="0" ixz="0"
-               iyy="0.0813" iyz="0"
-               izz="0.0643"/>
+      <mass value="${10.0 * pod_factor}"/>
+      <inertia ixx="${0.0497 * pod_factor}" ixy="0" ixz="0"
+               iyy="${0.0813 * pod_factor}" iyz="0"
+               izz="${0.0643 * pod_factor}"/>
     </inertial>
 
     <!-- pod body -->
