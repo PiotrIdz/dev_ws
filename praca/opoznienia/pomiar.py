@@ -1,6 +1,8 @@
 """Rejestracja zamkniętej pętli kamery w izolowanej symulacji."""
 from collections import deque
 import csv
+import os
+import random
 from math import hypot, nan, sqrt
 from pathlib import Path
 import sys
@@ -76,7 +78,12 @@ class Pilot(CenterCamera):
             raise ValueError('Niezgodna konfiguracja kamery')
         order = [(0.1, 0), (0.2, 200), (0.1, 300), (0.2, 0), (0.1, 200), (0.2, 300)]
         offset = 2*(self.block-1)
-        for i, (angle, age) in enumerate(order[offset:]+order[:offset], 1):
+        trace = os.getenv('MGR_TIMER_TRACE')
+        schedule = [(a, w, None) for a, w in order[offset:]+order[:offset]]
+        if trace:
+            schedule = [(a, w, phase) for a, w in order for phase in (15, 75)]
+            random.Random(800+self.block).shuffle(schedule)
+        for i, (angle, age, phase) in enumerate(schedule, 1):
             self.trial = (i, angle, age)
             # Przybliżone ustawienie centralne dla turkusowego znacznika przy spawn_z=0.
             yaw, pitch = .010-angle/sqrt(2), .139-angle/sqrt(2)
@@ -85,6 +92,14 @@ class Pilot(CenterCamera):
             self.wait(lambda: self.now() >= ready)
             if hypot(self.states[-1][1]-yaw, self.states[-1][2]-pitch) > .0005:
                 raise ValueError('Nieosiągnięta pozycja początkowa')
+            if trace:
+                ticks = Path(trace).read_text().splitlines()
+                tick = int(ticks[-1])
+                if abs(tick-self.now()) > 150000000:
+                    raise ValueError('Nieaktualny zegar sterownika')
+                target = tick+200000000+phase*1000000
+                self.wait(lambda: self.now() >= target)
+                print('FAZA', i, angle, age, phase, flush=True)
             for ns, _, du, dv in self.frames:
                 self.obrazy.writerow([*self.trial, ns, du, dv])
             for state in self.states:

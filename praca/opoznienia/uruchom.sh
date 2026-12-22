@@ -6,9 +6,14 @@ source install/local_setup.bash
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export GZ_IP=127.0.0.1 LIBGL_ALWAYS_SOFTWARE=1
 export PYTHONPATH="$PWD/src/rws_1/scripts:$PYTHONPATH"
-out="praca/opoznienia/${1:?Podaj nowy katalog serii}"
+mode=${MGR_PHASE:-0}
+folder=opoznienia
+if [[ "$mode" == 1 ]]; then folder=faza; fi
+out="praca/$folder/${1:?Podaj nowy katalog serii}"
 first=${2:-1}
 [[ "$first" =~ ^[123]$ ]] || exit 2
+last=${3:-3}
+[[ "$last" =~ ^[123]$ ]] && ((last >= first)) || exit 2
 if (( first == 1 )); then mkdir "$out"; else test -d "$out"; fi
 stop_block() {
     for signal in INT TERM KILL; do
@@ -20,8 +25,13 @@ stop_block() {
     done
     wait "$pid" || true
 }
-for (( block=first; block<=3; block++ )); do
+for (( block=first; block<=last; block++ )); do
     export ROS_DOMAIN_ID=$((90+block))
+    if [[ "$mode" == 1 ]]; then
+        export ROS_DOMAIN_ID=$((94+block))
+        export MGR_TIMER_TRACE="$PWD/$out/timer_$block.txt" MGR_CAMERA_POSE="$PWD/$out/poza_$block.csv"
+        test ! -e "$MGR_CAMERA_POSE" && test ! -e "$MGR_TIMER_TRACE" || exit 2
+    fi
     run=$(mktemp -d /tmp/mgr-obraz.XXXXXX)
     export ROS_HOME="$run/ros" GZ_HOMEDIR="$run/gz" GZ_PARTITION="mgr_obraz_$$_$block"
     mkdir "$ROS_HOME" "$GZ_HOMEDIR"

@@ -1,4 +1,5 @@
 import math
+import os
 import time
 
 import rclpy
@@ -62,6 +63,8 @@ class GimbalController(Node):
         # ROS I/O
         self.sub = self.create_subscription(Vector3, '/rws/aim/setpoint', self.on_setpoint, 10)
         self.client = ActionClient(self, FollowJointTrajectory, self.action_name)
+        trace = os.getenv('MGR_TIMER_TRACE')
+        self.trace = open(trace, 'x', buffering=1) if trace else None
         self.timer = self.create_timer(1.0 / self.send_rate_hz, self.on_timer)
 
         self.get_logger().info(
@@ -89,6 +92,8 @@ class GimbalController(Node):
                 self.significant_change(candidate_positions[2], ls[2]))
 
     def on_timer(self):
+        if self.trace:
+            print(self.get_clock().now().nanoseconds, file=self.trace)
         now = time.time()
         if now < self.abort_until_time:
             return

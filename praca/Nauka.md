@@ -1,4 +1,17 @@
-# Jak zrozumieć doświadczenie z opóźnieniem obrazu
+# Jak działa wizyjne pozycjonowanie kamery
+
+Te notatki można czytać bez uruchamiania ROS 2. Wszystkie przykłady liczbowe oznaczone jako pomiary pochodzą z tego repozytorium. Przykłady rachunkowe służą do przećwiczenia pojęć. Pełne dane są w [pilotażu](opoznienia/seria_01/) i [serii głównej](faza/seria_01/). Zacznij od jednego wiersza danych, potem wróć do teorii.
+
+| Co chcę zrozumieć | Gdzie zacząć |
+|---|---|
+| Jak z pojedynczego zdjęcia powstaje decyzja | Rozdziały 1–5. Przykład z pilotażu |
+| Dlaczego cztery piksele to nie zawsze taki sam kąt | Rozdziały 6–8. Kamera, geometria i detektor |
+| Skąd bierze się dodatkowe 1,8 s | Rozdziały 9–12. Sprzężenie zwrotne i czas |
+| Co symulujemy, a czego nie sprawdziliśmy | Rozdziały 13–15. Napęd i wiarygodność pomiaru |
+| Jak samodzielnie obronić wynik | Rozdziały 16–20. Doświadczenie, dane, zadania i pytania |
+| Jak czytać serię główną | Rozdział 21. Porównanie faz po zakończeniu pomiarów |
+
+**Spróbuj najpierw odpowiedzieć bez zaglądania do danych.** Kamera widzi nieruchomy znacznik. Obraz dociera 230 ms po wykonaniu. Czy położenie znacznika na obrazie jest jeszcze aktualne? Brakuje jednej informacji. Trzeba wiedzieć, co robiła kamera przez te 230 ms. Ta obserwacja prowadzi do pytania badawczego całej pracy.
 
 Na początek otwórz [wykres](opoznienia/seria_01/przebiegi.png), [decyzje w bloku 1](opoznienia/seria_01/decyzje_1.csv) oraz [zestawienie prób](opoznienia/seria_01/wyniki.csv). Wybierz drugą próbę pierwszego bloku. W tabeli decyzji odpowiada mu siedem wierszy o numerze próby 2.
 
@@ -45,3 +58,461 @@ Dla tej samej próby błąd na końcu może być mniejszy niż w innej próbie, 
 - **Czy znamy rzeczywisty błąd fizycznego urządzenia?** Wynik dotyczy modelu. Położenie przegubów i geometria pozwalają sprawdzić wynik bez detektora, ale nie zastępują pomiaru sprzętowego.
 
 Dalsza lektura jest opisana w [notatkach bibliograficznych](Literatura.md). [Instrukcja odtworzenia](opoznienia/README.md) wyjaśnia znaczenie wszystkich kolumn.
+
+## 6. Trzy różne znaczenia słowa „położenie”
+
+Wyobraź sobie telefon na statywie. Obracasz go w lewo. Kubek stoi na stole w tym samym miejscu, a na ekranie przesuwa się w prawo. Gdy pytasz o położenie kubka, możesz mieć na myśli współrzędne na stole, kierunek patrzenia z telefonu albo numer piksela na zdjęciu. Każda odpowiedź jest poprawna tylko w określonym układzie odniesienia.
+
+| Układ | Co opisuje | Typowa jednostka |
+|---|---|---|
+| Świat Gazebo | Pozycję środka znacznika i pozycję kamery w tej samej przestrzeni | m |
+| Przeguby | Obrót podstawy i pochylenie modułu względem jego mocowania | rad |
+| Układ optyczny | Położenie przestrzenne względem środka kamery | m |
+| Obraz | Kolumnę i wiersz wskazane przez detektor | px |
+
+W ROS w układzie optycznym oś X biegnie w prawo, Y w dół, Z do przodu. W układzie korpusu typowa konwencja to X do przodu, Y w lewo i Z w górę. Sprawdź [REP 103](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst) oraz [definicję ramki optycznej](../src/rws_1/description/robot_core.xacro). Gdy wektor w świecie wskazuje w przód korpusu, w ramce optycznej opisuje dodatnią głębokość. To samo położenie zapisaliśmy za pomocą innych współrzędnych.
+
+**Położenie a kierunek.** Punkt ma współrzędne w metrach. Wektor jednostkowy określający kierunek ma długość jeden. Jeśli przesuniesz cały statyw o metr bez obracania, kierunek jego osi pozostanie taki sam, a kierunek od kamery do bliskiego kubka może wyraźnie się zmienić. Dlatego w naszym stanowisku rejestrujemy pozycję i orientację. Kamera jest odsunięta od osi obrotu. Podczas obrotu zmienia się też jej pozycja.
+
+**Co oznaczają 0,1 i 0,2 rad w tabelach?** To nominalne długości wektora odchylenia w przestrzeni dwóch przegubów. Przy wartości 0,1 każda składowa ma wartość około 0,07071 rad. Z twierdzenia Pitagorasa długość wynosi 0,1 rad. Rzeczywisty kąt przestrzenny odczytujemy osobno. Położenie startowe jest tylko przybliżeniem położenia centralnego, a obroty przestrzenne składamy w określonej kolejności.
+
+## 7. Jak powstaje obraz i skąd wiemy, ile wynoszą 4 px
+
+W uproszczonym modelu kamery otworkowej promień przechodzący przez środek kamery łączy punkt sceny z jego obrazem. Z podobieństwa trójkątów wynika, że przesunięcie w obrazie zależy od ilorazu odległości poprzecznej i głębokości. Dla punktu w układzie optycznym o współrzędnych X, Y, Z i dodatnim Z otrzymujemy
+
+$$
+u = c_x + f_x X/Z, \qquad v = c_y + f_y Y/Z.
+$$
+
+Wartości $f_x$ i $f_y$ są ogniskowymi wyrażonymi w pikselach. Para $(c_x,c_y)$ to punkt główny. Obie wielkości odczytujemy z macierzy K w [CameraInfo](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/CameraInfo.msg). Tutaj punkt główny pokrywa się z przyjętym środkiem obrazu. Po zmianie kalibracji warto to sprawdzić ponownie. W prawdziwej kamerze mogą wystąpić przesunięcia punktu głównego i zniekształcenia obiektywu.
+
+### Przykład ze stanowiska
+
+Przy poziomym polu widzenia 1,047 rad i szerokości 1280 px połowa kadru ma szerokość 640 px. Ogniskową dla modelu symetrycznego można sprawdzić z zależności
+
+$$
+f_x=\frac{1280}{2\tan(1{,}047/2)}\approx 1108{,}77\ \mathrm{px}.
+$$
+
+Wartość zgadza się z odczytem CameraInfo. Dla przesunięcia wyłącznie w poziomie od środka o 4 px mamy
+
+$$
+\alpha=\arctan(4/1108{,}77)\approx 0{,}003608\ \mathrm{rad}
+=3{,}608\ \mathrm{mrad}\approx 0{,}207^\circ.
+$$
+
+Przy bardzo małym kącie można zastąpić arctan(x) przez x, jeżeli wynik ma być w radianach. Sprawdź na kalkulatorze tryb RAD. Dla dużego przesunięcia albo innej ogniskowej trzeba wykonać pełne obliczenie. Przesunięcie o 4 px między dwiema kolumnami przy brzegu kadru odpowiada innej zmianie kąta niż 4 px od środka.
+
+### Dlaczego nie trzeba znać odległości, żeby przesunąć obraz do środka
+
+Punkty (0,1 m, 0 m, 2 m) i (0,2 m, 0 m, 4 m) mają ten sam iloraz X/Z. W idealnym modelu oba pojawią się w tej samej kolumnie i tym samym wierszu. Pojedynczy piksel wyznacza kierunek obserwacji. Nie pozwala samodzielnie rozstrzygnąć, który punkt był źródłem obrazu. W doświadczeniu oceniamy błąd obrazowy. Położenie przestrzenne znacznika jest wykorzystywane do kontroli wyniku poza sterownikiem.
+
+## 8. Co detektor rzeczywiście mierzy
+
+W [camera_markers.py](../src/rws_1/scripts/camera_markers.py) obraz jest dzielony według przedziałów składowych RGB. Dla turkusowego znacznika szukamy pikseli z małą składową czerwoną i dużymi zieloną oraz niebieską. Z tego powstaje maska, czyli obraz z informacją, które piksele spełniają warunek.
+
+1. Piksele spełniające warunek są łączone w spójne obszary.
+2. Detektor wybiera największy taki obszar. Może się pomylić, jeśli tło zawiera większą plamę tego samego koloru.
+3. Mały obszar lub obszar dotykający krawędzi jest odrzucany. W drugim przypadku nie wiemy, jak duża część znacznika znajduje się poza kadrem.
+4. Średnie współrzędne pikseli tworzą środek ciężkości obszaru. Jeśli połowa pikseli leży w kolumnie 640, a połowa w kolumnie 641, średnia wyniesie 640,5. To wyjaśnia ułamkowe wartości w CSV.
+
+**Czy 0,06 px oznacza dokładność do sześciu setnych piksela?** Oznacza taką odległość środka wykrytego obszaru od wybranego punktu obrazu. Wynik obliczenia może mieć wiele cyfr, mimo że sam pomiar ma błąd systematyczny. W pilotażu porównanie rzutu środka kuli z położeniem wyznaczonym przez detektor wykazało różnice około 0,65–0,81 px. To różne definicje środka. Wpływ mogą mieć perspektywa, sposób rasteryzacji oraz próg segmentacji. Z pomiaru łącznego nie można ustalić udziału każdego z tych źródeł.
+
+**Powtarzalność i zgodność z odniesieniem.** Jeśli dziesięć razy odczytasz 641 px, a położenie odniesienia to 640 px, rozrzut jest zerowy i błąd wynosi 1 px. Powtarzalny wynik może być obciążony. Podobnie w [pilotażu zakłóceń](pilotaz/) odnosimy obrazy zaszumione do wyniku detektora na czystej klatce. Badamy wrażliwość na zakłócenie. Wspólny dla obu obrazów błąd może zniknąć przy odejmowaniu.
+
+### Ćwiczenie z projekcji
+
+Otwórz [camera_projection.csv](../camera_projection.csv). Dla środkowego znacznika przewidywano około (628,59, 200,30) px. Detektor wskazał około (628,06, 199,65) px. Oblicz długość wektora różnic i porównaj ją z error_px. Powinno wyjść około 0,84 px. W tej kolumnie punktem odniesienia jest przewidywany rzut. W doświadczeniu centrowania odniesieniem jest środek obrazu. Nie porównuj tych liczb, jakby mierzyły ten sam błąd.
+
+## 9. Gdzie zamyka się pętla sterowania
+
+W pierwszej części badań podawaliśmy gotową pozycję przegubów i obserwowaliśmy ruch. Sterownik przegubu korzystał z własnego sprzężenia. Nie było wtedy zewnętrznej korekty z kamery. W drugiej części każdy ruch zmienia następne zdjęcie. Powstały dwie współpracujące pętle.
+
+```text
+środek obrazu jako wartość zadana
+              ↓
+        błąd w pikselach ← detektor ← obraz z kamery
+              ↓                             ↑
+      decyzja o korekcie                    │
+              ↓                             │
+       pozycja zadana                       │
+              ↓                             │
+      generator trajektorii                 │
+              ↓                             │
+    regulacja położenia przegubów → ruch kamery
+              ↑                        │
+              └──── stan przegubów ────┘
+```
+
+Wewnętrzna pętla odpowiada za realizację ruchu. Zewnętrzna ocenia, czy po wykonaniu ruchu obserwowany obiekt znalazł się tam, gdzie oczekiwaliśmy. Jeśli podasz raz współrzędne i później nie sprawdzisz obrazu, kolejne klatki nie mogą wpłynąć na ruch.
+
+**Co to jest sterowanie wizyjne?** Obraz dostarcza informacji wykorzystywanej w sprzężeniu zwrotnym. W podejściu obrazowym (IBVS) błąd opisuje się za pomocą cech obrazu, przykładowo współrzędnych punktu. W podejściu pozycyjnym (PBVS) z obserwacji odtwarza się położenie i orientację w przestrzeni, a następnie używa ich w prawie sterowania. W projekcie błąd jest obrazowy, a korekta uproszczona. Nie rozwiązujemy pełnego zadania przestrzennego dla sześciu stopni swobody. Zobacz [Chaumette i Hutchinson, 2006](https://doi.org/10.1109/MRA.2006.250573).
+
+**Dlaczego jeden punkt wystarcza do tego zadania?** Oceniamy dwie współrzędne na obrazie i możemy zmienić dwa kąty. Nie próbujemy ustalić orientacji kuli wokół jej własnej osi ani jej rozmiaru z samego zdjęcia. Liczba współrzędnych nie gwarantuje jeszcze poprawnej regulacji. Znacznik musi być widoczny, przeguby muszą mieć dostępny zakres ruchu, a lokalna zmiana każdej osi powinna wywoływać rozróżnialną zmianę obrazu.
+
+## 10. Częstotliwość, okres i faza
+
+Częstotliwość mówi, ile zdarzeń przypada na sekundę. Okres to czas między zdarzeniami. Dla regularnego sygnału $T=1/f$. Faza określa, w którym miejscu cyklu znajduje się inne zdarzenie. Tutaj wyrażamy ją w milisekundach od poprzedniego wywołania funkcji sterownika przegubów.
+
+| Zdarzenie | Wartość nominalna | Co z tego wynika |
+|---|---:|---|
+| Krok świata Gazebo | 1 ms | Jedna sekunda symulacji obejmuje nominalnie 1000 kroków |
+| Aktualizacja ros2_control | 200 Hz, czyli 5 ms | Stan przegubów może zmienić się wielokrotnie między klatkami |
+| Obraz kamery | 30 Hz, czyli ok. 33,33 ms | Nie wybierzemy dowolnej chwili zdjęcia z ciągłej osi czasu |
+| Sprawdzenie żądania ruchu | 10 Hz, czyli 100 ms | Polecenie może poczekać do kolejnego wywołania |
+| Nowa decyzja na podstawie obrazu | 1,8 s, czyli ok. 0,556 Hz | Opuszczenie jednej korekty może kosztować niemal 1,8 s |
+
+### Dlaczego przesunięcie o 60 ms może mieć znaczenie
+
+W przykładzie zegar sterownika wywołuje funkcję w chwilach 0, 100, 200 ms. Pierwsza decyzja wizyjna zapada w chwili 15 ms. Do wywołania w 100 ms pozostaje 85 ms. Przy decyzji w chwili 75 ms pozostaje 25 ms. Ruch może więc mieć o około 60 ms więcej czasu do następnego pomiaru liczonego względem decyzji. Obie próby mają takie same okresy. Różni je wzajemne położenie zdarzeń w czasie.
+
+```text
+wywołania sterownika   0 ms                        100 ms
+                       |------------------------------|
+wariant pierwszy            ↑ 15 ms  ···············→ |
+wariant drugi                                 ↑ 75 ms → |
+```
+
+Te 85 i 25 ms dotyczą oczekiwania na następne wywołanie. Samo wykonanie ruchu może zacząć się później. Odczyt timera nie jest potwierdzeniem przyjęcia żądania przez kontroler trajektorii.
+
+Okres 1,8 s obejmuje 18 nominalnych okresów 100 ms i 54 nominalne okresy kamery. Przy idealnych zegarach wzajemne położenie zdarzeń może powtarzać się przez całą próbę. Wielokrotne uruchomienie eksperymentu w identycznej fazie może więc dać bardzo podobne wyniki i ukryć wrażliwość na początek próby. To powód wprowadzenia drugiej fazy w serii głównej.
+
+## 11. Cztery czasy, które warto narysować na jednej osi
+
+| Symbol | Chwila | Skąd ją znamy |
+|---|---|---|
+| $t_i$ | Utworzenie obrazu według nagłówka | obraz_ns |
+| $t_q$ | Pomiar położeń przegubów | stan_ns |
+| $t_d$ | Początek decyzji wizyjnej | ns w pliku decyzji |
+| $t_c$ | Wywołanie funkcji sterownika | timer w serii głównej |
+
+Wiek obrazu wynosi $t_d-t_i$, wiek stanu $t_d-t_q$, a różnica czasów pomiaru $t_q-t_i$. Ostatnia wielkość ma znak. Jeśli stan pochodzi ze starszego pomiaru niż obraz, wynik jest ujemny. W głównej serii dodatkowo zapisujemy kierunek kamery z symulatora. Pozwala on sprawdzić, jaki obrót rzeczywiście zaszedł w czasie od zdjęcia do decyzji.
+
+**Co oznacza ustawienie 200 ms?** Przy chwili decyzji 10,000 s kwalifikują się klatki o czasie co najwyżej 9,800 s. Jeśli mamy obrazy z 9,781 i 9,814 s, użyjemy pierwszego z nich. Wiek wyniesie 219 ms. W pliku z wynikami trzeba odróżniać warunek eksperymentu od uzyskanej wartości.
+
+**Czy wiek jest opóźnieniem sieci?** Nie można tego stwierdzić na podstawie tych danych. By odróżnić czas transmisji od oczekiwania w kolejce i obliczeń, potrzebne byłyby znaczniki na wejściu i wyjściu każdego etapu, ze wspólną podstawą czasu. Wybór starszej klatki symuluje skutek dostępności przeterminowanej informacji. Nie odtwarza całej pracy przeciążonego komputera.
+
+**Zmienność odstępów czasowych** bywa nazywana jitterem. Średnia 30 Hz nie gwarantuje, że każda kolejna klatka dotrze po 33,33 ms. Dlatego sprawdzamy przebieg znaczników i największą lukę. Odstęp około 99 ms odpowiada mniej więcej trzem okresom. Sam zapis odbiorcy nie ujawnia, na którym etapie zabrakło ramek.
+
+## 12. Jak czytać ROS 2 w tym projekcie
+
+Węzeł to uruchomiony element programu realizujący określoną funkcję. Temat jest nazwanym kanałem przesyłania komunikatów. Typ komunikatu określa pola i ich znaczenie. Akcja służy do zlecania zadania trwającego w czasie, które może zwracać informację o postępie i wyniku.
+
+| Składnik | Rola w doświadczeniu |
+|---|---|
+| Gazebo Sim | Aktualizuje świat, położenie ogniw, stan kamery i obrazy |
+| Xacro i URDF | Opisują geometrię, przeguby, powiązania i parametry modelu |
+| ros_gz_bridge | Przekazuje wybrane komunikaty przez granicę Gazebo i ROS 2 |
+| /clock | Dostarcza czas symulacji węzłom z use_sim_time |
+| /rws/camera/image | Obraz wraz z nagłówkiem |
+| /rws/camera/camera_info | Parametry kamery potrzebne do interpretacji obrazu |
+| /joint_states | Nazwy i odczyty przegubów |
+| ros2_control | Udostępnia interfejsy przegubów i kontrolery |
+| colcon | Buduje pakiety. Po zmianie źródła należy upewnić się, że uruchamiana jest właściwa wersja |
+
+Jeżeli Gazebo wykonuje sekundę symulacji w dwie sekundy zegara ściennego, czas ruchu 1,5 s w wynikach pozostaje czasem symulacji. Funkcja time.monotonic w rejestratorze służy do wykrycia zatrzymania eksperymentu. Nie odejmujemy jej wartości od nagłówka ROS. Takie odejmowanie mieszałoby dwie różne osie czasu.
+
+**Jak odnaleźć drogę jednego pomiaru w kodzie?**
+
+1. [Definicja kamery](../src/rws_1/description/gazebo_sensors.xacro) określa rozdzielczość i częstość obrazów.
+2. [Most](../src/rws_1/config/gz_bridge.yaml) wskazuje kierunki oraz typy wiadomości.
+3. [Rejestrator](opoznienia/pomiar.py) zapisuje odebrane obrazy jako czas i wynik detekcji. Bufor obejmuje do 32 klatek. Przy nominalnych 30 Hz różnica między najnowszym i najstarszym zdjęciem to około 31/30 s.
+4. [Węzeł kamery](../src/rws_1/scripts/center_camera.py) sprawdza widoczność i odchylenie. Decyzja o pozostaniu w paśmie nie wymaga wysłania nowego polecenia.
+5. [Analiza](opoznienia/analiza.py) ocenia ponownie przebieg na podstawie wszystkich odebranych klatek, również tych pominiętych przez sterownik.
+
+Warto przeczytać w tej kolejności funkcje on_image, run, step, trial i confirm. Przy każdej zapisz, które dane były już znane w czasie pracy programu, a które można obliczyć dopiero po zakończeniu rejestracji. Klatki wykonanej po decyzji wolno użyć do oceny tej decyzji po eksperymencie. Sterownik w chwili decyzji nie mógł jej znać.
+
+## 13. Dynamika przegubu a kształt zadanej trajektorii
+
+W [serii 02](dynamika/pomiar_02/miary.csv) czas narastania wyniósł około 1,2 s. Skąd ta liczba? Wartość docelowa została przekazana jednorazowo, ale kontroler rozłożył zmianę położenia na 1,5 s. W zapisie referencji widać prawie liniowo narastającą rampę. Przejście od 10% do 90% zajmuje 80% całego odcinka, czyli 1,2 s. Odczytanie tej liczby jako stałej czasowej silnika byłoby błędem.
+
+| Miara | Jak ją rozumiem | Na co uważać |
+|---|---|---|
+| Czas narastania | Różnica chwil osiągnięcia 90% i 10% zmiany | Mała różnica od czasu narastania referencji nie oznacza zerowego opóźnienia |
+| Czas regulacji | Pierwsze wejście do zadanego pasma z wymaganym pozostaniem | Trzeba określić pasmo, początek czasu i długość obserwacji |
+| Przeregulowanie | Maksymalne przekroczenie wartości końcowej odniesione do amplitudy | Próbkowanie może pominąć krótki szczyt |
+| Błąd nadążania | Wartość zadana w danej chwili pomniejszona o odczyt pozycji | Podczas ruchu nie odejmujemy odczytu od odległej pozycji końcowej |
+| Błąd końcowy | Błąd w zdefiniowanym końcowym oknie pomiaru | Może być mały mimo dużych odchyleń w trakcie ruchu |
+
+W badaniu osi pasmo wynosiło ±2% zmiany kąta. Przy ruchu 0,1 rad odpowiada to 0,002 rad. Podczas centrowania używamy stałego promienia 4 px bez względu na początkowe odchylenie. Czasów z tych dwóch doświadczeń nie wolno utożsamiać.
+
+### Co oznacza RMS
+
+Dla próbek błędu $e_i$ liczymy pierwiastek ze średniej kwadratów
+
+$$
+e_{RMS}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}e_i^2}.
+$$
+
+Dla błędów −2, 0 i +2 mrad średnia ze znakiem wynosi zero. Średni błąd bezwzględny wynosi 1,33 mrad, a RMS około 1,63 mrad. Średnia ze znakiem ujawnia stałe przesunięcie, ale potrafi ukryć odchylenia w obie strony. RMS silniej reaguje na pojedyncze duże wartości. Gdy próbki przychodzą nierównomiernie, zwykła średnia daje większą wagę chwilom, w których zapisano więcej próbek. Dlatego w krótkich oknach w badaniu obciążenia stosujemy też całkowanie po czasie.
+
+### Co naprawdę oznaczało 45 ms
+
+Na środkowym odcinku ruchu przy prędkości około 0,133 rad/s błąd wynosił około 0,006 rad. Podzielenie błędu przez prędkość daje około 0,045 s. To czas, w którym referencja przebywa odległość równą zaobserwowanemu błędowi. Nie wynika z tego, że sieć przesyłała komunikat przez 45 ms.
+
+Dwa układy mogą podobnie zachowywać się na odcinku o stałej prędkości. Pierwszy dokładnie odtwarza sygnał po czasie zwłoki. Drugi reaguje od razu, lecz stopniowo dochodzi do zadanej wartości. Gdy rampa się kończy, pierwszy układ jeszcze przez chwilę powtarza wcześniejszą linię, a drugi stopniowo zmniejsza błąd. Warto obejrzeć początek i koniec [wykresu błędu nadążania](dynamika/porownanie.png).
+
+## 14. Dlaczego cięższy moduł nie musiał poruszać się wolniej
+
+W najprostszym modelu obrotu wokół stałej osi wypadkowy moment sił jest iloczynem momentu bezwładności i przyspieszenia kątowego. Przy takim samym wypadkowym momencie większa bezwładność oznacza mniejsze przyspieszenie. W naszym doświadczeniu nie narzucaliśmy tej samej wartości momentu. Ten warunek jest kluczowy.
+
+**Masa i moment bezwładności.** Dwa moduły mogą ważyć tyle samo i mieć różne momenty bezwładności. Wkład małej masy do momentu bezwładności wynosi $m r^2$, gdzie r to odległość prostopadła od osi. Przesunięcie masy dwa razy dalej zwiększa jej wkład czterokrotnie. Dla całego ciała przy przejściu między równoległymi osiami stosujemy twierdzenie Steinera
+
+$$
+J_O=J_C+m d^2.
+$$
+
+Symbol C oznacza oś przechodzącą przez środek masy, a d to odległość między osiami. Weź [odczyt dla wariantu podstawowego](dynamika/pomiar_06/modul.txt). Wstaw 10,5 kg, 0,006667 m i 0,091916 kg·m². Otrzymasz około 0,09238 kg·m² względem osi elewacji. W wariancie ciężkim otrzymaliśmy 0,17368 kg·m². Wzrost wynosi około 88%, mimo że masa samego korpusu wzrosła o 100%. Kamera i dalmierz pozostały takie same.
+
+**Dlaczego nie wystarczy spojrzeć na wpisy PID w YAML?** Plik może zawierać parametry, które nie biorą udziału w wybranym trybie pracy. Najpierw sprawdź aktywny interfejs. W [konfiguracji kontrolera](../src/rws_1/config/controllers.yaml) zadawana jest pozycja. W [dokumentacji gz_ros2_control](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html) odszukaj Position Command Interface. W tej konfiguracji ruch może być prawie identyczny mimo różnicy obciążeń. Nie zarejestrowano ani momentu wymaganego przez silnik, ani poboru prądu. Badanie nie dowodzi obojętności masy w prawdziwym mechanizmie.
+
+## 15. Jak sprawdzamy kierunek kamery bez korzystania z detektora
+
+W serii głównej są trzy drogi obserwacji.
+
+| Droga | Dane wejściowe | Co może ujawnić |
+|---|---|---|
+| A. Obraz | Kolorowe piksele i środek kadru | Zachowanie faktycznego algorytmu detekcji |
+| B. Kinematyka | Odczyty przegubów oraz wymiary modelu | Czy obliczenia geometryczne przewidują kierunek kamery |
+| C. Gazebo | Pozycja sensora i jego kierunek w układzie świata | Czy wynik drogi B zgadza się ze stanem modelu bez odtwarzania łańcucha przegubów w Pythonie |
+
+Drogi B i C są niezależne obliczeniowo, ale korzystają z tego samego modelu. Jeśli wymiary zbudowanego kiedyś urządzenia będą inne, obie drogi mogą zgadzać się ze sobą i jednocześnie różnić od urządzenia. To jest różnica między weryfikacją spójności implementacji a walidacją względem sprzętu.
+
+### Jak z wektorów otrzymać kąt
+
+Niech $C$ będzie pozycją kamery, a $P$ środkiem znacznika w świecie. Wektor $b=P-C$ wskazuje od kamery ku znacznikowi. Wektor $a$ jest kierunkiem patrzenia kamery odczytanym w tym samym układzie. Używamy zależności
+
+$$
+\alpha=\operatorname{atan2}(\lVert a\times b\rVert, a\cdot b).
+$$
+
+Iloczyn skalarny zawiera cosinus kąta, a długość iloczynu wektorowego sinus kąta. Oba zawierają ten sam czynnik będący iloczynem długości wektorów. Zastosowanie atan2 pozwala pominąć ten czynnik i dobrze rozróżnia małe kąty. Dla dwóch zgodnie skierowanych wektorów dostaniemy 0, dla prostopadłych około 1,571 rad. Gdy kamera i znacznik znajdują się w tym samym punkcie, kierunek do znacznika jest nieokreślony. W naszym stanowisku nie zachodzi taka sytuacja.
+
+[Wtyczka Gazebo](../src/rws_1/src/camera_pose.cpp) pobiera pozycję sensora przez worldPose w PostUpdate. Obraca lokalny wektor (1, 0, 0) zgodnie z orientacją sensora Gazebo. Pozwala to odczytać kierunek w świecie. W kolumnach fx, fy, fz pliku poza zapisujemy właśnie ten wektor. Litera f oznacza tutaj forward. Te kolumny nie są ogniskowymi z CameraInfo.
+
+### Co sprawdza porównanie w ruchu
+
+Odczyt sensora i odczyt przegubów nie muszą wypadać w tych samych chwilach. Dla dwóch sąsiednich odczytów przegubu interpolujemy kąt do czasu pomiaru z Gazebo. Przy zmianie ze 100 do 101 mrad w czasie od 20 do 25 ms interpolacja daje 100,4 mrad w chwili 22 ms. Jeśli między odczytami nastąpiło gwałtowne przyspieszenie, prosta jest tylko przybliżeniem.
+
+Przy prędkości 0,2 rad/s przesunięcie znacznika czasu o 1 ms odpowiada zmianie o 0,2 mrad. W spoczynku taki sam błąd czasu praktycznie nie zmieni wyniku. Dlatego sprawdzamy osobno ruch i ostatnią sekundę. Mała różnica po zatrzymaniu nie jest pełnym dowodem synchronizacji podczas ruchu.
+
+## 16. Jak zaplanować doświadczenie, żeby wynik dało się obronić
+
+**Pytanie badawcze** powinno wskazywać, co zmieniasz, co obserwujesz i w jakich warunkach. „Czy kamera działa dobrze?” nie określa ani miary, ani punktu odniesienia. „Jak zmieni się czas utrzymanego wejścia w promień 4 px po wybraniu starszej klatki przy dwóch fazach startu?” pozwala wskazać konkretne kolumny tabeli.
+
+### Plan doświadczenia
+
+| Rola | Co do niej należy w serii głównej |
+|---|---|
+| Czynniki zmieniane celowo | Nominalne odchylenie, minimalny wiek klatki, faza początku |
+| Wielkości obserwowane | Czas centrowania, liczba poleceń, błąd na końcu, zgodność drugiej decyzji |
+| Warunki utrzymywane | Znacznik, kamera, czas trajektorii, próg i okres decyzji |
+| Blok | Jedna sesja symulatora zawierająca wszystkie 12 kombinacji |
+| Zmienne kontrolne w zapisie | Faktyczny wiek, odstęp między klatkami, zmierzona faza, stan przed ruchem |
+
+Liczba kombinacji wynosi $2\times3\times2=12$. W każdym z trzech uruchomień wszystkie kombinacje występują po jednym razie. Daje to 36 prób. Pilotaż obejmował 18 prób według innej procedury. Nie dopisujemy ich do serii głównej jako dodatkowych powtórzeń.
+
+**Po co losować kolejność?** Jeśli najpierw wykonasz wszystkie krótkie opóźnienia, a później długie, zmiana obciążenia komputera może pomieszać się z wpływem wieku obrazu. Losowanie kolejności pomaga ograniczyć ten problem. W każdym bloku użyto innego zapisanego ziarna generatora. Ziarno pozwala odtworzyć kolejność prób, ale nie gwarantuje identycznego harmonogramu pracy systemu operacyjnego.
+
+**Dlaczego porównujemy parami?** Wyobraź sobie, że każde uruchomienie ma trochę inny narzut. W jednym bloku odejmujemy czas wariantu podstawowego od czasu wariantu ze starszą klatką przy tej samej fazie i odchyleniu. Następnie oglądamy trzy takie różnice. W ten sposób porównujemy warunki wewnątrz tego samego uruchomienia. Szczegóły idei blokowania opisuje [NIST, rozdział 5.3.3.2](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm).
+
+### Co to jest interakcja czynników
+
+Załóżmy, że zmiana wieku obrazu o tę samą wartość wydłuża czas o 0,03 s przy małym odchyleniu i o 1,77 s przy dużym. Wtedy opis „starszy obraz wydłuża czas średnio o 0,90 s” maskuje najciekawszą informację. Wpływ wieku zależy od warunków początkowych. Taką zależność nazywamy interakcją. W pilotażu różnice median dla wariantu 200 ms wyniosły 0,033 i 1,775 s. Ich różnica wynosi 1,742 s. To opis obserwacji, nie wynik testu istotności.
+
+W serii głównej dokładamy trzeci czynnik. Jeżeli różnice między wariantami wieku są podobne dla obu faz, obserwacja jest mniej wrażliwa na te dwa ustawienia początku. Jeśli się różnią, trzeba opisać, w jakich warunkach wystąpił efekt. Dwie wartości fazy nie opisują całego zakresu 0–100 ms.
+
+## 17. Jak czytać wynik bez naciągania statystyki
+
+### Mediana i zakres
+
+W pilotażu dla 0,1 rad i 300 ms uzyskaliśmy 4,744, 6,744 i 4,911 s. Po uporządkowaniu jest to 4,744, 4,911, 6,744. Mediana to środkowa liczba, czyli 4,911 s. Średnia wynosi około 5,466 s. Rozstęp to 6,744 − 4,744 = 2,000 s. Podanie samej mediany ukryłoby najdłuższą próbę, dlatego warto pokazywać wszystkie trzy punkty.
+
+### Różnica median a mediana różnic
+
+Weź wymyślone czasy A = [1, 2, 5] oraz B = [3, 5, 6] s. Odejmowanie median daje 5 − 2 = 3 s. Po odjęciu wyników wewnątrz kolejnych bloków otrzymasz [2, 3, 1] s. Mediana tych różnic to 2 s. W obu rachunkach nie ma błędu. Pierwszy opisuje dwa zestawy osobno, drugi zachowuje informację o parowaniu. W tabeli serii głównej para_s oznacza drugi rachunek.
+
+### Dlaczego nie traktujemy 6434 klatek jak 6434 niezależnych eksperymentów
+
+Kolejne zdjęcia dotyczą tego samego ruchu. Stan z jednej chwili wpływa na następną. Gdybyśmy skopiowali każdy wiersz dziesięć razy, nie uzyskalibyśmy nowych powtórzeń ruchu. W pilotażu wykonaliśmy po trzy próby dla warunku. W serii głównej również po trzy dla każdej kombinacji wszystkich czynników. To wystarcza do obejrzenia powtarzalności i rozrzutu, lecz słabo opisuje rzadkie zdarzenia. Nie deklarujemy niezawodności 100% na podstawie kompletu powodzeń w małej próbie.
+
+### Jak odróżnić czas ruchu od czasu potwierdzenia
+
+1. Znajdź pierwszą bieżącą klatkę z błędem nie większym niż 4 px.
+2. Obserwuj kolejne klatki. Jeśli błąd przekroczy próg, szukaj początku od nowa.
+3. Jeżeli brakuje pomiaru lub przerwa jest większa niż 66,67 ms, nie mamy ciągłego potwierdzenia. Rozpoczynamy nowy odcinek.
+4. Po uzyskaniu 1,8 s ciągłej obserwacji zapisz czas początku odcinka. Potwierdzenie stało się dostępne później.
+5. Sprawdź również, czy po potwierdzeniu nie wystąpiło następne wyjście z pasma.
+
+Jeśli w ciągu 12 s nie uzyskano potwierdzenia, nie wpisuj zera ani 12 s jako zmierzonego czasu. Znasz koniec obserwacji, lecz nie znasz wyniku poza oknem. Należy podać liczbę niepotwierdzonych prób i omówić przyczynę. Jeżeli nastąpiła awaria zapisu, trzeba odróżnić ją od niepowodzenia regulacji.
+
+### Analiza wrażliwości
+
+W podstawowym obliczeniu dopuszczamy przerwę dwóch nominalnych okresów obrazu. Pomocniczo sprawdzamy limit 100 ms. Wynik zmieniający się pod wpływem tej decyzji wymaga obejrzenia surowego przebiegu. Nie zastępujemy po fakcie kryterium takim, które daje najładniejszą tabelę. Pokazujemy oba wyniki oraz wyjaśniamy, co znaczy każdy z nich. To samo dotyczy progu 4 px. Jest to ustawienie przyjęte w programie, a nie norma dokładności dla wszystkich kamer.
+
+## 18. Laboratorium z plikami projektu
+
+Poniższe czynności możesz wykonać bez Gazebo. Wystarczą Python i zapisane dane. Zacznij w głównym katalogu repozytorium dev_ws.
+
+### Zadanie A. Odtwórz decyzję z surowego pliku
+
+```bash
+python3 - <<'PY'
+import csv
+import math
+with open('praca/opoznienia/seria_01/decyzje_1.csv') as plik:
+    wiersze = [r for r in csv.DictReader(plik) if r['proba'] == '2']
+for r in wiersze:
+    wiek = (int(r['ns']) - int(r['obraz_ns'])) / 1e6
+    blad = math.hypot(float(r['du']), float(r['dv']))
+    print(f"{wiek:5.0f} ms  {blad:7.2f} px  {r['wynik']}")
+PY
+```
+
+Porównaj drugi i trzeci wiersz. W którym z nich sterownik pobrał nowszy obraz w sensie mniejszego wieku? W którym obraz powstał później na osi czasu? To różne pytania. Starsza czasowo klatka może mieć mniejszy wiek w chwili swojej decyzji niż kolejna w chwili następnej decyzji.
+
+### Zadanie B. Zmień sposób oceny bez zmieniania danych
+
+```bash
+python3 - <<'PY'
+import csv
+with open('praca/faza/seria_01/proby.csv') as plik:
+    for r in csv.DictReader(plik):
+        a = float(r['wejscie_s'])
+        b = float(r['wejscie_100ms_s'])
+        if abs(a - b) > 0.001:
+            print(r['blok'], r['proba'], a, b, r['luka_ms'])
+PY
+```
+
+Dla każdego wypisanego wiersza odszukaj gz_wejscie_s, czyli czas spełnienia zbliżonego kryterium geometrycznego przy ciągłym zapisie sensora. Nie oczekuj idealnej zgodności definicji, bo detektor i geometryczny środek znacznika różnią się. Sprawdź, czy różnica jest rzędu pojedynczych klatek czy całych sekund.
+
+### Zadanie C. Odczytaj próbkę pozy z archiwum
+
+```bash
+python3 - <<'PY'
+import csv
+import gzip
+import math
+with gzip.open('praca/faza/seria_01/poza_1.csv.gz', 'rt') as plik:
+    r = next(csv.DictReader(plik))
+    a = [float(r[k]) for k in ('fx', 'fy', 'fz')]
+    print('Czas w sekundach', int(r['ns'])/1e9)
+    print('Długość wektora kierunku', math.hypot(*a))
+PY
+```
+
+Wynik powinien być bardzo bliski jedności. Sprawdzenie długości nie wykrywa zamiany osi ani pomyłki znaku. Dlatego drugi test powinien wykorzystywać znane ustawienie kamery. W położeniu zerowym w naszym świecie kierunek obserwacji powinien być bliski (1, 0, 0).
+
+## 19. Zadania do samodzielnego rozwiązania
+
+Najpierw zakryj odpowiedzi. Każde zadanie dotyczy jednej pułapki interpretacyjnej z tej pracy.
+
+1. Obraz ma 1280 × 720 px. Środek znacznika wypada w (643, 364). Czy mieści się w promieniu 4 px?
+2. Decyzja przypada na 5,400 s. Zdjęcie wykonano w 5,178 s, stan przegubów odczytano w 5,391 s. Ile wynoszą oba wieki i różnica czasu pomiarów?
+3. Klatki mają znaczniki 2,750, 2,783, 2,816 i 2,849 s. Którą dostępną klatkę wybierze program przy decyzji 3,000 s i minimalnym wieku 200 ms?
+4. Przegub wykonuje ruch o 0,2 rad w 1,5 s ze stałą prędkością referencji. Jak duża jest zmiana referencji w ciągu 30 ms? Co stanie się z tym wynikiem po zakończeniu rampy?
+5. Przez 1,2 s wszystkie klatki są w paśmie, potem błąd na jednej klatce wynosi 4,2 px. Przez następne 2 s wszystkie klatki są w paśmie. Kiedy można rozpocząć zaliczony odcinek?
+6. Fabrycznie identyczny sterownik uruchomiono w dwóch sesjach. W pierwszej przy opóźnieniu 200 ms uzyskano 4 s, w drugiej 3 s. Czy wystarczy to, aby stwierdzić poprawę?
+7. Kamera i znacznik są nieruchome. Zmieniasz wiek klatki z 20 do 320 ms. Czy powinieneś oczekiwać ruchu obrazu wynikającego wyłącznie z geometrii?
+8. W ciągu 12 s zarejestrowano 350 obrazów. Czy można stwierdzić, że sieć zgubiła dokładnie 10 wiadomości?
+9. Dwa algorytmy uzyskują na końcu 1 px błędu. Jeden osiąga pasmo po 2 s, drugi po 5 s i wykonuje dwa dodatkowe ruchy. Który wynik trzeba pokazać w pracy?
+10. Program stwierdza 0,2 px błędu. Niezależny rzut geometryczny wskazuje różnicę 0,8 px względem detektora. Czy można podać rzeczywisty błąd osi jako 1,0 px?
+
+### Odpowiedzi
+
+1. Nie. Długość wektora (3, 4) wynosi 5 px.
+2. Obraz ma 222 ms, stan 9 ms. Pomiary dzieli 213 ms.
+3. Obraz z 2,783 s ma 217 ms. Następny jest za młody, choć jego czas jest bliższy 2,800 s.
+4. Około 0,004 rad, czyli 4 mrad. Na stałym odcinku po zakończeniu rampy zmiana referencji wynosi zero. Przegub może jeszcze dochodzić do położenia końcowego.
+5. Od pierwszej klatki w paśmie po przekroczeniu. Poprzednie 1,2 s nie jest doliczane do kolejnego odcinka.
+6. Brakuje co najmniej porównania z wariantem odniesienia w obu sesjach i informacji o pozostałych warunkach.
+7. Przy stałej geometrii kierunek się nie zmienia. Zmiany detekcji mogą jednak wynikać z szumu, oświetlenia lub błędów zapisu.
+8. Nie. Liczba nominalna to około 360. Trzeba sprawdzić rzeczywiste czasy generacji, granice okna, dostarczanie oraz działanie odbiorcy.
+9. Pokaż oba czasy, oba błędy końcowe i liczbę ruchów. Przy ocenie szybkości pierwszy wariant jest korzystniejszy. Nie masz jeszcze danych o energii lub zużyciu napędów.
+10. Nie. Błędy są wektorami. Bez informacji o ich kierunkach nie można po prostu dodać długości. Same dwie odległości dopuszczają zakres od 0,6 do 1,0 px, o ile odnoszą się do tych samych punktów na tej samej klatce.
+
+## 20. Jak obronić metodę przed recenzentem
+
+### „Wynik jest przecież oczywisty. Stare zdjęcie jest gorsze.”
+
+W spoczynku wiek obrazu nie musi mieć skutków geometrycznych. W ruchu ważne jest, czy błąd przekroczył próg i w jakiej chwili zapada następna decyzja. W pilotażu 200 ms dało różnicę median o 0,033 s w jednym ustawieniu i o 1,775 s w drugim. Wartość doświadczenia polega na powiązaniu konkretnego obrazu z konkretną decyzją i dalszym przebiegiem.
+
+### „Po co Gazebo, skoro można wygenerować przesuwający się punkt w Pythonie?”
+
+Prosty model stanowi dobry punkt kontrolny. W Gazebo kolejna obserwacja zależy od poprzedniego polecenia, trajektorii, przesunięcia kamery względem osi obrotu oraz obrazu wygenerowanego w scenie. Testujemy również przesyłanie danych i integrację z ROS 2. Gdyby celem było tylko porównanie filtrów na jednym obrazie, wystarczyłaby zapisana klatka.
+
+### „Skąd wiadomo, że wynik nie jest skutkiem arbitralnego okresu 1,8 s?”
+
+Jest częściowo jego skutkiem. Opuszczona decyzja może kosztować jeden okres. Dlatego wniosek dotyczy badanego harmonogramu i nie daje uniwersalnej granicy opóźnienia. Zmiana fazy przy zachowaniu okresu pozwala sprawdzić część tej zależności. Nie zastępuje eksperymentu ze zmianą samego okresu.
+
+### „Co w tym projekcie jest samodzielnym wkładem inżynierskim?”
+
+W odpowiedzi pokaż konkretne elementy, które rozumiesz i umiesz odtworzyć. Należą do nich konfiguracja modelu, ustalenie dwóch sposobów kontroli błędu, projekt macierzy doświadczenia, rejestracja zdarzeń oraz ocena wrażliwości wniosku na braki danych. Wskaż też, z jakich gotowych bibliotek i narzędzi korzystałeś. Nie przedstawiaj gotowego kontrolera ROS 2 ani podstawowych praw geometrii jako własnego wynalazku.
+
+### „Czy wyniki da się przenieść na sprzęt?”
+
+Można sformułować hipotezę dotyczącą wpływu rozbieżności czasu pomiarów i zaproponować procedurę jej sprawdzenia. Wartości czasów, progów i rozrzutu wymagają pomiarów na sprzęcie. Brakuje między innymi rzeczywistych czasów ekspozycji, charakterystyki napędów, luzów, wpływu obciążenia i niezależnej kalibracji.
+
+### „Co zrobiłbyś inaczej, gdybyś zaczynał od początku?”
+
+Od pierwszego pomiaru rejestrowałbym obok siebie czasy użytych danych i stan odniesienia, a także zachował próbki obrazów w okolicach decyzji. Obecne CSV pozwalają odtworzyć analizę współrzędnych. Bez pierwotnych obrazów nie można zastosować nowego detektora dokładnie do tych samych zdjęć. Wymagałoby to nowej rejestracji.
+
+## 21. Jak przeczytać serię główną i pokazać ją na obronie
+
+### Jedno zdjęcie może zmienić cały dalszy przebieg
+
+Otwórz [wykres dwóch prób](faza/seria_01/prog.png). W obu doświadczeniach planowane odchylenie wynosiło 0,1 rad, faza 75 ms, a minimalny wiek zdjęcia 300 ms. W obu przy drugiej decyzji sterownik wykorzystał klatkę mającą dokładnie 314 ms. Sprawdź [blok 2, próbę 9](faza/seria_01/decyzje_2.csv) oraz [blok 3, próbę 5](faza/seria_01/decyzje_3.csv).
+
+![Dwie decyzje dla zdjęć o jednakowym wieku](faza/seria_01/prog.png)
+
+| Obserwacja | Blok 2, próba 9 | Blok 3, próba 5 |
+|---|---:|---:|
+| Uzyskana faza pierwszej decyzji | 76 ms | 73 ms |
+| Wiek zdjęcia użytego w drugiej decyzji | 314 ms | 314 ms |
+| Zmiana kierunku kamery od zdjęcia do decyzji | 5,482 mrad | 5,630 mrad |
+| Błąd na wybranym zdjęciu | 3,822 px | 4,002 px |
+| Błąd na klatce kontrolnej przed decyzją | 2,294 px | 2,294 px |
+| Błąd na klatce kontrolnej po decyzji | 2,324 px | 2,324 px |
+| Liczba opublikowanych poleceń | 1 | 3 |
+| Czas centrowania | 1,491 s | 4,264 s |
+
+W lewej części wykresu odszukaj pionową linię przy około 1,8 s. W tej chwili obie kamery obserwowały znacznik blisko środka. Po prawej pokazano wyniki detekcji na dwóch starszych zdjęciach. Program porównuje niezaokrągloną liczbę z progiem. Jeśli w dzienniku wyświetlisz tylko jedno miejsce po przecinku, zobaczysz 4,0 px i możesz błędnie uznać, że próg nie został przekroczony. Dlatego w pliku z decyzjami pozostają obie składowe pomiaru z pełną precyzją.
+
+Po dodatkowym poleceniu w bloku 3 błąd znów wzrósł powyżej granicy. Następna korekta sprowadziła znacznik do środka. Różnica czasu centrowania między przykładami to 2,773 s. Także geometryczna kontrola z Gazebo dała różne czasy, odpowiednio 1,484 i 4,427 s. W tych dwóch próbach zmiana dopuszczalnej luki w zapisie nie zmieniła wyniku.
+
+**Czego z tego nie wolno wywnioskować?** Zaobserwowane przekroczenie progu o 0,002 px jest faktem dotyczącym arytmetyki programu. Nie potwierdza, że kamera mierzy z dokładnością 0,002 px. Nie można też przypisać całej różnicy czasu wyłącznie trzem milisekundom różnicy uzyskanej fazy. Obserwujemy dwa oddzielne uruchomienia z nieco inną realizacją czasów. Wybraliśmy je po zebraniu danych jako ilustrację. Do wniosków zbiorczych należy wykorzystać wszystkie próby.
+
+### Jak samemu sprawdzić to porównanie
+
+```bash
+python3 - <<'PY'
+import csv
+import math
+for blok, proba in [(2, 9), (3, 5)]:
+    with open(f'praca/faza/seria_01/decyzje_{blok}.csv') as plik:
+        zapis = [r for r in csv.DictReader(plik) if int(r['proba']) == proba]
+    r = zapis[1]
+    blad = math.hypot(float(r['du']), float(r['dv']))
+    wiek = (int(r['ns']) - int(r['obraz_ns'])) / 1e6
+    print(blok, proba, wiek, blad, blad <= 4, r['wynik'])
+PY
+```
+
+W Pythonie zapis[1] wybiera drugą decyzję, ponieważ numerowanie elementów listy rozpoczyna się od zera. Pierwszy wiersz powinien zakończyć się True i pasmo, a drugi False i korekta.
+
+### Różnica między przesunięciem a zmianą odległości od środka
+
+W pierwszej chwili środek znacznika ma współrzędne względne (−3, 0), w drugiej (+3, 0). Obie odległości od środka wynoszą 3 px. Ich różnica wynosi zero. Znacznik przesunął się jednak o 6 px. Dlatego w analizie dodatkowej najpierw odejmujemy współrzędne, a dopiero później liczymy długość wektora.
+
+W [porównaniu dwóch prostych](faza/seria_01/porownanie.csv) próbujemy opisać przesunięcie środka jedną liczbą. Pierwsza prosta wykorzystuje wiek zdjęcia, druga zmierzony obrót kamery. W każdym podejściu dwa bloki służą do wyznaczenia współczynników, a trzeci do sprawdzenia błędu na danych niewykorzystanych w dopasowaniu. Potem zmieniamy blok testowy. MAE opisuje przeciętną bezwzględną pomyłkę w pikselach, RMSE mocniej uwzględnia duże pomyłki. Mamy po trzy oceny każdego opisu, z częściowo wspólnymi danymi do dopasowania.
+
+Korzystamy z rzeczywistego obrotu zarejestrowanego w zakończonej próbie. Porównanie sprawdza, która wielkość lepiej opisuje obserwowany ruch obrazu w tym zbiorze. Nie jest testem nowego regulatora. Dla ruchomego znacznika kamera mogłaby stać w miejscu, a obraz nadal by się zmieniał. To ważne ograniczenie argumentu geometrycznego.
+
+### Co warto zapamiętać z całej serii
+
+[Wykres zbiorczy](faza/seria_01/fazy.png) pokazuje wszystkie próby. [Tabela warunków](faza/seria_01/warunki.csv) zawiera podsumowanie, a [tabela pojedynczych prób](faza/seria_01/proby.csv) umożliwia kontrolę każdego punktu. Przeczytaj najpierw dwa wiersze z odchyleniem 0,2 rad i wiekiem 200 ms. W obu fazach liczba rozbieżności wynosi 3 na 3. Mediany różnic czasu to 1,797 oraz 1,799 s. Zestaw je z okresem podejmowania decyzji 1,8 s. W ten sposób od konkretnego zdarzenia dochodzisz do mechanizmu wyjaśniającego wynik zbiorczy.
+
+Następnie zobacz [wykres przesunięcia znacznika](faza/seria_01/przesuniecie.png). Przesunięcie obrazu przy zbliżonym wieku klatki może się wyraźnie różnić. Obrót osi odczytany z Gazebo opisuje te dane dokładniej. Powód jest geometryczny i wynika z nieruchomej sceny. Nie należy przedstawiać tego jako odkrycia nowej zależności fizycznej. Wartość eksperymentu polega na sprawdzeniu, jak geometria, czas i reguła progowa razem wpływają na pracę tego konkretnego układu.
+
+**Propozycja przygotowania do obrony.** Najpierw odtwórz rachunek wieku zdjęcia bez skryptu. Potem na pustej kartce narysuj cykle 100 ms i 1,8 s. Na koniec pokaż rysunek z dwoma zdjęciami w wieku 314 ms i wyjaśnij, dlaczego mniejszy błąd końcowy nie musi oznaczać szybszego centrowania. Jeśli potrafisz też wskazać, czego na tej podstawie nie wiemy o rzeczywistym urządzeniu, rozumiesz sedno eksperymentu.

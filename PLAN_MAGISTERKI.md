@@ -1,5 +1,7 @@
 # Plan badań do pracy magisterskiej
 
+[Seria główna i odtworzenie](praca/faza/README.md) · [Protokół serii](praca/faza/Protokol.md) · [Wyniki 36 prób](praca/faza/seria_01/proby.csv)
+
 Por. [pilotaż i instrukcja odtworzenia](praca/opoznienia/README.md), [materiały do nauki](praca/Nauka.md), [bibliografia](praca/Literatura.md).
 
 ## Wybrany problem
@@ -30,7 +32,7 @@ Z katalogu dev_ws uruchamiam `python3 praca/dynamika/wiek_klatki.py`. Dla 12 ruc
 
 To szacunek do wyboru warunków. Nie zmierzono tu błędu obrazu ani liczby nieudanych prób centrowania. W serii 02 nie było sprzężenia wizyjnego. Zmiana kąta jednego przegubu nie uwzględnia przesunięcia środka kamery. Wynik przy 300 ms jest w jednej próbie blisko progu. Nie jest to uniwersalna granica dopuszczalnego opóźnienia.
 
-## Protokół do sprawdzenia przed serią główną
+## Pierwotne założenia pilotażu i serii głównej
 
 1. Ustalam jeden znacznik, położenie podstawy, oświetlenie, parametry kamery, czas trajektorii 1,5 s i odstęp decyzji 1,8 s. Ujednolicam spawn_z, gdyż test projekcji przyjmuje 0 m, a główny launch domyślnie 0,1 m. Sprawdzam położenie podstawy w świecie i punkt główny CameraInfo. Porównuję rzut środka znacznika z detekcją w kilku położeniach. Dotychczasowy test obejmuje jedną klatkę.
 2. Przy nieruchomej kamerze sprawdzam, czy sam wybór starszego obrazu zmienia pomiar. W ruchu zapisuję czasy obrazu, stanu, decyzji i polecenia, wynik detekcji, położenie kamery i przyczynę braku korekty. Wybieram klatkę z bufora według czasu symulacji, bez zatrzymywania sterownika. Każdą próbę zaczynam po wypełnieniu bufora i ustaleniu pozycji. Pierwszą decyzję po ruchu analizuję oddzielnie od pierwszej decyzji całej próby.

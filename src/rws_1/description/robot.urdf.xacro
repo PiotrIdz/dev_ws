@@ -6,6 +6,7 @@
     <xacro:include filename="gazebo_sensors.xacro" />
 
     <gazebo>
+        <plugin filename="$(find rws_1)/../../lib/libmgr_camera_pose.so" name="mgr::CameraPose"/>
         <plugin filename="$(find rws_1)/../../lib/librws_paintball_trial.so" name="rws::PaintballTrial">
             <muzzle_offset>${muzzle_offset} 0 0 0</muzzle_offset>
             <camera_offset>${camera_offset} 0 0 0</camera_offset>

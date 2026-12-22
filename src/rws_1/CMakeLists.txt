@@ -24,6 +24,11 @@ find_package(gz-transport13 REQUIRED)
 find_package(gz_plugin_vendor REQUIRED)
 find_package(gz-plugin2 REQUIRED COMPONENTS register)
 
+add_library(mgr_camera_pose SHARED src/camera_pose.cpp)
+target_compile_features(mgr_camera_pose PRIVATE cxx_std_17)
+target_link_libraries(mgr_camera_pose PRIVATE gz-sim8::gz-sim8 gz-plugin2::register)
+install(TARGETS mgr_camera_pose LIBRARY DESTINATION lib)
+
 add_library(rws_paintball_trial SHARED src/paintball_trial.cpp)
 target_compile_features(rws_paintball_trial PRIVATE cxx_std_17)
 target_link_libraries(rws_paintball_trial PRIVATE

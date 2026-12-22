@@ -184,3 +184,66 @@ W ostatniej sekundzie różnica między położeniem środka znacznika z rzutu g
 W badaniu głównym warto sprawdzić, czy zależność utrzyma się po zmianie fazy początku próby względem zegarów kamery i sterownika. Do weryfikacji pozostaje również pomiar orientacji bezpośrednio w symulatorze. Pilotaż wskazuje, że końcowy błąd sam w sobie nie opisuje kosztu dodatkowego ruchu ani oczekiwania na kolejną decyzję.
 
 [Dane, procedura i skrypty analizy](opoznienia/README.md) · [Literatura](Literatura.md)
+
+## 7. Wpływ fazy rozpoczęcia próby na wynik centrowania
+
+### 7.1. Plan doświadczenia
+
+W pilotażu moment pierwszej decyzji wynikał z chwili zakończenia przygotowania stanowiska. W serii głównej sprawdziłem, czy obserwowane zjawiska powtórzą się po zmianie położenia tej decyzji w cyklu sterownika przegubów. Przez fazę rozumiem tutaj czas od poprzedniego wywołania funkcji sprawdzającej żądanie ruchu. Przy nominalnym okresie 100 ms wybrałem fazy 15 i 75 ms. Do następnego wywołania pozostaje wtedy odpowiednio około 85 i 25 ms. Różnica 60 ms może zmienić etap ruchu zarejestrowany na zdjęciu wykorzystanym w kolejnej decyzji. Nie sterowałem niezależnie zegarem kamery.
+
+Połączyłem oba ustawienia fazy z dwoma początkowymi odchyleniami oraz trzema wariantami wyboru obrazu. Każde uruchomienie Gazebo stanowiło jeden blok zawierający wszystkie 12 kombinacji w wylosowanej kolejności. Zastosowałem zasadę [blokowania i losowania kolejności doświadczeń](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm). Wewnątrz każdego bloku porównałem czasy dla starszych obrazów z czasem dla najnowszego obrazu przy tym samym odchyleniu i tej samej fazie. W dalszej części podaję medianę trzech takich różnic. Wcześniejszy pilotaż służył do wyboru warunków i nie wchodzi do tego zestawienia.
+
+### 7.2. Weryfikacja osi obserwacji
+
+Dodałem do symulatora wtyczkę, która co 5 ms po kroku symulacji odczytuje położenie i orientację encji sensora za pomocą [worldPose](https://gazebosim.org/api/sim/8/namespacegz_1_1sim.html). Rejestruję pozycję środka kamery oraz kierunek jej lokalnej osi X wyrażone w świecie. Wektor ten odpowiada osi Z w [konwencji ramki optycznej ROS](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst). W ten sposób mogę sprawdzić kierunek obserwacji bez korzystania z wyniku detekcji. Oba odczyty nadal dotyczą jednego modelu symulacyjnego.
+
+Niech $a$ oznacza jednostkowy kierunek patrzenia kamery, $C$ jej środek, a $P$ środek znacznika. Błąd kątowy w chwili pomiaru obliczam jako
+
+$$
+\alpha=\operatorname{atan2}(\lVert a\times(P-C)\rVert, a\cdot(P-C)).
+$$
+
+Oddzielnie porównuję kierunek z Gazebo z kierunkiem wyznaczonym z odczytów przegubów. Kąty przegubów interpoluję liniowo do chwil pomiaru sensora. Przy powtórzeniu znacznika czasu pozostawiam pierwszy odczyt. W przypadku ruchu przesunięcie podstawy czasu może wpływać na to porównanie. Dlatego osobno oceniam początkowe 1,8 s próby i ostatnią sekundę.
+
+W pierwszych 1,8 s maksymalna różnica między osiami w całej serii wyniosła 0,545 mrad, a w ostatniej sekundzie żadnej próby nie przekroczyła 0,003 mrad. Zgodność po ustaleniu wspiera poprawność modelu geometrycznego. Porównanie nie potwierdza dokładności fizycznego urządzenia ani idealnej synchronizacji obrazu ze stanem sensora.
+
+### 7.3. Wyniki serii głównej
+
+Zarejestrowałem 36 prób, 252 decyzje oraz 12 941 klatek w oknach obserwacji. Wszystkie próby spełniły kryterium centrowania w ciągu 12 s. W żadnej nie wystąpiło ponowne wyjście poza pasmo po potwierdzeniu. We wszystkich odebranych klatkach detektor odnalazł znacznik. W 300 ms przed pierwszą decyzją rozstęp długości błędu na 8 lub 9 obrazach w każdej próbie wynosił zero. Zmierzone fazy mieściły się w przedziałach 15–21 i 73–80 ms. Wiek obrazu w kolejnych wariantach wynosił odpowiednio 18–74, 201–265 i 300–332 ms.
+
+| Odchylenie [rad] | Faza [ms] | Najnowszy [s] | ≥ 200 ms [s] | ≥ 300 ms [s] | Zmiana dla 200 ms [s] | Zmiana dla 300 ms [s] |
+|---|---:|---:|---:|---:|---:|---:|
+| 0,1 | 15 | 1,584 | 1,571 | 4,733 | +0,002 | +3,148 |
+| 0,1 | 75 | 1,511 | 1,495 | 4,264 | −0,024 | +1,349 |
+| 0,2 | 15 | 2,396 | 4,194 | 5,103 | +1,797 | +2,707 |
+| 0,2 | 75 | 2,335 | 4,133 | 4,808 | +1,799 | +2,474 |
+
+Czasy w trzech środkowych kolumnach są medianami z trzech prób. Dwie ostatnie kolumny przedstawiają mediany różnic obliczonych wewnątrz bloków. Z tego powodu wartości te mogą się różnić od wyniku odejmowania median w tym samym wierszu.
+
+![Czas centrowania i obrót kamery od chwili rejestracji zdjęcia do drugiej decyzji](faza/seria_01/fazy.png)
+
+Rys. 7. Pełne punkty przedstawiają kolejne bloki od lewej do prawej, a poziome linie ich mediany. Puste punkty wskazują zmianę wyniku po dopuszczeniu luk do 100 ms. Źródło własne.
+
+Dla odchylenia 0,2 rad i wieku co najmniej 200 ms we wszystkich sześciu próbach wybrana klatka wskazywała błąd do 4 px, podczas gdy obrazy sąsiadujące z drugą decyzją wskazywały przekroczenie progu. Dopiero przy kolejnej decyzji wysłano polecenie korekty. Czas względem najnowszej klatki wydłużył się o 1,783–1,800 s przy fazie 15 ms oraz o 1,795–1,800 s przy fazie 75 ms. Wynik odpowiada w przybliżeniu jednemu okresowi decyzji. Przy odchyleniu 0,1 rad i tym samym wariancie wieku żadna z sześciu prób nie wykazała takiej rozbieżności.
+
+Dla odchylenia 0,1 rad i wieku co najmniej 300 ms dodatkowa korekta przy aktualnym obrazie w paśmie wystąpiła w trzech próbach przy fazie 15 ms i w dwóch przy fazie 75 ms. Szczególnie duży rozrzut wystąpił w drugiej grupie, od 1,491 do 4,411 s. W dwóch z tych prób wiek klatki przy drugiej decyzji wynosił dokładnie 314 ms.
+
+![Przykład dwóch różnych decyzji dla klatek w jednakowym wieku](faza/seria_01/prog.png)
+
+Rys. 8. Przykład wybrany po analizie wyników. Po lewej przebiegi wokół drugiej decyzji. Po prawej wartości użyte do porównania z progiem. Źródło własne.
+
+W próbie 9 bloku 2 detektor wskazał 3,822 px. W próbie 5 bloku 3 wynik wyniósł 4,002 px. Na sąsiednich klatkach kontrolnych w obu przypadkach odczytano około 2,29 i 2,32 px. W pierwszej próbie wystarczyło jedno polecenie, w drugiej wysłano trzy. Czasy centrowania wyniosły 1,491 oraz 4,264 s. Wskazanie powyżej granicy o 0,002 px zmieniło wynik porównania w programie. Ta liczba nie określa dokładności pomiaru optycznego. Nie można też przypisać różnicy czasu wyłącznie fazie, ponieważ oba przypadki pochodzą z różnych uruchomień tego samego wariantu.
+
+### 7.4. Wrażliwość wyniku i ograniczenia
+
+Dopuszczenie przerw do 100 ms zmieniło czas w trzech z 36 prób. W bloku 1 w próbie 12 wynik zmalał z 3,062 do 1,511 s. Dla tej samej próby z ciągłego zapisu kierunku sensora otrzymałem 1,486 s przy granicy kątowej odpowiadającej 4 px. Wynik podstawowy uwzględnia brak ciągłości obserwacji. Z tego powodu nie interpretuję go jako czasu samego ruchu. Pozostałe zmiany wyniosły 0,330 i 0,891 s. Żadna nie dotyczyła porównania 0,2 rad i 200 ms z najnowszym obrazem. Dla 0,1 rad przy fazie 75 ms pojedyncza luka w wariancie odniesienia wpłynęła na różnice sparowane. Nie ma podstaw do wnioskowania o przyspieszeniu centrowania na podstawie ujemnej wartości −0,024 s.
+
+W analizie dodatkowej opracowanej po obejrzeniu części danych porównałem dwa opisy przesunięcia środka znacznika od wykonania zdjęcia do drugiej decyzji. Współrzędne w chwili decyzji interpolowałem z sąsiednich obrazów odległych od siebie najwyżej o 33 ms. Do pierwszej prostej z wyrazem wolnym jako zmienną objaśniającą wprowadziłem wiek zdjęcia, a do drugiej obrót osi kamery odczytany z Gazebo. Każdorazowo dopasowywałem prostą na dwóch blokach i sprawdzałem ją na trzecim. Średni błąd bezwzględny na trzech kolejnych blokach testowych wynosił odpowiednio 3,10–3,46 px i 0,041–0,046 px.
+
+![Zależność przesunięcia środka od wieku zdjęcia i obrotu kamery](faza/seria_01/przesuniecie.png)
+
+Rys. 9. Po jednym punkcie z drugiej decyzji każdej próby. Niektóre punkty nakładają się. Źródło własne.
+
+Dla nieruchomego znacznika ruch obrazu jest bezpośrednio związany z ruchem kamery. Wynik stanowi kontrolę spójności geometrycznej. Nie oznacza, że w chwili wykonywania zdjęcia można było przewidzieć późniejszy obrót ani że taki model przewiduje czas centrowania. Wniosek o odroczeniu korekty przy 0,2 rad i 200 ms powtórzył się dla obu badanych faz. Zachowanie przy 0,1 rad i 300 ms zależało od wyniku porównania z progiem. Trzy bloki, jeden kierunek odchylenia, jedna scena i ustalony okres 1,8 s ograniczają możliwość uogólnienia tych obserwacji.
+
+[Protokół](faza/Protokol.md) · [Dane, definicje miar i odtworzenie](faza/README.md)

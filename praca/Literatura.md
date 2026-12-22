@@ -18,3 +18,9 @@
 ## Zasada uzupełniania
 
 Przy kolejnych doświadczeniach dopisuję źródło, identyfikator DOI lub adres dokumentacji, zakres lektury i tezę, którą można poprzeć. Numer strony konkretnego twierdzenia wpisuję po sprawdzeniu pełnego tekstu. Publikacje naukowe służą do dyskusji metod, dokumentacja do opisu implementacji. Przed oddaniem pracy trzeba ujednolicić styl cytowań w całym tekście.
+
+## Geometria i plan serii głównej
+
+4. **T. Foote i M. Purvis**, [REP 103, Standard Units of Measure and Coordinate Conventions](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst). W Coordinate Frame Conventions porównaj osie korpusu oraz ramki z przyrostkiem optical. Ułatwia sprawdzenie znaków współrzędnych. Ta konwencja nie określa parametrów kalibracji naszej kamery.
+5. **Gazebo Sim 8**, [funkcja worldPose](https://gazebosim.org/api/sim/8/namespacegz_1_1sim.html) oraz [Create System Plugins](https://gazebosim.org/api/sim/8/createsystemplugins.html). Wyszukaj worldPose i ISystemPostUpdate. Uzasadniają sposób pobrania stanu encji sensora po kroku symulacji. Stan encji i chwila renderowania klatki są różnymi obserwacjami.
+6. **NIST/SEMATECH**, [e-Handbook of Statistical Methods, 5.3.3.2. Randomized block designs](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm). Przeczytaj opis blokowania i losowania kolejności. U nas blokiem jest jedno uruchomienie Gazebo, a w każdym bloku pojawiają się wszystkie kombinacje czynników. To zastosowanie zasady planowania doświadczeń. Liczba trzech uruchomień jest decyzją projektową, nie rekomendacją NIST.
