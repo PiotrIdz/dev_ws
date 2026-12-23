@@ -118,7 +118,7 @@ W [teście projekcji](../camera_projection.csv) dla środkowego znacznika otrzym
 
 ### 2.6. Odchylenie w obrazie i błąd kątowy
 
-W programie współrzędne punktu zadanego $(u_z,v_z)$ wyznaczam jako połowy wymiarów obrazu. Daje to parę liczb $(640,360)$ px, taką samą jak wartości $(c_x,c_y)$ w komunikacie CameraInfo. Ich interpretacja zależy od przyjętego początku współrzędnych, co sprawdzam w rozdziale 8. Wektor błędu używany przez sterownik i jego długość zapisuję jako
+W pierwotnej wersji programu współrzędne punktu zadanego $(u_z,v_z)$ wyznaczam jako połowy wymiarów obrazu. Daje to parę liczb $(640,360)$ px, taką samą jak wartości $(c_x,c_y)$ w komunikacie CameraInfo. Ich interpretacja zależy od przyjętego początku współrzędnych, co sprawdzam w rozdziale 8. Wektor błędu używany przez sterownik i jego długość zapisuję jako
 
 $$
 e=(\hat u-u_z,\ \hat v-v_z)^T,\qquad \rho=\lVert e\rVert_2.
@@ -261,7 +261,7 @@ Rys. 3. Przykład z pierwszej próby pierwszego bloku serii głównej. Czasy pod
 
 ### 3.3. Kolejność badań i sposób porównania
 
-Najpierw sprawdziłem wrażliwość detekcji na zakłócenia obrazu i odpowiedź obu osi na zadany ruch. Następnie w 18 próbach pilotażowych sprawdziłem sposób wyboru klatki i rejestracji czasu. Seria główna obejmowała 36 prób, a weryfikacyjna 12. Do porównań z pomiarem orientacji bezpośrednio w Gazebo wykorzystuję dwie ostatnie serie. Każdą analizuję osobno.
+Najpierw sprawdziłem wrażliwość detekcji na zakłócenia obrazu i odpowiedź obu osi na zadany ruch. Następnie w 18 próbach pilotażowych sprawdziłem sposób wyboru klatki i rejestracji czasu. Seria główna obejmowała 36 prób, a weryfikacyjna 12. Po sprawdzeniu początku układu współrzędnych przeprowadziłem jeszcze 12 prób porównujących dwie wersje programu. W serii głównej, weryfikacyjnej i porównawczej rejestrowałem także orientację kamery bezpośrednio w Gazebo. Każdą serię analizuję osobno.
 
 Podstawową miarą jest czas od pierwszej decyzji do początku potwierdzonego odcinka w paśmie tolerancji. Pomocniczo określam końcowy błąd kątowy jako medianę kąta między osią kamery a kierunkiem do środka kuli w ostatniej sekundzie próby. Zapis decyzji pozwala odnieść te wyniki do konkretnych zdjęć. W rozdziałach 6 i 7 podaję dokładne kryteria ciągłości zapisu i sposób zestawienia prób w pary. Promień 4 px przyjąłem jako tolerancję roboczą programu. Czas potwierdzenia dobrałem równy jednemu okresowi decyzji, aby odróżnić chwilowe przejście znacznika przez środek od pozostania w paśmie do następnej możliwości korekty. Oba parametry są częścią definicji zadania. Nie wyznaczałem ich na podstawie wymagań konkretnego odbiorcy.
 
@@ -643,15 +643,48 @@ Tabela 12. Zakres wydłużenia czasu centrowania przy zastosowaniu trzech kryter
 | Obraz po przeliczeniu współrzędnych | 1,764–1,816 | 1,813–2,263 |
 | Kierunek osi z Gazebo | 1,790–1,800 | 1,797–2,242 |
 
-Dla każdego z trzech kryteriów we wszystkich rozpatrywanych parach zarejestrowałem wydłużenie czasu. Odczyt kierunku osi pozwala sprawdzić wynik z pominięciem detektora, choć pochodzi z tej samej symulacji. Podobieństwo wyników zmniejsza prawdopodobieństwo, że obserwowane wydłużenie czasu jest wyłącznie skutkiem różnicy początków układów współrzędnych. Pozostaje otwarte pytanie, jak zachowałby się sterownik, gdyby przeliczenie zastosować już przy wyznaczaniu pierwszego polecenia.
+Dla każdego z trzech kryteriów we wszystkich rozpatrywanych parach zarejestrowałem wydłużenie czasu. Odczyt kierunku osi pozwala sprawdzić wynik z pominięciem detektora, choć pochodzi z tej samej symulacji. Podobieństwo wyników zmniejsza prawdopodobieństwo, że obserwowane wydłużenie czasu jest wyłącznie skutkiem różnicy początków układów współrzędnych. W tych obliczeniach zachowałem jednak wszystkie pierwotne polecenia.
 
-Osobno sprawdziłem, jak zmieniłoby się samo porównanie z progiem na zdjęciu użytym do drugiej decyzji. W serii głównej wynik zmienił stronę progu w czterech z 36 prób. Trzy z nich stanowiły cały zestaw dla odchylenia 0,2 rad, fazy 75 ms i minimalnego wieku 200 ms. Odległości 3,91, 3,81 i 3,74 px po przeliczeniu wyniosły odpowiednio 4,61, 4,52 i 4,45 px. W tym zestawie powtarzalność odroczenia była więc ściśle związana z przyjętym sposobem liczenia błędu. Czwarty przypadek dotyczył wyniku 4,002 px z rys. 11. Po przeliczeniu otrzymałem 3,296 px. Zestawienie obejmuje te same zdjęcia w obu obliczeniach. Nie wiadomo, czy po zmianie programu kamera wykonałaby je z tego samego położenia.
+Osobno sprawdziłem, jak zmieniłoby się samo porównanie z progiem na zdjęciu użytym do drugiej decyzji. W serii głównej wynik zmienił stronę progu w czterech z 36 prób. Trzy z nich stanowiły cały zestaw dla odchylenia 0,2 rad, fazy 75 ms i minimalnego wieku 200 ms. Odległości 3,91, 3,81 i 3,74 px po przeliczeniu wyniosły odpowiednio 4,61, 4,52 i 4,45 px. Na każdej z tych trzech klatek zmiana sposobu liczenia błędu wystarczyłaby do wydania polecenia. Czwarty przypadek dotyczył wyniku 4,002 px z rys. 11. Po przeliczeniu otrzymałem 3,296 px. Zestawienie obejmuje te same zdjęcia w obu obliczeniach. Wpływ pierwszego polecenia na położenie kamery sprawdziłem w osobnej serii opisanej w podrozdziale 9.5.
 
 Przy mniejszym odchyleniu początkowym znaczenie miała także ciągłość rejestracji. Dla 0,1 rad, fazy 75 ms i minimalnego wieku 200 ms w pierwszym bloku otrzymałem różnicę −1,567 s. Po dopuszczeniu przerw między klatkami do 100 ms różnica wyniosła −0,016 s, a przy ocenie z kierunku osi +0,001 s. Przyczyną tak dużej zmiany było późniejsze potwierdzenie wejścia do pasma w próbie odniesienia. Z kolei przy minimalnym wieku 300 ms, tym samym odchyleniu i tej samej fazie w jednym z trzech bloków różnica czasu wyniosła zaledwie 0,003 s. Wobec nominalnego odstępu 0,033 s między zdjęciami nie przypisuję tej pojedynczej różnicy znaczenia praktycznego.
 
 [Zestawienie różnic wewnątrz bloków](dyskusja/roznice.csv) · [Sposób przeliczenia](dyskusja/README.md)
 
-### 9.5. Zakres stosowalności wyników
+### 9.5. Porównanie dwóch wersji sterownika w zamkniętej pętli
+
+Do ponownego doświadczenia wybrałem odchylenie +0,2 rad i fazę 75 ms. Właśnie dla tego ustawienia przeliczenie trzech zdjęć z serii głównej zmieniło wynik porównania z progiem. Chciałem sprawdzić, czy po zmianie programu kamera wykona korektę już przy drugiej decyzji.
+
+Wersja A obliczała odchylenie tak jak w rozdziałach 6 do 8. W wersji B do obu współrzędnych środka maski dodałem po 0,5 px i odjąłem współrzędne punktu głównego z CameraInfo. Tak wyznaczony wektor wykorzystywałem od pierwszej decyzji zarówno do sprawdzenia progu, jak i do obliczenia zadanych kątów. Oznaczenia A i B dotyczą tu wyłącznie programu. Masa i momenty bezwładności były stałe.
+
+Przed pomiarami zapisałem [plan porównania](wspolrzedne/Protokol.md). W każdym z trzech uruchomień Gazebo przeprowadziłem cztery próby w losowej kolejności. Dla każdej wersji wybierałem raz najnowszy dostępny obraz, a raz obraz o wieku co najmniej 200 ms. Przed każdą próbą przywracałem początkowe ustawienie kamery. Zmierzone fazy wyniosły od 75 do 81 ms. Do oceny obu wersji przyjąłem wspólne kryterium kątowe z Gazebo. Za czas wejścia uznałem początek pierwszego pobytu w paśmie 3,608 mrad trwającego co najmniej 1,8 s.
+
+Tabela 13. Mediany czasu wejścia i końcowego błędu kątowego z trzech prób. Wiek dotyczy zdjęcia użytego w drugiej decyzji. Źródło własne.
+
+| Wersja | Wybór zdjęcia | Zakres wieku [ms] | Czas [s] | Kąt końcowy [mrad] | Odroczenia |
+|---|---|---:|---:|---:|---:|
+| A | najnowsze | 42 do 52 | 2,509 | 0,616 | 0/3 |
+| B | najnowsze | 27 do 36 | 2,327 | 0,023 | 0/3 |
+| A | minimum 200 ms | 210 do 221 | 4,300 | 0,558 | 3/3 |
+| B | minimum 200 ms | 227 do 232 | 4,122 | 0,096 | 3/3 |
+
+![Błąd ustawienia osi dla dwóch wersji sterownika i dwóch sposobów wyboru zdjęcia](wspolrzedne/seria_01/porownanie.png)
+
+Rys. 15. Fragment czterech przebiegów z pierwszego bloku. Pionowe linie oznaczają nominalne chwile drugiej i trzeciej decyzji. Punkt na każdej krzywej oznacza początek potwierdzonego pobytu w paśmie. Źródło własne, Python i Matplotlib.
+
+Podczas pierwszego obrotu oś na krótko znalazła się w paśmie, po czym je opuściła. W pierwszym bloku przy minimalnym wieku 200 ms program A wykorzystał zdjęcie sprzed 210 ms. Odczytał na nim 3,803 px. Po przeliczeniu tego zdjęcia według reguły B otrzymałem 4,507 px. Tymczasem w osobnej próbie program B wykorzystał zdjęcie sprzed 231 ms, na którym odczytał 3,007 px. Na dwóch klatkach sąsiadujących z chwilą decyzji odległość wynosiła już 5,684 i 5,692 px. Program B odroczył więc korektę tak samo jak A.
+
+We wszystkich sześciu próbach ze starszym obrazem drugie polecenie wysłano dopiero przy trzeciej decyzji, około 3,6 s od rozpoczęcia pomiaru. Przy najnowszym obrazie następowało to około 1,8 s od początku. W każdej próbie program wysłał łącznie dwa polecenia centrowania. W obrębie bloków wybór starszego zdjęcia wydłużał czas w A o 1,788 do 1,793 s, a w B o 1,790 do 1,795 s. Mediany różnic wyniosły odpowiednio 1,793 i 1,795 s.
+
+Wersja B weszła do pasma wcześniej w każdej z sześciu par. Dla najnowszego obrazu mediana skrócenia czasu wyniosła 182 ms, a dla starszego 180 ms. Żeby wyjaśnić tę różnicę, po pomiarach sprawdziłem kąt w chwili drugiej decyzji. Dla A wynosił od 5,777 do 5,786 mrad, a dla B od 5,143 do 5,150 mrad. Wersja B była więc bliżej granicy pasma już po pierwszym poleceniu. Od opublikowania drugiego polecenia do wejścia do pasma upłynęło w A od 700 do 712 ms, a w B od 516 do 526 ms. Do wyjaśnienia krótszego czasu nie trzeba zakładać zmiany dynamiki napędu.
+
+Oceniając ruch wyłącznie z obrazów, w drugim bloku uzyskałbym dla starszych zdjęć przeciwny wynik. W B odstęp 99 ms między klatkami z chwil 4,807 i 4,906 s przerwał potwierdzanie. Przy dopuszczalnej przerwie 2/30 s czas w B był o 577 ms dłuższy niż w A. Przy dopuszczalnej przerwie 100 ms był o 182 ms krótszy. Z ciągłego zapisu osi otrzymałem w tej parze skrócenie o 180 ms. Ten przykład pokazuje, jak przerwa w obserwacji może zmienić nawet znak porównania dwóch wersji.
+
+W drugiej decyzji rzeczywiste zakresy wieku zdjęć w A i B nie pokrywały się przy żadnym ze sposobów wyboru klatki. Z tego względu nie przypisuję całej różnicy odczytów na wybranych zdjęciach zmianie współrzędnych. Zapis osi pozwala natomiast stwierdzić, że różnica ustawienia wystąpiła już w chwili drugiej decyzji. Próby dotyczą jednego celowo wybranego ustawienia. Nie sprawdzałem w tej serii, jak zmieni się liczba dodatkowych ruchów przy fazie 15 ms.
+
+[Próby i opis obliczeń](wspolrzedne/README.md) · [Różnice w parach](wspolrzedne/seria_01/pary.csv)
+
+### 9.6. Zakres stosowalności wyników
 
 W Gazebo mogłem zmienić sposób wyboru zdjęcia, zachowując położenie znacznika, geometrię kamery i parametry ruchu. Po każdej decyzji kamera wykonywała ruch i dostarczała następne obrazy z nowego położenia. Tego sprzężenia nie odtworzyłbym przez ponowne przetworzenie jednego nagrania. Jednocześnie wyznaczałem kierunek osi obserwacji bez korzystania z wyniku detekcji. Te dwie możliwości uzasadniają zastosowanie symulatora do postawionego pytania.
 
@@ -671,7 +704,7 @@ Zmiana wieku zdjęcia nie powodowała jednokierunkowej zmiany końcowego błędu
 
 Różnicę około 0,7 px między detekcją a rzutem geometrycznym w przeważającej części wyjaśniło przesunięcie początku współrzędnych o pół piksela w obu osiach. Po przeliczeniu współrzędnych mediana rozbieżności w ostatniej sekundzie 12 prób weryfikacyjnych zmalała z 0,736 do 0,041 px. Wartość 0,041 px opisuje zgodność dwóch sposobów wyznaczenia środka znacznika. Zmierzony w tych samych próbach końcowy błąd ustawienia osi wyniósł od 0,558 do 0,745 mrad.
 
-Najbardziej przydatnym rozszerzeniem badań byłoby powtórzenie tych samych par prób po ujednoliceniu współrzędnych także w sterowniku. Pozwoliłoby to sprawdzić, czy zmieni się częstość odraczania korekty i wykonywania dodatkowego ruchu. W przeprowadzonych doświadczeniach sprawdziłem wpływ konwencji współrzędnych na ocenę już wykonanych ruchów. Wnioski o działaniu pętli dotyczą wersji programu użytej podczas rejestracji.
+Po ujednoliceniu współrzędnych w sterowniku końcowy błąd ustawienia osi zmalał we wszystkich sześciu parach nowych prób. Przy najnowszym obrazie mediana zmniejszenia błędu wyniosła 0,592 mrad, a przy minimalnym wieku 200 ms wyniosła 0,463 mrad. Dla odchylenia +0,2 rad i fazy 75 ms zmiana ta skróciła czas wejścia do pasma w badanych parach o 178 do 185 ms. Przy starszym obrazie obie wersje nadal odkładały korektę o jeden okres decyzji. Dokładniejsze ustawienie osi można więc uzyskać także wtedy, gdy sterownik podejmuje decyzję na podstawie zdjęcia, które przestało odpowiadać bieżącemu położeniu kamery.
 
 ## Bibliografia
 

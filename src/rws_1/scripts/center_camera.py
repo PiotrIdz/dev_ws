@@ -20,6 +20,9 @@ class CenterCamera(Node):
         self.marker = self.declare_parameter('marker', 'near').value
         if self.marker not in COLORS:
             raise ValueError('marker must be near, middle or far')
+        # Wariant porównawczy dotyczy kamery Gazebo z potwierdzoną konwencją pikseli.
+        self.pixel_centers = self.declare_parameter('pixel_centers', False).value
+        self.used_error = None
         self.image = None
         self.info = None
         self.joints = {}
@@ -43,6 +46,7 @@ class CenterCamera(Node):
         self.joints = dict(zip(message.name, message.position))
 
     def step(self):
+        self.used_error = None
         names = ('turret_yaw_joint', 'gun_pitch_joint', 'sensor_pitch_joint')
         if self.image is None or self.info is None:
             return
@@ -62,8 +66,13 @@ class CenterCamera(Node):
         fx, fy = self.info.k[0], self.info.k[4]
         if min(fx, fy) <= 0:
             return
-        du = center[0] - self.image.width // 2
-        dv = center[1] - self.image.height // 2
+        if self.pixel_centers:
+            du = center[0] + 0.5 - self.info.k[2]
+            dv = center[1] + 0.5 - self.info.k[5]
+        else:
+            du = center[0] - self.image.width // 2
+            dv = center[1] - self.image.height // 2
+        self.used_error = (du, dv)
         error = math.hypot(du, dv)
         if error <= 4:
             if not self.centered:

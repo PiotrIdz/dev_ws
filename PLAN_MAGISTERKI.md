@@ -6,7 +6,7 @@ Por. [pilotaż i instrukcja odtworzenia](praca/opoznienia/README.md), [materiał
 
 ## Stan po weryfikacji wyników
 
-[Tekst pracy](praca/Praca.md) zawiera dziesięć rozdziałów, w tym dyskusję i wnioski. [Ocena krytyczna](praca/Recenzja.md) obejmuje wszystkie rozdziały i wskazuje ograniczenia badań. [Weryfikacja](praca/weryfikacja/README.md) obejmuje 12 prób, a [kontrola dodatkowa](praca/dyskusja/README.md) dotyczy ponownej oceny 48 zapisanych przebiegów. Nie zmieniano protokołów po wykonaniu pomiarów. Harmonogram na końcu pliku przedstawia początkowe założenia.
+[Tekst pracy](praca/Praca.md) zawiera dziesięć rozdziałów, w tym dyskusję i wnioski. [Ocena krytyczna](praca/Recenzja.md) obejmuje wszystkie rozdziały i wskazuje ograniczenia badań. [Weryfikacja](praca/weryfikacja/README.md) obejmuje 12 prób, a [kontrola dodatkowa](praca/dyskusja/README.md) dotyczy ponownej oceny 48 zapisanych przebiegów. W [porównaniu dwóch wersji sterownika](praca/wspolrzedne/README.md) wykonałem 12 kolejnych prób w zamkniętej pętli. Wyniki opisuję w podrozdziale 9.5. Nie zmieniano protokołów po wykonaniu pomiarów. Harmonogram na końcu pliku przedstawia początkowe założenia.
 
 ## Wybrany problem
 

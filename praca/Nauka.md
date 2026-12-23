@@ -534,3 +534,21 @@ Otwórz [zestawienie prób](weryfikacja/seria_02/proby.csv). W bloku 1 w próbie
 **Czy po zmianie początku współrzędnych można poprawić wcześniejsze czasy?**
 
 Przeliczenie współrzędnych na zachowanym zdjęciu jest proste. Inna decyzja zmieniłaby jednak ruch kamery, a tym samym obraz dostępny później. Dlatego nie wolno podmieniać czasów na podstawie samego przeliczenia klatek. W [sześciu parach](weryfikacja/seria_02/pary.csv) porównujemy rzeczywiście wykonane próby. Sprawdź kolumnę roznica_gz_s. Znak różnicy czasu można zweryfikować bez pomiaru obrazu, korzystając z zapisanego kierunku osi kamery.
+
+## 23. Dlaczego ponowne przeliczenie zdjęcia dało inny wynik niż nowa próba
+
+Otwórz [wykres pierwszego bloku](wspolrzedne/seria_01/porownanie.png) i [dziennik decyzji](wspolrzedne/seria_01/decyzje_1.csv). Znajdź drugą decyzję w próbach 3 i 4. W obu program wybrał zdjęcie sprzed co najmniej 200 ms.
+
+W próbie 3 oblicz długość wektora z kolumn du i dv. Otrzymasz 3,803 px. Dodaj do każdej składowej po 0,5 px i ponownie oblicz długość. Otrzymasz 4,507 px. Gdyby program B dostał dokładnie tę klatkę, wydałby polecenie. W próbie 4 z kolumn uzyte_du i uzyte_dv otrzymasz jednak 3,007 px. Sprawdź wartości zad_yaw i zad_pitch w pierwszym wierszu obu prób. Już pierwsze wartości zadane były różne. Porównaj też różnice ns i obraz_ns po podzieleniu przez milion. Wiek zdjęć przy drugiej decyzji wynosił 210 i 231 ms.
+
+**Dlaczego wykres przecina granicę pasma kilka razy?**
+
+Podczas obrotu kamera przez chwilę patrzyła prawie dokładnie w stronę środka znacznika, lecz nadal się poruszała. Po chwili błąd znowu przekroczył 3,608 mrad. Gdyby liczyć tylko pierwsze przekroczenie, można byłoby uznać ruch za zakończony jeszcze przed decyzją, która zadecydowała o dalszym przebiegu. Po potwierdzeniu przez 1,8 s zapisuję początek tego odcinka. Nie dodaję 1,8 s do podawanego czasu.
+
+**Skąd 180 ms, jeżeli w tabeli jest 4,300 i 4,122 s?**
+
+Odejmując mediany, uzyskasz 178 ms. W [tabeli par](wspolrzedne/seria_01/pary.csv) odszukaj trzy wiersze B-A_200. Skrócenie wynosi 184, 180 i 178 ms. Mediana tych trzech liczb to 180 ms. W ten sposób porównuję próby pochodzące z tego samego uruchomienia Gazebo. Obie metody odpowiadają na nieco inne pytania.
+
+**Co pokazać na obronie?**
+
+Na prawym wykresie wskaż odcinek od około 1,8 do 3,6 s. Obie krzywe leżą powyżej granicy pasma i prawie nie zmieniają wartości. Program czekał na kolejną decyzję. W tym samym czasie na lewym wykresie trwała już korekta. Następnie porównaj wysokości obu krzywych po ustaleniu. Tak można na jednym rysunku pokazać wpływ wieku zdjęcia na czas oraz wpływ sposobu liczenia współrzędnych na ustawienie osi.

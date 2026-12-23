@@ -26,12 +26,15 @@ class Pilot(CenterCamera):
         self.states = deque(maxlen=100)
         self.files = []
         self.block = block
+        self.compare = os.getenv('MGR_COMPARE') == '1'
         self.record = False
         for key, columns in [
             ('obrazy', 'ns du dv'),
             ('stany', 'ns yaw pitch'),
             ('decyzje', 'ns obraz_ns stan_ns du dv wynik zad_yaw zad_pitch'),
         ]:
+            if self.compare and key == 'decyzje':
+                columns += ' wersja uzyte_du uzyte_dv fx fy cx cy yaw pitch'
             stream = (path / f'{key}_{block}.csv').open('x')
             self.files.append(stream)
             writer = csv.writer(stream, lineterminator='\n')
@@ -89,7 +92,20 @@ class Pilot(CenterCamera):
             sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'weryfikacja'))
             from plan import plan
             schedule = plan(self.block)
+        if self.compare:
+            if not trace or os.getenv('MGR_VERIFY') == '1':
+                raise ValueError('Niezgodny tryb pomiaru')
+            if (self.info.k[2], self.info.k[5]) != (640., 360.):
+                raise ValueError('Niezgodny punkt główny kamery')
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'wspolrzedne'))
+            from plan_ab import plan_ab
+            variants = plan_ab(self.block)
+            schedule = [(.2, w, 75) for _, w in variants]
         for i, (angle, age, phase) in enumerate(schedule, 1):
+            if self.compare:
+                version = variants[i-1][0]
+                self.pixel_centers = version == 'B'
+                print('WERSJA', version, flush=True)
             self.trial = (i, angle, age)
             # Przybliżone ustawienie centralne dla turkusowego znacznika przy spawn_z=0.
             yaw, pitch = .010-angle/sqrt(2), .139-angle/sqrt(2)
@@ -122,9 +138,14 @@ class Pilot(CenterCamera):
                     raise ValueError('Zbyt stara klatka w buforze')
                 cmd = super().step()
                 status = 'korekta' if cmd else ('pasmo' if self.centered else 'brak')
-                self.decyzje.writerow([*self.trial, now, ns, self.joint_ns, du, dv, status,
-                                       cmd.x if cmd else '', cmd.z if cmd else ''])
-                print(self.trial, k, 'wiek', (now-ns)/1e6, 'px', round(hypot(du,dv), 2),
+                row = [*self.trial, now, ns, self.joint_ns, du, dv, status,
+                       cmd.x if cmd else '', cmd.z if cmd else '']
+                used = self.used_error if self.used_error is not None else (nan, nan)
+                if self.compare:
+                    row.extend([version, *used, *[self.info.k[j] for j in (0, 4, 2, 5)],
+                                self.joints['turret_yaw_joint'], self.joints['sensor_pitch_joint']])
+                self.decyzje.writerow(row)
+                print(self.trial, k, 'wiek', (now-ns)/1e6, 'px', round(hypot(*used), 2),
                       status, flush=True)
             self.wait(lambda: self.frames[-1][0] >= start+12000000000)
             self.record = False

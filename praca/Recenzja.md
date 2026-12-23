@@ -16,7 +16,7 @@ Przeliczenie współrzędnych o pół piksela zmienia wynik porównania z progie
 
 **Co można obronić.** Wydłużenie czasu zarejestrowanych ruchów pozostaje widoczne po zmianie sposobu ich oceny i przy pomiarze względem kierunku z Gazebo. Odtworzenie tych samych klatek nie rozstrzyga, jak działałby program po zmianie współrzędnych wewnątrz pętli.
 
-**Decyzja o dalszym badaniu.** Do opisania obecnej wersji układu wystarcza jawne ograniczenie wniosków. Jeżeli w pracy ma się pojawić wniosek o skuteczności poprawionej wersji lub o niezależności mechanizmu od konwencji, trzeba ponownie zamknąć pętlę w Gazebo. Największą wartość miałoby porównanie obu wersji programu dla odchylenia 0,2 rad i fazy 75 ms, przy najnowszym obrazie i minimalnym wieku 200 ms, z powtórzeniami w oddzielnych blokach. Przed takim badaniem należałoby jednoznacznie ustalić wersje programu i regułę porównania.
+**Wynik dodatkowego badania.** W [12 nowych próbach](wspolrzedne/README.md) zmieniono obliczenia już przy pierwszej decyzji. Przy odchyleniu +0,2 rad i fazie 75 ms wszystkie trzy pary ze starszym obrazem wykazały odroczenie w obu wersjach. W każdej z sześciu par wersja B uzyskała mniejszy błąd końcowy. To istotne uzupełnienie, bo samo przeliczenie trzech zdjęć z A sugerowało wydanie wcześniejszego polecenia. Wybór warunku na podstawie poprzednich wyników ogranicza zakres wniosku. Przy drugiej decyzji rzeczywiste wieki zdjęć w A i B różniły się systematycznie. Osobnego wpływu tej różnicy na odczyt z wybranego zdjęcia nie da się ustalić. Doświadczenie nie obejmuje fazy 15 ms, przy której obserwowano dodatkowy ruch. Zgodność trzech odroczeń nie dowodzi równoważności obu programów.
 
 ### 2. Zmieniany jest sposób wyboru zdjęcia
 
@@ -48,8 +48,8 @@ Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odt
 | 6. Pilotaż | Przydatny do uzasadnienia doboru warunków i rozpoznania wpływu luk. Nie łączyć 18 prób z serią główną w jedno oszacowanie efektu. |
 | 7. Seria główna | Najmocniejsza część metodyczna. Wcześniejszy protokół, pełne bloki, jawne przypadki odstające i porównanie z orientacją kamery. Analiza regresji ma charakter pomocniczy. Obrót z całego przedziału jest znany dopiero po jego zakończeniu. |
 | 8. Weryfikacja | Weryfikacja ujawniła inny przebieg przy tym samym nominalnym ustawieniu. Kierunek startu sprawdzono na jednej przekątnej. Brakuje podstaw do twierdzenia o symetrii całego obszaru pracy. |
-| 9. Dyskusja | Wpływ przyjętej miary sprawdzono na tych samych przebiegach. Porównanie z literaturą dotyczy mechanizmów i sposobu pomiaru. Nie da się porównać liczb bez wspólnego stanowiska i kryteriów. |
-| 10. Wnioski | Wyniki odpowiadają na pytanie o czas i kąt końcowy. Należy zachować zastrzeżenie dotyczące niezmienionego programu i trzech powtórzeń. |
+| 9. Dyskusja | Ponowną ocenę tych samych przebiegów uzupełniono o nowe ruchy obu wersji. Na wykresie warto wskazać krótkie pierwsze przejście przez pasmo i odróżnić je od wejścia potwierdzonego. Porównanie z literaturą dotyczy mechanizmów i sposobu pomiaru. Nie da się porównać liczb bez wspólnego stanowiska i kryteriów. |
+| 10. Wnioski | Wyniki odpowiadają na pytanie o czas i kąt końcowy. Wnioski o wersji B ograniczyć do trzech bloków w jednym ustawieniu. Nie utożsamiać wcześniejszego wejścia do pasma ze zmianą dynamiki napędu. |
 
 ## Kontrola przed oddaniem
 
