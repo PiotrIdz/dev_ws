@@ -42,7 +42,7 @@ Po rejestracji porównałem dodatkowo trzy wielkości dla zdjęcia wybranego z m
 | 2 | 3,719 | 4,423 | 2,847 |
 | 3 | 3,457 | 4,160 | 2,563 |
 
-W środkowej kolumnie próg 4 px zostaje przekroczony trzy razy. W ostatniej ani razu. W chwili drugiej decyzji oś w B była już bliżej kierunku do znacznika. Od publikacji drugiego polecenia do wejścia do pasma upłynęło w A od 700 do 712 ms, w B od 516 do 526 ms. Mierzę czas od publikacji, bez informacji o chwili przyjęcia polecenia przez kontroler trajektorii.
+W środkowej kolumnie próg 4 px zostaje przekroczony trzy razy. W ostatniej ani razu. W chwili drugiej decyzji oś w B była już bliżej kierunku do znacznika. Od początku decyzji, przy której wysłano drugie polecenie, do wejścia w pasmo upłynęło w A od 700 do 712 ms, a w B od 516 do 526 ms. Dla najnowszej klatki była to decyzja druga, dla starszej trzecia. Program odczytuje czas przed wyborem obrazu. Nie zapisuje dokładnych chwil publikacji polecenia i przyjęcia go przez kontroler trajektorii.
 
 W bloku 2 w próbie 2 luka od 4,807 do 4,906 s przerwała potwierdzanie na podstawie obrazu. W bloku 3 w próbie 2 stało się to od 5,542 do 5,641 s. Przy limicie przerwy 2/30 s różnice B minus A dla starszych zdjęć wyniosły kolejno −219, +577 i −1499 ms. Przy zaplanowanej kontroli z limitem 100 ms otrzymałem −219, −182 i −179 ms. Odczyt osi był ciągły w każdej próbie. Wniosek o wcześniejszym wejściu w B dotyczy przede wszystkim tego odczytu.
 
@@ -59,7 +59,7 @@ python3 -m unittest discover -s praca/wspolrzedne
 
 Dzienniki decyzji zawierają surowe odchylenia du, dv i użyte przez program uzyte_du, uzyte_dv. Czasy zapisuję w nanosekundach symulacji. Pliki obrazy zawierają współrzędne detekcji, stany zawierają odczyty przegubów, poza zawiera położenie i kierunek kamery, a timer chwile obsługi żądań. Do analizy wystarczają kopie gzip. Nie zapisywałem sekwencji RGB.
 
-W tabeli prób odroczenie przyjmuje 1 dla zaniechania korekty mimo dwóch pomiarów poza pasmem, 0 dla braku tego zjawiska i −1 dla braku rozstrzygnięcia. Kolumny obraz_s i obraz100_s opierają się na wspólnym przeliczeniu B wszystkich odebranych klatek. Cztery ostatnie kolumny dodałem po pomiarze. Opisują przeliczenie wybranego zdjęcia, kąt interpolowany na chwilę drugiej decyzji, czas drugiej publikacji i czas od niej do wejścia. W tabeli par odjemna i odjemnik wskazują numery prób w bloku. Cztery różnice w bloku korzystają z tych samych czterech ruchów.
+W tabeli prób odroczenie przyjmuje 1 dla zaniechania korekty mimo dwóch pomiarów poza pasmem, 0 dla braku tego zjawiska i −1 dla braku rozstrzygnięcia. Kolumny obraz_s i obraz100_s opierają się na wspólnym przeliczeniu B wszystkich odebranych klatek. Cztery ostatnie kolumny dodałem po pomiarze. Opisują przeliczenie wybranego zdjęcia, kąt interpolowany na chwilę drugiej decyzji, początek decyzji skutkującej drugim poleceniem (polecenie2_s) i odstęp od początku tej decyzji do wejścia w pasmo (po_poleceniu2_s). W tabeli par odjemna i odjemnik wskazują numery prób w bloku. Cztery różnice w bloku korzystają z tych samych czterech ruchów.
 
 ## Powtórzenie w Gazebo
 

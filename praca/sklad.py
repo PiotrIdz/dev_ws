@@ -199,7 +199,7 @@ def render(old):
                 flow.extend(listing(figs))
                 flow.append(Spacer(1,12))
                 header('Spis tabel')
-                flow.extend(listing(tabs))
+                table_list_at=len(flow)
                 flow.append(Spacer(1,12))
             else:
                 flow.append(PageBreak())
@@ -243,7 +243,9 @@ def render(old):
             if v.startswith('[') and ' · [' in v:
                 continue
             flow.append(Paragraph(markup(v),body))
-    assert len(tabs)==13 and len(figs)==15
+    assert len(tabs)==15 and len(figs)==15
+    # Tabele w załącznikach są wczytywane po spisie tabel.
+    flow[table_list_at:table_list_at]=listing(tabs)
     flow[toc:toc]=listing(heads)
     doc.build(flow)
     return doc.positions

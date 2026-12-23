@@ -2,18 +2,28 @@
 
 Materiał do przygotowania pracy i obrony. Ocena dotyczy [tekstu](Praca.md), [wersji do konsultacji](../output/pdf/Praca_robocza.pdf), programów pomiarowych i zapisów w repozytorium. Nie jest opinią wystawioną przez uczelnię.
 
+## Czy praca jest gotowa do oceny
+
+Tekst można przekazać promotorowi do czytania. Przed złożeniem najważniejsze jest uzgodnienie, czy zatwierdzony temat obejmuje wykonane badania. Cała część doświadczalna dotyczy ustawiania kamery względem nieruchomej kuli w symulatorze. Jeżeli w karcie pozostanie szersze zadanie, recenzent będzie miał podstawę do zarzutu, że praca realizuje je tylko częściowo. Zwiększenie liczby prób w obecnym układzie tego nie zmieni.
+
 ## Ocena problemu badawczego
 
 Praca ma sens jako badanie doświadczalne konkretnego układu sterowania wizyjnego. Samo stwierdzenie, że starsza informacja może opóźniać reakcję, byłoby zbyt słabym wynikiem. O wartości pracy decyduje możliwość wskazania, dlaczego w jednych warunkach zmiana wieku obrazu o około 200 ms prawie niczego nie zmieniła, w innych przesunęła korektę o około 1,8 s, a w kolejnych wiązała się z dodatkowym poleceniem. Można to sprawdzić w zapisach współrzędnych z obrazów, kątów i decyzji. Mocną stroną jest też udokumentowanie sytuacji, w której pierwsza interpretacja okazała się zbyt szeroka.
 
 Tytuł roboczy trafnie ogranicza zakres do centrowania nieruchomego znacznika w Gazebo. Przed przyjęciem pracy trzeba uzgodnić to brzmienie i zakres z promotorem oraz z dokumentacją tematu. Do obrony pozostaje pytanie, czy taki zakres jest wystarczający. Za jego przyjęciem przemawiają zaplanowane porównania w blokach, własny pomiar orientacji oraz sprawdzenie dwóch wersji programu w zamkniętej pętli. Wyniki nie obejmują śledzenia ruchomego obiektu ani doświadczeń sprzętowych.
 
+## Czy wynik 1,8 s był z góry przesądzony
+
+Po pominięciu korekty program z definicji czeka do następnej decyzji. Tyle można było powiedzieć przed uruchomieniem Gazebo. Z samego okresu nie wynika jednak, przy których ustawieniach korekta zostanie pominięta, kiedy będzie zbędna, a kiedy jej wykonanie będzie wymagało jeszcze jednego ruchu. Te trzy przypadki odróżniają badanie od demonstracji działania zegara. Na obronie warto zacząć od wykresu 11. Dwie klatki miały po 314 ms, a czas centrowania wyniósł 1,491 i 4,264 s.
+
+Przyczynę zmiany decyzji można wskazać w obliczeniach. Nadal nie wiadomo, dlaczego przy tym samym wieku zdjęcia zmierzone położenia wypadły akurat po dwóch stronach progu. Brakuje zsynchronizowanego zapisu chwili przyjęcia trajektorii i jej przebiegu zadanego. Nie przypisywałbym różnicy 0,002 px dokładności kamery ani zmianie jednego parametru czasowego.
+
 ## Trzy wyniki, które warto umieć sprawdzić
 
 | Pytanie recenzenta | Co wynika z danych | Gdzie sprawdzić |
 |---|---|---|
 | Skąd prawie 1,8 s różnicy przy zmianie warunku o 200 ms? | Dla 0,2 rad różnice w parach wyniosły od 1,783 do 1,800 s przy fazie 15 ms i od 1,795 do 1,800 s przy 75 ms. Gdy sterownik pominął korektę, następną decyzję mógł podjąć dopiero po 1,8 s. | [Warunki serii głównej](faza/seria_01/warunki.csv), rozdz. 7.3 |
-| Czy starsza klatka przyspieszyła ruch o ponad sekundę? | Dla 0,1 rad, fazy 75 ms i pierwszego bloku różnica wyniosła −1,567 s z obrazu, +0,001 s z orientacji i −0,016 s po dopuszczeniu przerwy do 100 ms przy ponownej ocenie. Pierwszej liczby nie można przypisać zmianie dynamiki. | [Różnice, próby 3 i 1](dyskusja/roznice.csv), rozdz. 9.4 |
+| Czy starsza klatka przyspieszyła ruch o ponad sekundę? | Dla 0,1 rad, fazy 75 ms i pierwszego bloku różnica wyniosła −1,567 s z obrazu, +0,001 s z orientacji i −0,016 s po dopuszczeniu przerwy do 100 ms przy ponownej ocenie. Pierwszej liczby nie można przypisać zmianie dynamiki. | [Różnice, blok 1, próby 3 i 12](dyskusja/roznice.csv), rozdz. 9.4 |
 | Czy usunięcie rozbieżności o około 0,7 px rozwiązało problem czasu? | W sześciu parach A i B zmalał kąt końcowy, ale przy starszej klatce w obu wersjach pozostawało odroczenie. Badanie objęło tylko +0,2 rad i fazę 75 ms. | [Porównania w blokach](wspolrzedne/seria_01/pary.csv), rozdz. 9.5 |
 
 ## Najpoważniejsze zastrzeżenia
@@ -40,7 +50,7 @@ W serii głównej jest 36 prób, ale tylko trzy powtórzenia każdego warunku i 
 
 ### 5. Trafność odniesienia i możliwość odtworzenia
 
-Wtyczka Gazebo daje dodatkową obserwację kierunku, niezależną od wyznaczania środka maski. Odczyt położenia sensora i obraz powstają w tym samym modelu. Różnice chwil próbkowania w ruchu wymagają ostrożności. Zapisano przy tym publikacje wartości zadanych, a nie historię akceptacji celów przez kontroler trajektorii. Do pełnego rozdzielenia oczekiwania, realizacji rampy i uchybu nadążania brakuje synchronicznego przebiegu odniesienia z prób wizyjnych.
+Wtyczka Gazebo daje dodatkową obserwację kierunku, niezależną od wyznaczania środka maski. Odczyt położenia sensora i obraz powstają w tym samym modelu. Różnice chwil próbkowania w ruchu wymagają ostrożności. Program zapisał początek decyzji i jej wynik, bez dokładnej chwili publikacji polecenia i bez potwierdzenia przyjęcia przez kontroler trajektorii. Do pełnego rozdzielenia oczekiwania, realizacji rampy i uchybu nadążania brakuje synchronicznego przebiegu odniesienia z prób wizyjnych.
 
 Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odtworzyć obliczenia od zarejestrowanych współrzędnych. Dopiero nowa rejestracja pozwoliłaby przetestować inny detektor na sekwencji ruchu. Zachowane [obrazy statyczne](weryfikacja/README.md) i [klatka z pilotażu](pilotaz/klatka.png) umożliwiają osobne sprawdzenie segmentacji.
 
@@ -56,13 +66,20 @@ Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odt
 | 6. Pilotaż | Przydatny do uzasadnienia doboru warunków i rozpoznania wpływu luk. Nie łączyć 18 prób z serią główną w jedno oszacowanie efektu. |
 | 7. Seria główna | Najmocniejsza część metodyczna. Wcześniejszy protokół, pełne bloki, jawne przypadki odstające i porównanie z orientacją kamery. Analiza regresji ma charakter pomocniczy. Obrót z całego przedziału jest znany dopiero po jego zakończeniu. |
 | 8. Weryfikacja | Weryfikacja ujawniła inny przebieg przy tym samym nominalnym ustawieniu. Kierunek startu sprawdzono na jednej przekątnej. Brakuje podstaw do twierdzenia o symetrii całego obszaru pracy. |
-| 9. Dyskusja | Ponowną ocenę tych samych przebiegów uzupełniono o nowe ruchy obu wersji. Na wykresie warto wskazać krótkie pierwsze przejście przez pasmo i odróżnić je od wejścia potwierdzonego. Porównanie z literaturą dotyczy mechanizmów i sposobu pomiaru. Nie da się porównać liczb bez wspólnego stanowiska i kryteriów. |
-| 10. Wnioski | Wyniki odpowiadają na pytanie o czas i kąt końcowy. Wnioski o wersji B ograniczyć do trzech bloków w jednym ustawieniu. Nie utożsamiać wcześniejszego wejścia do pasma ze zmianą dynamiki napędu. |
+| 9. Dyskusja | Ponowną ocenę tych samych przebiegów uzupełniono o nowe ruchy obu wersji. Na rysunku 15 warto na obronie pokazać różnicę między krótkim przejściem przez pasmo a wejściem potwierdzonym. Porównanie z literaturą dotyczy mechanizmów i sposobu pomiaru. Nie da się porównać liczb bez wspólnego stanowiska i kryteriów. |
+| 10. Wnioski | Wyniki odpowiadają na pytanie o czas i kąt końcowy. Wnioski o wersji B odnoszą się do trzech bloków w jednym ustawieniu. Nie utożsamiać wcześniejszego wejścia do pasma ze zmianą dynamiki napędu. |
 
-## Kontrola przed oddaniem
+## Co udało się odtworzyć
 
-W oddzielnej kopii repozytorium odtworzono wyniki pilotażu zakłóceń, czterech serii dynamiki, pilotażu wieku obrazu, serii głównej i weryfikacji. Ponownie wygenerowane tabele i wykresy były zgodne z zapisanymi plikami. Kontrola dotyczy obliczeń na zapisanych danych. Nie oznacza powtórzenia pomiarów w nowej sesji symulatora.
+W osobnej kopii wersji 19431b1 ponownie przeliczono wyniki detekcji, czterech serii dynamiki i wszystkich czterech serii centrowania. Te ostatnie obejmują 18, 36, 12 i 12 prób. Po ponownym wykonaniu analiz pliki CSV, PNG i SVG były zgodne bajt po bajcie z archiwum. W czterech zestawach testów zaliczono odpowiednio 4, 3, 4 i 5 testów. To sprawdzenie obliczeń na zapisanych danych. Nie przeprowadzano ponownego pomiaru w Gazebo.
 
-Obecna wersja zawiera streszczenia, słowa kluczowe, spisy i załącznik. Przed przekazaniem pracy do oceny trzeba porównać opis wkładu własnego z przebiegiem prac, zweryfikować wykorzystane źródła oraz potwierdzić temat. Dwie pozycje omówiono na podstawie streszczeń. W przypadku artykułu Zhanga wykorzystano również osobno dostępny raport. W [notatkach do literatury](Literatura.md) zaznaczono zakres lektury. [Lista przed złożeniem](Do_zlozenia.md) obejmuje też przygotowanie właściwej strony tytułowej i karty pracy.
+Załącznik B zawiera wszystkie 24 różnice czasu z serii głównej i sześć porównań obu wersji programu. W pierwszej tabeli wynik dodatni oznacza dłuższe centrowanie przy starszej klatce. W drugiej ujemne różnice czasu i błędu przemawiają na korzyść B. Zapisany wiek drugiej klatki różni się jednak między wersjami. Przypisanie całego efektu zmianie jednej stałej w kodzie byłoby zbyt daleko idącym wnioskiem.
 
-**Ocena końcowa.** Wyniki uzasadniają pracę badawczo-inżynierską o dynamice centrowania w określonym modelu. Najsilniejszą podstawę ma wniosek o wzroście czasu przy odchyleniu 0,2 rad i minimum wieku 200 ms. Najsłabszą miałoby twierdzenie o uniwersalnej granicy opóźnienia lub jakości fizycznego napędu. Przy obecnym zakresie priorytetem jest dopracowanie interpretacji i źródeł. Rozbudowa scenerii nie rozwiąże żadnego z głównych zastrzeżeń.
+## Co pozostało przed złożeniem
+
+1. Uzgodnić temat, zakres i tytuły w obu językach. Jeżeli zakres zostanie zaakceptowany, pozostawiłbym badania zamknięte.
+2. Przeczytać w całości artykuły Bengtssona i współautorów oraz Tahriego i Chaumette’a albo ograniczyć powołania do tez możliwych do samodzielnego sprawdzenia. W [notatkach do literatury](Literatura.md) opisano, co zostało zweryfikowane.
+3. Na podstawie plików z załącznika A samodzielnie odtworzyć przykład z pierwszego rozdziału i jedną parę z tabeli 15. Wyjaśnić własny udział w projekcie, kodzie, analizie i redakcji oraz faktyczny zakres wykorzystania narzędzi pomocniczych.
+4. Uzyskać uwagi promotora, potwierdzić dostęp do danych, uzupełnić dokumentację i sprawdzić skład po wstawieniu właściwej strony tytułowej i karty pracy. Szczegóły zawiera [lista przed złożeniem](Do_zlozenia.md).
+
+Gdyby potrzebne było jeszcze jedno doświadczenie, najwięcej wyjaśniłoby sprawdzenie wersji B przy fazie 15 ms z zapisem przebiegu zadanego. Obecne wyniki wystarczają do opisania obserwowanych przypadków. Nie wystarczają do stwierdzenia, że po ujednoliceniu współrzędnych dodatkowy ruch zniknie we wszystkich warunkach.
