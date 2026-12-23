@@ -1,4 +1,4 @@
-"""Roboczy PDF z Praca.md. Python 3, ReportLab, Matplotlib, CairoSVG, Pillow i fonty Lato."""
+"""Roboczy PDF z Praca.md. Python 3, ReportLab, Matplotlib, CairoSVG, Pillow i fonty Liberation Sans."""
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,9 +25,9 @@ src = (base/'Praca.md').read_text().strip().split('\n\n')
 title, author = src[0][2:], src[1]
 w, h = A4
 width = 160*mm
-ink, accent, gray = '#162835', '#10586A', '#4D6471'
+ink = '#000000'
 for name, suffix in zip(['L','LB','LI','LBI'],['Regular','Bold','Italic','BoldItalic']):
-    pdfmetrics.registerFont(TTFont(name, '/usr/share/fonts/truetype/lato/Lato-'+suffix+'.ttf'))
+    pdfmetrics.registerFont(TTFont(name, '/usr/share/fonts/truetype/liberation/LiberationSans-'+suffix+'.ttf'))
 pdfmetrics.registerFontFamily('L',normal='L',bold='LB',italic='LI',boldItalic='LBI')
 matplotlib.rcParams['mathtext.fontset'] = 'stix'
 temp = TemporaryDirectory()
@@ -63,7 +63,7 @@ def link(m):
     if not url.startswith('https://'):
         path = (base/url).resolve().relative_to(base.parent)
         url = 'https://github.com/PiotrIdz/dev_ws/blob/19431b1b73afa7f795916062ec45b65de7f11e48/'+str(path)
-    return f'<a color="{accent}" href="{url}">{text}</a>'
+    return f'<a href="{url}">{text}</a>'
 
 
 def markup(s):
@@ -80,13 +80,8 @@ def pg(canvas, doc):
     if doc.page==1:
         return
     canvas.saveState()
-    canvas.setFillColor(colors.HexColor(gray))
-    canvas.setFont('L',9)
+    canvas.setFont('L',10)
     x = (30 if doc.page%2 else 20)*mm
-    canvas.drawString(x,h-16*mm,'Piotr Idźkowski')
-    canvas.drawRightString(x+width,h-16*mm,'Wersja robocza do konsultacji')
-    canvas.setStrokeColor(colors.HexColor('#BCD0D5'))
-    canvas.line(x,h-18.5*mm,x+width,h-18.5*mm)
     (canvas.drawRightString if doc.page%2 else canvas.drawString)(
         x+width if doc.page%2 else x,14*mm,str(doc.page))
     canvas.restoreState()
@@ -112,7 +107,13 @@ def figure(v):
     if path.suffix=='.svg':
         dest = tmp/(path.stem+'.png')
         if not dest.exists():
-            cairosvg.svg2png(url=str(path),write_to=str(dest),output_width=2060)
+            # Osobna paleta do druku. Pliki źródłowe schematów pozostają bez zmian.
+            svg = path.read_text()
+            for color, shade in {'183347':'000000', '006d6c':'222222', '506676':'444444',
+                                 'a34319':'555555', 'cfdae1':'bbbbbb', 'e8f4f3':'eeeeee',
+                                 'e2f1ef':'dddddd', 'f2f6f7':'f5f5f5'}.items():
+                svg = svg.replace('#'+color, '#'+shade)
+            cairosvg.svg2png(bytestring=svg.encode(),write_to=str(dest),output_width=2060)
         path=dest
     with Bitmap.open(path) as im:
         x,y = im.size
@@ -129,16 +130,21 @@ def data_table(v):
             continue
         row=[]
         for i,cell in enumerate(line.strip('|').split('|')):
-            row.append(Paragraph(markup(cell.strip()),style(8.7,10.6,'LB' if not j else 'L',
-                            '#FFFFFF' if not j else ink,alignment=0 if not i else 1)))
+            cell = re.sub(r'(\d) (ms|px|mrad|rad|s)\b', r'\1' + '\u00a0' + r'\2', cell.strip())
+            row.append(Paragraph(markup(cell),style(9,11,'LB' if not j else 'L',
+                            ink,alignment=0 if not i else 1)))
         data.append(row)
     n=len(data[0])
     ratios={3:[.48,.26,.26],4:[.24,.24,.26,.26],5:[.21,.16,.19,.19,.25],
             6:[.15,.18,.16,.17,.16,.18],7:[.15,.10,.12,.15,.14,.21,.13]}[n]
+    if v.startswith('| Odchylenie [rad] | Faza') and n == 7:
+        ratios = [.145,.095,.15,.135,.135,.17,.17]
+    if v.startswith('| Kierunek startu | Blok'):
+        ratios = [.195,.08,.17,.17,.145,.24]
     return Table(data,colWidths=[width*r for r in ratios],style=TableStyle([
-        ('BACKGROUND',(0,0),(-1,0),colors.HexColor('#254859')),
-        ('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#EAF1F3'),colors.white]),
-        ('LINEBELOW',(0,-1),(-1,-1),.6,colors.HexColor(gray)),
+        ('LINEABOVE',(0,0),(-1,0),.8,colors.black),
+        ('LINEBELOW',(0,0),(-1,0),.5,colors.black),
+        ('LINEBELOW',(0,-1),(-1,-1),.8,colors.black),
         ('VALIGN',(0,0),(-1,-1),'MIDDLE'),('LEFTPADDING',(0,0),(-1,-1),4),
         ('RIGHTPADDING',(0,0),(-1,-1),4),('TOPPADDING',(0,0),(-1,-1),4),
         ('BOTTOMPADDING',(0,0),(-1,-1),4)]))
@@ -150,13 +156,15 @@ def render(old):
     for name,left,other in [('odd',30,'even'),('even',20,'odd')]:
         frame=Frame(left*mm,25*mm,width,h-50*mm,topPadding=0,bottomPadding=0,leftPadding=0,rightPadding=0)
         doc.addPageTemplates(PageTemplate(id=name,frames=[frame],onPage=pg,autoNextPageTemplate=other))
-    flow=[Spacer(1,18*mm),Paragraph('POLITECHNIKA WARSZAWSKA',style(15,20,'LB',accent)),
-          Paragraph('Wydział Mechatroniki',style(14,20)),Spacer(1,40*mm),
-          Paragraph('PRACA MAGISTERSKA',style(11,14,'LB',accent)),Spacer(1,6*mm),
-          Paragraph(title,style(23,29,'LB')),Spacer(1,14*mm),Paragraph(author,style(16,21)),
-          Spacer(1,43*mm),Paragraph('Wersja robocza do konsultacji',style(11,16,'LB',gray)),
-          Paragraph('Warszawa 2026',style(11,15))]
-    cap=style(9,11.5,color=gray,spaceBefore=5,spaceAfter=5)
+    def centered(label, size, font='L'):
+        return Paragraph(escape(label), style(size, size*1.3, font, alignment=1))
+    flow=[Spacer(1,9*mm),centered('POLITECHNIKA WARSZAWSKA',17,'LB'),
+          Spacer(1,2*mm),centered('Wydział Mechatroniki',14),
+          Spacer(1,37*mm),centered(author,15),Spacer(1,16*mm),
+          centered(title.replace('w środowisku','w\u00a0środowisku'),17,'LB'),Spacer(1,15*mm),centered('Praca magisterska',14),
+          Spacer(1,3*mm),centered('Wersja robocza do konsultacji',11,'LI'),
+          Spacer(1,54*mm),centered('Warszawa 2026',12)]
+    cap=style(9,11.5,spaceBefore=5,spaceAfter=5)
     body=style(11,13.8,spaceAfter=5,alignment=4,autoLeading='max')
     chapter=''
     heads,figs,tabs=[],[],[]
@@ -166,14 +174,14 @@ def render(old):
         tag='h'+str(len(heads))
         heads.append((tag,label,level))
         flow.append(entry(Paragraph(label,style(13 if level else 14,17 if level else 19,
-            'LB',accent if level else ink,spaceBefore=9 if level else 0,
+            'LB',spaceBefore=9 if level else 0,
             spaceAfter=7 if level else 13,keepWithNext=True)),tag,label,level))
     def listing(items):
         result=[]
         for tag,label,lev in items:
             st=style(10 if lev else 10.5,12.6,'L' if lev else 'LB',leftIndent=12*lev)
             pair=[Paragraph(f'<a href="#{tag}">'+escape(label)+'</a>',st),
-                  Paragraph(str(old.get(tag,0)),style(10,12.6,'LB',accent,alignment=2))]
+                  Paragraph(str(old.get(tag,0)),style(10,12.6,'L',alignment=2))]
             result.append(Table([pair],colWidths=[width-25,25],style=TableStyle([
                 ('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),1.6 if lev else 4),
                 ('BOTTOMPADDING',(0,0),(-1,-1),1.6),('LEFTPADDING',(0,0),(-1,-1),0),
@@ -197,6 +205,8 @@ def render(old):
                 flow.append(PageBreak())
             header(chapter)
         elif v.startswith('### '):
+            if chapter=='Bibliografia' and v.startswith('### Dokumentacja'):
+                flow.append(PageBreak())
             header(v[4:],1)
         elif v.startswith('!['):
             label=re.match(r'!\[(.*?)\]',v)[1]
@@ -222,9 +232,16 @@ def render(old):
             doi=re.search(r'https://doi.org/((?:[^()]|\([^()]*\))+)\)',v)
             extra=' DOI '+doi[1] if doi else ''
             flow.append(KeepTogether([Paragraph(markup(v)+extra,style(10,12.8,spaceAfter=7))]))
-        elif v.startswith('[') and 'https:' not in v:
-            flow.append(Paragraph(markup(v),cap))
+        elif chapter=='Wykaz symboli i skrótów' and ' • ' in v:
+            symbol, desc = v.split(' • ', 1)
+            row = [Paragraph(markup(c),style(10.5,13,autoLeading='max')) for c in (symbol,desc)]
+            flow.append(Table([row],colWidths=[29*mm,width-29*mm],style=TableStyle([
+                ('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),0),
+                ('TOPPADDING',(0,0),(-1,-1),2),('BOTTOMPADDING',(0,0),(-1,-1),2)])))
         else:
+            # Odsyłacze do zbiorów danych są zebrane w załączniku A.
+            if v.startswith('[') and ' · [' in v:
+                continue
             flow.append(Paragraph(markup(v),body))
     assert len(tabs)==13 and len(figs)==15
     flow[toc:toc]=listing(heads)

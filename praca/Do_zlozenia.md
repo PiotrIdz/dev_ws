@@ -25,4 +25,4 @@ Stan na 23 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PD
 
 ## Ponowne przygotowanie PDF do konsultacji
 
-Z katalogu głównego repozytorium uruchomić `python3 praca/sklad.py`. Potrzebne są Python 3, ReportLab, Matplotlib, CairoSVG, Pillow, systemowa biblioteka Cairo i rodzina Lato w katalogu `/usr/share/fonts/truetype/lato`. Skrypt składa tekst z pliku Praca.md, numeruje strony i tworzy spisy. Nie wykonuje symulacji. Nadpisuje wyłącznie roboczy PDF. Odsyłacze do danych wskazują wersję projektu z dnia zamknięcia badań.
+Z katalogu głównego repozytorium uruchomić `python3 praca/sklad.py`. Potrzebne są Python 3, ReportLab, Matplotlib, CairoSVG, Pillow, systemowa biblioteka Cairo i rodzina Liberation Sans w katalogu `/usr/share/fonts/truetype/liberation`. Skrypt składa tekst z pliku Praca.md, numeruje strony i tworzy spisy. Nie wykonuje symulacji. Nadpisuje wyłącznie roboczy PDF. Odsyłacze do danych wskazują wersję projektu z dnia zamknięcia badań.
