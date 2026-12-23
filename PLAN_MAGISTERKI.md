@@ -4,7 +4,9 @@
 
 Por. [pilotaż i instrukcja odtworzenia](praca/opoznienia/README.md), [materiały do nauki](praca/Nauka.md), [bibliografia](praca/Literatura.md).
 
-## Stan po weryfikacji wyników
+## Badania zamknięte
+
+Dane, programy i protokoły odpowiadają [wersji 19431b1](https://github.com/PiotrIdz/dev_ws/tree/19431b1b73afa7f795916062ec45b65de7f11e48). Dalsze prace obejmują konsultację tytułu, kontrolę tekstu i przygotowanie dokumentów. [PDF do konsultacji](output/pdf/Praca_robocza.pdf) zawiera roboczą stronę tytułową. [Lista spraw przed złożeniem](praca/Do_zlozenia.md) rozdziela uwagi redakcyjne od formalności. Poniżej zachowuję także pierwotny plan badań.
 
 [Tekst pracy](praca/Praca.md) zawiera dziesięć rozdziałów, w tym dyskusję i wnioski. [Ocena krytyczna](praca/Recenzja.md) obejmuje wszystkie rozdziały i wskazuje ograniczenia badań. [Weryfikacja](praca/weryfikacja/README.md) obejmuje 12 prób, a [kontrola dodatkowa](praca/dyskusja/README.md) dotyczy ponownej oceny 48 zapisanych przebiegów. W [porównaniu dwóch wersji sterownika](praca/wspolrzedne/README.md) wykonałem 12 kolejnych prób w zamkniętej pętli. Wyniki opisuję w podrozdziale 9.5. Nie zmieniano protokołów po wykonaniu pomiarów. Harmonogram na końcu pliku przedstawia początkowe założenia.
 
@@ -59,7 +61,8 @@ Porównuję opisowo, czy przy zbliżonym wieku obrazu większa zmiana orientacji
 - [x] Odtworzyłem wykresy i tabele z zachowanych pomiarów. Dla prób w ruchu dostępne są współrzędne z detektora, bez pełnych sekwencji RGB.
 - [x] Rozdzielam błąd detekcji w pikselach, błąd kątowy osi kamery i błąd położenia przegubów.
 - [x] Raportuję nieudane próby i kryterium zakończenia. Nie traktuję kolejnych klatek jednej próby jako niezależnych powtórzeń.
-- [ ] Mam kompletny tekst, źródła, podpisane rysunki, tabele, streszczenia i wnioski ograniczone do badanego modelu.
+- [x] Mam wersję do konsultacji ze źródłami, podpisanymi rysunkami, tabelami, streszczeniami i wnioskami ograniczonymi do badanego modelu.
+- [ ] Po uwagach promotora i sprawdzeniu źródeł przygotuję wersję ostateczną.
 
 ### Układ pracy po wykonaniu badań
 

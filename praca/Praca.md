@@ -1,18 +1,52 @@
-# Analiza dokładności wizyjnego układu automatycznego naprowadzania dwuosiowego gimbala w środowisku symulacyjnym
+# Wpływ wieku obrazu na czas i dokładność centrowania nieruchomego znacznika przez dwuosiowy gimbal w środowisku Gazebo
 
 Piotr Idźkowski
 
+## Streszczenie
+
+**Wpływ wieku obrazu na czas i dokładność centrowania nieruchomego znacznika przez dwuosiowy gimbal w środowisku Gazebo**
+
+Podczas obrotu kamery położenie nieruchomego znacznika w obrazie może się zmienić na tyle, że sterownik wykorzystujący starszą klatkę pominie potrzebną korektę. W pracy zbadałem, w jakich warunkach wybór starszego obrazu wydłuża centrowanie i jak wpływa na końcowe ustawienie osi optycznej.
+
+W środowisku Gazebo zbudowałem model dwuosiowego gimbala z kamerą. Program w ROS 2 wyznaczał środek barwnego obszaru i co 1,8 s sprawdzał, czy odchylenie przekracza 4 px. Z bufora pobierał najnowszy dostępny obraz lub ostatnią klatkę o wieku co najmniej 200 albo 300 ms. W serii głównej wykonałem 36 prób przy dwóch odchyleniach początkowych i dwóch fazach rozpoczęcia pomiaru względem cyklu obsługi poleceń. Wynik z obrazu porównałem z kierunkiem osi kamery odczytanym bezpośrednio z symulatora.
+
+Dla odchylenia 0,2 rad w każdej z sześciu par serii głównej centrowanie trwało dłużej po wybraniu obrazu w wieku co najmniej 200 ms. Mediany różnic czasu wyznaczonego z obrazów wyniosły 1,797 i 1,799 s dla poszczególnych faz. Przy odchyleniu 0,1 rad w analogicznym porównaniu wystarczało jedno polecenie, a różnice czasu wyznaczonego z orientacji kamery nie przekraczały 5 ms co do wartości bezwzględnej.
+
+W osobnej serii weryfikacyjnej zaobserwowałem zarówno odroczenie korekty, jak i wykonanie dodatkowego ruchu. Po ujednoliceniu współrzędnych detektora i kamery końcowy błąd kątowy zmalał we wszystkich sześciu parach serii porównawczej. Przy starszym obrazie obie wersje programu nadal odraczały korektę o jeden okres decyzji. Wyniki dotyczą nieruchomego znacznika i przyjętych czasów pracy układu symulacyjnego.
+
+**Słowa kluczowe**  sterowanie wizyjne, wiek obrazu, gimbal dwuosiowy, błąd kątowy, Gazebo
+
+## Abstract
+
+**Effect of Image Age on the Time and Accuracy of Centering a Stationary Marker with a Two-Axis Gimbal in Gazebo**
+
+As a camera rotates, a stationary marker can move far enough across the image for a controller using an older frame to skip a necessary correction. This study examines when selecting an older frame increases centering time and how it affects the final orientation of the optical axis.
+
+I developed a two-axis camera gimbal model in Gazebo. A ROS 2 node located the centroid of a colored region and checked every 1.8 s whether its displacement exceeded 4 pixels. It selected either the latest available frame or the most recent frame at least 200 or 300 ms old. The main experiment comprised 36 trials with two initial offsets and two starting phases relative to the command polling cycle. I compared the image measurements with the optical axis direction recorded directly in the simulator.
+
+At an initial offset of 0.2 rad, selecting a frame at least 200 ms old increased centering time in all six pairs of the main experiment. The median paired increases measured from images were 1.797 and 1.799 s for the two phases. At 0.1 rad, a single command sufficed under both frame selection rules in the same comparison. The absolute differences in centering time measured from camera orientation did not exceed 5 ms.
+
+A separate verification series revealed two mechanisms behind longer centering times. The controller either deferred a correction or issued an additional command. Aligning the detector and camera coordinate conventions reduced the final angular error in all six pairs of a subsequent comparison. With older frames, both controller versions still deferred the correction by one decision period. These findings apply to a stationary marker and the timing parameters of the simulated system.
+
+**Keywords**  visual servoing, image age, two-axis gimbal, angular error, Gazebo
+
 ## 1. Cel i zakres pracy
 
-Gdy obserwowany obiekt pozostaje nieruchomy, jego położenie w obrazie zmienia się podczas obrotu kamery. Współrzędne środka obiektu wyznaczone na początku tego obrotu mogą być już nieaktualne w chwili przekazania kolejnego polecenia do napędu. Wielkość tej różnicy zależy zarówno od czasu przetwarzania obrazu, jak i od ruchu kamery pomiędzy wykonaniem pomiaru a jego użyciem. W przypadku kamery pozostającej w spoczynku nawet znaczna zwłoka może mieć mały wpływ na wynik centrowania.
+Podczas obrotu kamery nieruchomy znacznik przesuwa się w obrazie. Jeśli na zdjęciu znajdował się akurat w środku kadru, sterownik może zrezygnować z korekty, mimo że do chwili podjęcia decyzji kamera zdążyła obrócić się dalej. Po ustaniu ruchu nawet znacznie starsze zdjęcie może nadal poprawnie opisywać położenie znacznika.
 
-Celem pracy jest określenie dokładności pozycjonowania osi optycznej kamery względem nieruchomego znacznika w środowisku symulacyjnym. Interesuje mnie, jak początkowe odchylenie kamery i wiek pomiaru wykorzystywanego przez sterownik wpływają na czas centrowania i końcowy błąd kątowy. Przez wiek pomiaru rozumiem różnicę między czasem podjęcia decyzji przez sterownik a znacznikiem czasu wykorzystanej klatki. Obie wartości odnoszę do zegara symulacji.
+Celem pracy jest ustalenie, jak początkowe odchylenie kamery i wiek obrazu wpływają na czas centrowania nieruchomego znacznika oraz na końcowy błąd kątowy osi optycznej. Wiek obrazu wyznaczam jako różnicę między chwilą decyzji a znacznikiem czasu wybranej klatki. Obie wartości odczytuję w czasie symulacji.
 
-W badaniach rozdzielam trzy wielkości. Pierwszą jest położenie znacznika wyznaczone z obrazu. Drugą jest kierunek osi optycznej wynikający z położenia modelu kamery w symulatorze. Trzecią jest położenie przegubów względem wartości zadanych. Pozwala to odróżnić przypadek, w którym zmienia się wynik detekcji przy nieruchomej kamerze, od sytuacji, w której napęd nadal wykonuje poprzednie polecenie.
+Porównuję położenie środka znacznika w obrazie, kierunek osi optycznej odczytany w Gazebo oraz położenia przegubów względem wartości zadanych. Mogę dzięki temu rozróżnić zmianę wyniku detekcji przy nieruchomej kamerze i zmianę wynikającą z ruchu napędu. Okres decyzji i zadany czas trajektorii pozostają stałe.
 
-Główne pytanie dotyczy tego, przy jakich ustawieniach początkowych wybór starszego zdjęcia wydłuża czas centrowania i czy dłuższy ruch wiąże się z większym błędem końcowym. Sprawdzam także, czy ten sam skutek czasowy występuje po zmianie chwili rozpoczęcia próby względem cyklu obsługi poleceń oraz po odwróceniu kierunku początkowego odchylenia.
+### 1.1. Pytania badawcze i sposób oceny
 
-Zakres pracy ograniczyłem do ustawiania kamery względem jednego nieruchomego znacznika. Badania pojedynczego obrazu i odpowiedzi przegubów służą ocenie stanowiska. Właściwe porównanie przeprowadzam w zamkniętej pętli wizyjnej. Zmieniając sposób wyboru zdjęcia, zachowuję okres podejmowania decyzji i czas zadanej trajektorii. Dzięki temu mogę sprawdzić, co zmienia się w przebiegu ruchu po wykorzystaniu starszego pomiaru.
+Za punkt odniesienia przyjąłem pracę z najnowszą klatką dostępną na początku decyzji. W obrębie każdego bloku łączyłem w pary próby o tym samym odchyleniu początkowym i tej samej nominalnej fazie, różniące się regułą wyboru klatki. W serii głównej sprawdzałem, czy różnica czasów ma ten sam znak w kolejnych uruchomieniach symulatora. Następnie ustalałem, przy której decyzji rozeszły się przebiegi i czy po zakończeniu ruchu pozostała różnica ustawienia osi.
+
+Dwa pytania wynikły z przebiegu badań. Czy po zmianie strony rozpoczęcia ruchu powtórzy się przyczyna wydłużenia czasu zaobserwowana w serii głównej? Czy po ujednoliceniu współrzędnych detektora i kamery zmieni się działanie sterownika? Pierwsze pytanie sprawdziłem w rozdziale 8. Drugie wymagało ponownego wykonania ruchów obiema wersjami programu, co opisuję w podrozdziale 9.5.
+
+### 1.2. Zakres opracowania
+
+Na potrzeby doświadczenia przygotowałem model gimbala, program wyboru zdjęcia i rejestracji decyzji oraz wtyczkę zapisującą kierunek osi kamery po kroku symulacji. W analizie zestawiłem zdjęcie użyte przez sterownik z klatkami sąsiadującymi z chwilą decyzji i z zapisem orientacji. Dzięki temu mogłem rozpoznać, kiedy program czekał na następny cykl, kiedy zlecał dodatkowy ruch, a kiedy wydłużenie zmierzonego czasu wynikało z przerwy w rejestracji obrazów.
 
 ## 2. Przegląd literatury i podstawy teoretyczne
 
@@ -24,7 +58,7 @@ Na pojedynczym zdjęciu można sprawdzić, czy środek znacznika pokrywa się ze
 
 [Chaumette i Hutchinson (2006)](https://doi.org/10.1109/MRA.2006.250573) opisują zadanie regulacji za pomocą różnicy między bieżącymi a zadanymi wartościami wybranych cech. W sterowaniu opartym na obrazie (IBVS) takimi cechami mogą być współrzędne punktu w obrazie. W sterowaniu opartym na położeniu przestrzennym (PBVS) na podstawie pomiarów wizyjnych odtwarza się położenie i orientację obiektu względem kamery. Rozróżnienie to ma znaczenie przy interpretacji danych z symulatora. Znam położenie środka znacznika w świecie Gazebo i korzystam z niego podczas oceny dokładności. O potrzebie ruchu decyduję na podstawie dwóch współrzędnych uzyskanych z obrazu. Do wyznaczenia położeń zadanych wykorzystuję jeszcze ogniskowe i odczyt przegubów.
 
-W ogólnym opisie IBVS macierz interakcji wiąże prędkość kamery ze zmianami cech obrazu. W badanym programie wyznaczam dwie poprawki kątowe i po dodaniu ich do odczytanych położeń przekazuję wartości zadane do układu pozycjonowania przegubów. Po zakończeniu ruchu sprawdzam, jaka część początkowego odchylenia pozostała w obrazie. Zastosowanie dwóch współrzędnych nie wystarcza do odtworzenia pełnego położenia obiektu w przestrzeni. Wszystkie punkty leżące na tym samym promieniu wychodzącym ze środka kamery mają ten sam rzut.
+W ogólnym opisie IBVS macierz interakcji wiąże prędkość kamery ze zmianami cech obrazu. W badanym programie wyznaczam dwie poprawki kątowe i po dodaniu ich do odczytanych położeń przekazuję wartości zadane do układu pozycjonowania przegubów. W kolejnej chwili decyzji sprawdzam odchylenie na wybranym zdjęciu. Program nie czeka na potwierdzenie zakończenia poprzedniej trajektorii. Zastosowanie dwóch współrzędnych nie wystarcza do odtworzenia pełnego położenia obiektu w przestrzeni. Wszystkie punkty leżące na tym samym promieniu wychodzącym ze środka kamery mają ten sam rzut.
 
 ### 2.2. Co można wyznaczyć z obrazu znacznika
 
@@ -34,7 +68,7 @@ W kamerze obracanej w dwóch osiach trzeba też znać położenie tych osi wzgl�
 
 Osobną kwestią jest wybór punktu, którego współrzędne mierzę. [Tahri i Chaumette (2005)](https://doi.org/10.1109/TRO.2005.853500) rozpatrują momenty wyznaczane z układu punktów oraz z obszaru ograniczonego konturem. Ich praca dotyczy obiektów płaskich. W moim przypadku korzystam z momentów obszaru, ponieważ po rozdzieleniu barw mam do dyspozycji zbiór pikseli należących do znacznika. Gdybym zachował tylko obrys i uśrednił współrzędne jego punktów, wagi poszczególnych części obrazu zależałyby również od sposobu próbkowania brzegu.
 
-Znacznik zastosowany w symulacji ma kształt kuli. Nawet przy bezbłędnym wyznaczeniu jej konturu pozostaje pytanie, jaki punkt przestrzenny reprezentuje środek otrzymanej figury. [Luhmann (2014)](https://doi.org/10.5194/isprsarchives-XL-5-363-2014) omawia przesunięcie środka elipsy względem rzutu środka znacznika kołowego i kulistego oraz jego wpływ na rekonstrukcję przestrzenną. W moim zadaniu wystarcza oszacowanie tego przesunięcia w jednej kamerze. Zależność wyprowadzam w podrozdziale 2.5, aby porównać jej wartość przed wycentrowaniem i po zakończeniu ruchu.
+Znacznik zastosowany w symulacji ma kształt kuli. Nawet przy bezbłędnym wyznaczeniu jej konturu pozostaje pytanie, jaki punkt przestrzenny reprezentuje środek otrzymanej figury. [Luhmann (2014)](https://doi.org/10.5194/isprsarchives-XL-5-363-2014) omawia przesunięcie środka elipsy względem rzutu środka znacznika kołowego i kulistego oraz jego wpływ na rekonstrukcję przestrzenną. W przypadku kuli promienie styczne tworzą stożek, którego oś na ogół nie pokrywa się z osią kamery. W położeniu współosiowym przesunięcie zanika. Pozwala to odróżnić wpływ perspektywy od stałego przesunięcia współrzędnych detektora. Zależność wyprowadzam w podrozdziale 2.5, aby porównać jej wartość przed wycentrowaniem i po zakończeniu ruchu.
 
 ### 2.3. Dynamika ruchu i aktualność pomiaru w literaturze
 
@@ -46,7 +80,13 @@ Znacznik zastosowany w symulacji ma kształt kuli. Nawet przy bezbłędnym wyzna
 
 W literaturze dotyczącej przesyłania danych [Yates i współautorzy (2021)](https://doi.org/10.1109/JSAC.2021.3065072) określają wiek informacji na podstawie czasu wytworzenia najświeższej informacji dostępnej odbiorcy. W moim doświadczeniu odbiorca przechowuje kilka obrazów. Może już dysponować nową klatką, a do obliczeń pobrać wcześniejszą. W dalszej części pracy podaję wiek wybranej klatki. Z tego powodu nawet w dwóch próbach o jednakowym czasie przesyłania obrazów mogę uzyskać różny wiek pomiaru wykorzystanego przez sterownik.
 
-[Casini i współautorzy (2019)](https://doi.org/10.4230/LIPIcs.ECRTS.2019.6) analizują czas odpowiedzi łańcuchów przetwarzania w ROS 2 przy określonym sposobie przydziału czasu procesora. Ich analiza dotyczy wersji Crystal Clemmys. [Günzel i współautorzy (2023)](https://doi.org/10.4230/LIPIcs.ECRTS.2023.10) wykazują równoważność maksymalnego wieku danych i maksymalnego czasu reakcji w rozpatrywanym modelu zależności między zadaniami. Wynik ten dotyczy wartości maksymalnych dla przepływu danych. W moich pomiarach czas centrowania obejmuje również ruch mechanizmu i może objąć kilka kolejnych decyzji. Z największego wieku klatki zarejestrowanego w serii nie da się bezpośrednio wyznaczyć tego czasu.
+[Casini i współautorzy (2019)](https://doi.org/10.4230/LIPIcs.ECRTS.2019.6) analizują czas odpowiedzi łańcuchów przetwarzania w ROS 2 przy określonym sposobie przydziału czasu procesora. Ich analiza dotyczy wersji Crystal Clemmys. [Günzel i współautorzy (2023)](https://doi.org/10.4230/LIPIcs.ECRTS.2023.10) wykazują równoważność maksymalnego wieku danych i maksymalnego czasu reakcji po przejściu danych przez cały rozpatrywany łańcuch po raz pierwszy. Wynik ten dotyczy wartości maksymalnych dla przepływu danych. W moich pomiarach czas centrowania obejmuje również ruch mechanizmu i może objąć kilka kolejnych decyzji. Z największego wieku klatki zarejestrowanego w serii nie da się bezpośrednio wyznaczyć tego czasu.
+
+[Henriksson i Olsson (2004)](https://doi.org/10.1109/RTTAS.2004.1317282) wiążą czas uzyskania estymaty między innymi z liczbą kamer i liczbą punktów użytych do wykrywania krawędzi. W takim układzie zwiększenie liczby pomiarów może poprawić estymację kosztem późniejszego udostępnienia wyniku. W moim doświadczeniu detektor w każdej próbie przetwarza obraz o tej samej rozdzielczości. Zmieniam regułę odczytu bufora, dlatego z wyników nie wyznaczam czasu potrzebnego na przetworzenie zdjęcia.
+
+Inną możliwość powiązania obrazu z zegarem sterownika opisuje [Haage (2010, rozdz. 2)](https://fileadmin.cs.lth.se/cs/Personal/Mathias_Haage/phdthesis_mathias_C5.pdf). Przy zmiennych odstępach między obserwacjami autor wykorzystuje znaczniki czasu do przeliczenia przebiegów cech obrazu na siatkę czasu regulatora. W moim programie do sterownika trafia pomiar z jednej wybranej klatki. Interpolacja dwóch zdjęć wokół decyzji służy wyłącznie późniejszej analizie. W chwili podejmowania decyzji drugie z tych zdjęć mogło jeszcze nie istnieć.
+
+Istotny jest też sposób określenia końca ruchu. [Khan i współautorzy (2026)](https://doi.org/10.1155/joro/9230273) w badaniu manipulatora sterowanego w ROS 2 stosują pięcioprocentowe pasmo przy ocenie czasu regulacji. W zadaniu centrowania interesuje mnie ta sama dopuszczalna odległość od środka kadru niezależnie od punktu startu. Przykładowo 5% początkowego odchylenia równego 114 px daje 5,7 px, a dla 230 px już 11,5 px. Przyjąłem stały promień 4 px. Zmiana odchylenia początkowego nie zmienia wtedy dopuszczalnego obszaru końcowego.
 
 Z porównania tych prac wynika wybór dwóch chwil, które analizuję szczegółowo. Pierwszą jest rejestracja obrazu użytego do drugiej decyzji. Drugą jest początek tej decyzji. W odstępie między nimi kamera może jeszcze wykonywać pierwsze polecenie. Sprawdzam, czy po obu stronach tego odstępu wynik pomiaru prowadzi do tej samej decyzji o potrzebie dalszego ruchu. Jest to pytanie o konkretny układ z okresową korektą położenia i ustalonym progiem błędu.
 
@@ -58,13 +98,13 @@ $$
 Q=R_z(\psi)R_y(-\theta).
 $$
 
-Położenie przegubu elewacji względem początku układu podstawy przy zerowym azymucie określa wektor $b=(0,-0{,}40,0{,}59)^T$ m. Od przegubu do środka kamery pozostaje przesunięcie $d=(0{,}14,0,-0{,}04)^T$ m wyrażone w układzie modułu. Położenie środka kamery $C$ i kierunek jej osi optycznej $a$ wynoszą
+Położenie przegubu elewacji względem początku układu podstawy przy zerowym azymucie określa wektor $b=(0,\ -0{,}40,\ 0{,}59)^T$ m. Od przegubu do środka kamery pozostaje przesunięcie $d=(0{,}14,\ 0,\ -0{,}04)^T$ m wyrażone w układzie modułu. Położenie środka kamery $C$ i kierunek jej osi optycznej $a$ wynoszą
 
 $$
 C=R_z(\psi)b+Qd,\qquad a=Q(1,0,0)^T.
 $$
 
-Przy zerowych kątach otrzymuję $C=(0{,}14,-0{,}40,0{,}55)^T$ m. Widać stąd, że przy obrocie platformy środek kamery zatacza łuk. Jeżeli w obliczeniach zmieniłbym sam kierunek osi, pominąłbym zmianę miejsca obserwacji. Wpływ takiego uproszczenia zależy od odległości do znacznika.
+Przy zerowych kątach otrzymuję $C=(0{,}14,\ -0{,}40,\ 0{,}55)^T$ m. Widać stąd, że przy obrocie platformy środek kamery zatacza łuk. Jeżeli w obliczeniach zmieniłbym sam kierunek osi, pominąłbym zmianę miejsca obserwacji. Wpływ takiego uproszczenia zależy od odległości do znacznika.
 
 ![Położenie przegubów i kamery w dwóch rzutach](schematy/geometria.svg)
 
@@ -107,9 +147,9 @@ $$
 Stąd środek elipsy wynosi $w_e=Zp/(Z^2-R^2)$, podczas gdy rzut środka kuli to $w_0=p/Z$. Środek ciężkości jednorodnie wypełnionej elipsy pokrywa się z jej środkiem symetrii. Po przeliczeniu różnicy na piksele otrzymuję
 
 $$
-\begin{pmatrix}u_e-u_0\\v_e-v_0\end{pmatrix}
+(u_e-u_0,\ v_e-v_0)^T
 =\frac{R^2}{Z^2-R^2}
-\begin{pmatrix}u_0-c_x\\v_0-c_y\end{pmatrix}.
+(u_0-c_x,\ v_0-c_y)^T.
 $$
 
 Przesunięcie ma kierunek od punktu głównego na zewnątrz obrazu. Przy stałej głębokości maleje proporcjonalnie do odległości rzutu od punktu głównego. Dla kuli leżącej na osi optycznej znika całkowicie. Jest to przydatna własność przy ocenie wyników końcowych. Jeżeli po wycentrowaniu wciąż występuje niemal stała różnica między detekcją a rzutem, można sprawdzić, jaką część tej różnicy w ogóle da się wyjaśnić kształtem znacznika.
@@ -237,11 +277,11 @@ Czas wejścia do pasma wyznaczam z całej sekwencji odebranych klatek. Rozróżn
 
 ### 3.1. Tor obserwacji
 
-Stanowisko wykorzystuje ROS 2 Jazzy i Gazebo Sim. Kamera jest zamocowana na module optycznym. Obrót platformy wokół osi pionowej zmienia azymut kamery, a przegub modułu optycznego umożliwia zmianę jej elewacji. Oś obrotu modułu jest przesunięta poprzecznie o 0,40 m względem osi obrotu platformy. Wskutek tego przy zmianie azymutu zmienia się również położenie środka kamery w przestrzeni.
+Stanowisko wykorzystuje ROS 2 Jazzy i Gazebo Sim. Kamera jest zamocowana na module optycznym. Obrót platformy wokół osi pionowej zmienia azymut kamery, a przegub modułu optycznego umożliwia zmianę jej elewacji. Początek układu przegubu elewacji jest przesunięty poprzecznie o 0,40 m względem osi obrotu platformy. Wskutek tego przy zmianie azymutu zmienia się również położenie środka kamery w przestrzeni.
 
 Kamera generuje obrazy RGB o wymiarach 1280 × 720 pikseli. Nominalna częstotliwość generowania obrazu wynosi 30 Hz. Detektor rozdziela piksele na podstawie przedziałów wartości składowych RGB. Dla wybranego koloru wyszukuje największy spójny obszar. Odrzuca obszary o powierzchni mniejszej niż 25 pikseli i obszary stykające się z krawędzią obrazu. Wynikiem pomiaru jest środek ciężkości pozostałego obszaru.
 
-W próbach centrowania podstawa modelu znajduje się na wysokości 0 m, a środek turkusowej kuli ma w układzie podstawy współrzędne (5,00, −0,35, 1,25) m. Promień kuli wynosi 0,12 m. Dla tej barwy przyjmuję wartości składowej czerwonej od 0 do 90, a zielonej i niebieskiej od 150 do 255 włącznie. Współrzędne przestrzenne znacznika wykorzystuję wyłącznie przy ocenie wyników.
+W próbach centrowania podstawa modelu znajduje się na wysokości 0 m, a środek turkusowej kuli ma w układzie podstawy współrzędne (5,00, −0,35, 1,25) m. Promień kuli wynosi 0,12 m. Dla tej barwy przyjmuję wartości składowej czerwonej od 0 do 90, a zielonej i niebieskiej od 150 do 255 włącznie. Przy przygotowaniu prób korzystam ze znanej geometrii sceny, aby wybrać ustawienie początkowe. Podczas centrowania program nie odczytuje współrzędnych przestrzennych znacznika. Służą one do oceny ustawienia osi.
 
 ![Przepływ danych między kamerą, programem centrowania i modelem przegubów](schematy/petla.svg)
 
@@ -251,7 +291,7 @@ Obrazy i parametry kamery przekazuję z Gazebo do ROS 2 przez ros_gz_bridge. Na 
 
 ### 3.2. Zależności czasowe
 
-W badanej konfiguracji algorytm centrowania co 1,8 s wybiera z bufora najnowszą klatkę spełniającą warunek minimalnego wieku. Sterownik przegubów sprawdza polecenia z częstotliwością 10 Hz. Zadany czas wykonania trajektorii wynosi 1,5 s. Z różnicy tych czasów wynika nominalny odstęp 0,3 s między końcem trajektorii rozpoczętej bez zwłoki a następną korektą. Rzeczywisty odstęp zależy od chwili odebrania polecenia i przebiegu ruchu. Z tego względu w analizie trzeba uwzględnić czas klatki użytej do korekty oraz czas wykonania ruchu.
+Co 1,8 s program wybiera najnowszą klatkę spełniającą warunek minimalnego wieku. Sterownik przegubów sprawdza polecenia z częstotliwością 10 Hz. Zadany czas wykonania trajektorii wynosi 1,5 s. Z różnicy tych czasów wynika nominalny odstęp 0,3 s między końcem trajektorii rozpoczętej bez zwłoki a następną korektą. Rzeczywisty odstęp zależy od chwili odebrania polecenia i przebiegu ruchu.
 
 W zapisie rozróżniam publikację zadanych kątów, sprawdzenie polecenia przez program obsługi przegubów i pracę kontrolera trajektorii. W trybie centrowania program obsługi porównuje nowe pozycje z ostatnio wysłanymi. Wymaga zmiany przynajmniej jednej z nich o co najmniej 0,001 rad. Kontroler trajektorii pracuje z nominalną częstotliwością aktualizacji 200 Hz. Przez liczbę poleceń w wynikach pętli wizyjnej rozumiem liczbę publikacji zadanych kątów przez algorytm centrowania. W tych próbach nie rejestrowałem osobnego potwierdzenia przyjęcia każdej trajektorii.
 
@@ -261,9 +301,9 @@ Rys. 3. Przykład z pierwszej próby pierwszego bloku serii głównej. Czasy pod
 
 ### 3.3. Kolejność badań i sposób porównania
 
-Najpierw sprawdziłem wrażliwość detekcji na zakłócenia obrazu i odpowiedź obu osi na zadany ruch. Następnie w 18 próbach pilotażowych sprawdziłem sposób wyboru klatki i rejestracji czasu. Seria główna obejmowała 36 prób, a weryfikacyjna 12. Po sprawdzeniu początku układu współrzędnych przeprowadziłem jeszcze 12 prób porównujących dwie wersje programu. W serii głównej, weryfikacyjnej i porównawczej rejestrowałem także orientację kamery bezpośrednio w Gazebo. Każdą serię analizuję osobno.
+Po sprawdzeniu detekcji i odpowiedzi obu osi wykonałem 18 prób pilotażowych, 36 prób serii głównej, 12 weryfikacyjnych i 12 porównujących dwie wersje programu. Każdą serię analizuję osobno. W trzech ostatnich rejestrowałem też orientację kamery w Gazebo.
 
-Podstawową miarą jest czas od pierwszej decyzji do początku potwierdzonego odcinka w paśmie tolerancji. Pomocniczo określam końcowy błąd kątowy jako medianę kąta między osią kamery a kierunkiem do środka kuli w ostatniej sekundzie próby. Zapis decyzji pozwala odnieść te wyniki do konkretnych zdjęć. W rozdziałach 6 i 7 podaję dokładne kryteria ciągłości zapisu i sposób zestawienia prób w pary. Promień 4 px przyjąłem jako tolerancję roboczą programu. Czas potwierdzenia dobrałem równy jednemu okresowi decyzji, aby odróżnić chwilowe przejście znacznika przez środek od pozostania w paśmie do następnej możliwości korekty. Oba parametry są częścią definicji zadania. Nie wyznaczałem ich na podstawie wymagań konkretnego odbiorcy.
+Czas centrowania liczę od pierwszej decyzji do początku potwierdzonego pobytu w paśmie tolerancji. W rozdziałach 6 do 8 korzystam z obrazów. Przyjąłem roboczy promień 4 px i czas potwierdzenia równy okresowi decyzji, aby odróżnić przejście przez środek od pozostania w paśmie do następnej możliwości korekty. W podrozdziale 9.5 obie wersje programu oceniam według wspólnego kryterium kątowego z Gazebo, niezależnego od przyjętej konwencji współrzędnych obrazu. Końcowy błąd definiuję jako medianę kąta między osią kamery a kierunkiem do środka kuli w ostatniej sekundzie próby.
 
 ## 4. Badania pilotażowe
 
@@ -282,10 +322,10 @@ Dla każdego niezerowego poziomu szumu wygenerowałem 20 realizacji. Użyłem zi
 Za punkt odniesienia przyjąłem środek wyznaczony przez ten sam detektor na obrazie bez zakłóceń. Dla każdego znacznika obliczyłem pierwiastek ze średniej kwadratów odległości od punktu odniesienia.
 
 $$
-D_{RMS}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}[(u_i-u_0)^2+(v_i-v_0)^2]}.
+D_{\mathrm{RMS}}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}[(u_i-u_{\mathrm{ref}})^2+(v_i-v_{\mathrm{ref}})^2]}.
 $$
 
-Współrzędne $(u_0,v_0)$ opisują położenie odniesienia, a $(u_i,v_i)$ wynik dla i-tej realizacji zakłócenia. Liczba $N$ oznacza liczbę obrazów z wynikiem detekcji w danym wariancie. Miara opisuje zmianę wskazania względem obrazu wejściowego. Stały błąd detektora obecny również na obrazie odniesienia może pozostać niewidoczny.
+Współrzędne $(u_{\mathrm{ref}},v_{\mathrm{ref}})$ oznaczają wynik detekcji na niezakłóconym obrazie, a $(u_i,v_i)$ wynik dla i-tej realizacji zakłócenia. Liczba $N$ oznacza liczbę obrazów z wynikiem detekcji w danym wariancie. Miara opisuje zmianę wskazania względem obrazu wejściowego. Stały błąd detektora obecny również na obrazie odniesienia może pozostać niewidoczny.
 
 ### 4.2. Wyniki pilotażu
 
@@ -397,13 +437,13 @@ W badanym zakresie nie wykazałem wyraźnego wpływu łącznej zmiany masy i bez
 
 ### 6.1. Pytanie badawcze i metoda
 
-Czy przy tym samym czasie trajektorii i okresie korekty wybór starszego obrazu zmienia czas potrzebny do wycentrowania nieruchomego znacznika? Szczególnie istotna jest pierwsza decyzja po rozpoczęciu ruchu. Wtedy bieżące ustawienie kamery może już różnić się od ustawienia, przy którym powstał analizowany obraz. Zagadnienie zmiennych opóźnień w sterowaniu wizyjnym omawiają [Bengtsson, Haage i Johansson (2002)](https://doi.org/10.1016/S1474-6670(17)33946-0). W tym doświadczeniu badam nieruchomy znacznik i prosty wybór klatki z bufora.
+Czy przy tym samym czasie trajektorii i okresie korekty wybór starszego obrazu zmienia czas potrzebny do wycentrowania nieruchomego znacznika? Szczególnie istotna jest druga decyzja w próbie, podejmowana 1,8 s po wydaniu pierwszego polecenia. Wtedy bieżące ustawienie kamery może już różnić się od ustawienia, przy którym powstał analizowany obraz. Zagadnienie zmiennych opóźnień w sterowaniu wizyjnym omawiają [Bengtsson, Haage i Johansson (2002)](https://doi.org/10.1016/S1474-6670(17)33946-0). W tym doświadczeniu badam nieruchomy znacznik i prosty wybór klatki z bufora.
 
 Wiek obrazu wyznaczyłem jako różnicę między wskazaniem zegara symulacji na początku decyzji i znacznikiem czasu z nagłówka komunikatu Image. Przyjąłem interpretację nagłówka zgodną z [definicją komunikatu w ROS 2 Jazzy](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/Image.msg). Czas ten nie obejmuje obliczeń wykonywanych po wyborze klatki. Osobno rejestrowałem czas pomiaru położenia przegubów.
 
-Porównałem najnowszą dostępną klatkę z najnowszą dostępną klatką w wieku co najmniej 200 lub 300 ms. Poziomy dobrałem wstępnie na podstawie przebiegów z serii 02. Nie są to opóźnienia zmierzone na fizycznym stanowisku. Kamera obserwowała ten sam turkusowy znacznik. Dwa nominalne początkowe odchylenia w przestrzeni przegubów, 0,1 i 0,2 rad, rozłożyłem równomiernie na obie osie. Podstawę ustawiłem na wysokości 0 m, tak jak w teście projekcji. W trzech uruchomieniach symulatora wykonałem po sześć prób w cyklicznie zmienionej kolejności. Każda trwała 12 s czasu symulacji i obejmowała siedem decyzji co 1,8 s. Czas trajektorii pozostawiłem równy 1,5 s.
+Porównałem najnowszą dostępną klatkę z najnowszą dostępną klatką w wieku co najmniej 200 lub 300 ms. Poziomy dobrałem wstępnie na podstawie przebiegów z prób z trajektorią trwającą 1,5 s opisanych w podrozdziale 5.2. Nie są to opóźnienia zmierzone na fizycznym stanowisku. Kamera obserwowała ten sam turkusowy znacznik. Dwa nominalne początkowe odchylenia w przestrzeni przegubów, 0,1 i 0,2 rad, rozłożyłem równomiernie na obie osie. Podstawę ustawiłem na wysokości 0 m, tak jak w teście projekcji. W trzech uruchomieniach symulatora wykonałem po sześć prób w cyklicznie zmienionej kolejności. Każda trwała 12 s czasu symulacji i obejmowała siedem decyzji co 1,8 s. Czas trajektorii pozostawiłem równy 1,5 s.
 
-Za czas centrowania przyjąłem początek pierwszego odcinka trwającego co najmniej 1,8 s, w którym na kolejnych odebranych obrazach odległość środka znacznika od punktu głównego nie przekraczała 4 px. Brak detekcji lub odstęp między klatkami powyżej dwóch nominalnych okresów obrazu przerywał potwierdzanie. Położenie na wszystkich odebranych klatkach oceniałem tym samym detektorem co w sterowniku, niezależnie od wyboru klatki w buforze. Końcowy błąd kątowy obliczyłem z geometrii oraz położeń przegubów w ostatniej sekundzie. Nie dysponowałem osobnym odczytem pozy kamery z silnika symulacji.
+Za czas centrowania przyjąłem początek pierwszego odcinka trwającego co najmniej 1,8 s, w którym na kolejnych odebranych obrazach odległość środka znacznika od punktu głównego nie przekraczała 4 px. Brak detekcji lub odstęp między klatkami powyżej dwóch nominalnych okresów obrazu przerywał potwierdzanie. Położenie na wszystkich odebranych klatkach oceniałem tym samym detektorem co w sterowniku, niezależnie od wyboru klatki w buforze. Końcowy błąd kątowy obliczyłem z geometrii oraz położeń przegubów w ostatniej sekundzie. W pilotażu nie rejestrowałem jeszcze położenia i orientacji kamery bezpośrednio w Gazebo. W tabeli 6 podaję błąd w obrazie, liczony jako mediana odległości od punktu zadanego na klatkach z ostatniej sekundy. Odpowiadające mu wyniki kątowe z przegubów znajdują się w [zestawieniu pilotażu](opoznienia/seria_01/warunki.csv).
 
 ### 6.2. Wyniki pilotażu
 
@@ -625,7 +665,7 @@ W zadaniach z opóźnionym pomiarem [Bengtsson, Haage i Johansson (2002)](https:
 
 ### 9.3. Czas centrowania a końcowy błąd kątowy
 
-Najkrótszy ruch wcale nie musiał kończyć się najmniejszym odchyleniem osi. Przy najnowszym obrazie i odchyleniu początkowym 0,1 rad po pierwszym poleceniu środek znacznika pozostawał już w paśmie tolerancji. Mediana końcowego błędu kątowego wyniosła 2,822 mrad dla każdej z faz. Dla początkowego odchylenia 0,2 rad pierwsza korekta nie wystarczała. Po drugiej mediany błędu końcowego wyniosły 0,635 i 0,595 mrad. Program kończy korygowanie po wejściu w dopuszczalny obszar. W jego obrębie różne położenia końcowe spełniają ten sam warunek.
+Najkrótszy ruch wcale nie musiał kończyć się najmniejszym odchyleniem osi. Przy najnowszym obrazie i odchyleniu początkowym 0,1 rad po pierwszym poleceniu środek znacznika pozostawał już w paśmie tolerancji. Mediana końcowego błędu kątowego wyniosła 2,822 mrad dla każdej z faz. Dla początkowego odchylenia 0,2 rad pierwsza korekta nie wystarczała. Po drugiej mediany błędu końcowego wyniosły 0,635 i 0,595 mrad. Jeżeli wybrana klatka wskazuje położenie w paśmie, program w danym cyklu nie wysyła nowego polecenia. W następnym cyklu ponownie sprawdza warunek. W jego obrębie różne położenia końcowe spełniają ten sam warunek.
 
 Dla minimalnego wieku 300 ms zależność między czasem a błędem końcowym zmieniała się wraz z warunkiem początkowym. Przy odchyleniu 0,1 rad i fazie 15 ms w każdym bloku czas się wydłużył, a końcowy błąd kątowy zmalał. Przy odchyleniu 0,2 rad i tej samej fazie w każdym bloku wzrosły obie wielkości. W pierwszym przypadku dodatkowy ruch zmniejszył odchylenie osi kamery od kierunku do środka znacznika, chociaż wcześniej znacznik był już w paśmie. Sam spadek błędu końcowego nie uzasadnia wyboru starszego obrazu. Przy innym położeniu początkowym zmienił się nawet znak różnicy błędu końcowego.
 
@@ -676,7 +716,7 @@ Podczas pierwszego obrotu oś na krótko znalazła się w paśmie, po czym je op
 
 We wszystkich sześciu próbach ze starszym obrazem drugie polecenie wysłano dopiero przy trzeciej decyzji, około 3,6 s od rozpoczęcia pomiaru. Przy najnowszym obrazie następowało to około 1,8 s od początku. W każdej próbie program wysłał łącznie dwa polecenia centrowania. W obrębie bloków wybór starszego zdjęcia wydłużał czas w A o 1,788 do 1,793 s, a w B o 1,790 do 1,795 s. Mediany różnic wyniosły odpowiednio 1,793 i 1,795 s.
 
-Wersja B weszła do pasma wcześniej w każdej z sześciu par. Dla najnowszego obrazu mediana skrócenia czasu wyniosła 182 ms, a dla starszego 180 ms. Żeby wyjaśnić tę różnicę, po pomiarach sprawdziłem kąt w chwili drugiej decyzji. Dla A wynosił od 5,777 do 5,786 mrad, a dla B od 5,143 do 5,150 mrad. Wersja B była więc bliżej granicy pasma już po pierwszym poleceniu. Od opublikowania drugiego polecenia do wejścia do pasma upłynęło w A od 700 do 712 ms, a w B od 516 do 526 ms. Do wyjaśnienia krótszego czasu nie trzeba zakładać zmiany dynamiki napędu.
+Wersja B weszła do pasma wcześniej w każdej z sześciu par. Dla najnowszego obrazu mediana skrócenia czasu wyniosła 182 ms, a dla starszego 180 ms. Żeby wyjaśnić tę różnicę, po pomiarach sprawdziłem kąt w chwili drugiej decyzji. Dla A wynosił od 5,777 do 5,786 mrad, a dla B od 5,143 do 5,150 mrad. Już po pierwszym poleceniu w próbach z wersją B kierunek osi był więc bliższy granicy pasma. Od opublikowania drugiego polecenia do wejścia do pasma upłynęło w A od 700 do 712 ms, a w B od 516 do 526 ms. Do wyjaśnienia krótszego czasu nie trzeba zakładać zmiany dynamiki napędu.
 
 Oceniając ruch wyłącznie z obrazów, w drugim bloku uzyskałbym dla starszych zdjęć przeciwny wynik. W B odstęp 99 ms między klatkami z chwil 4,807 i 4,906 s przerwał potwierdzanie. Przy dopuszczalnej przerwie 2/30 s czas w B był o 577 ms dłuższy niż w A. Przy dopuszczalnej przerwie 100 ms był o 182 ms krótszy. Z ciągłego zapisu osi otrzymałem w tej parze skrócenie o 180 ms. Ten przykład pokazuje, jak przerwa w obserwacji może zmienić nawet znak porównania dwóch wersji.
 
@@ -690,13 +730,13 @@ W Gazebo mogłem zmienić sposób wyboru zdjęcia, zachowując położenie znacz
 
 Ograniczeniem jest sposób wprowadzania zwłoki. Wybierałem starsze zdjęcie z bufora przy zachowanym nominalnym rytmie decyzji. W rzeczywistym układzie długie przetwarzanie obrazu może dodatkowo opóźniać podjęcie decyzji lub prowadzić do utraty następnych zdjęć. W przeprowadzonych badaniach oba zjawiska nie były niezależnie wymuszane. Minimalny wiek 200 i 300 ms wybrałem tak, aby w pobliżu końca zadanej trajektorii o czasie 1,5 s porównać zdjęcia rejestrowane w różnych chwilach. Okres decyzji wynosił 1,8 s. Przy innych czasach trajektorii i decyzji ten sam wiek obrazu może odpowiadać innemu etapowi ruchu.
 
-Dla każdego warunku dysponuję trzema powtórzeniami w oddzielnych uruchomieniach. Warunki w obrębie jednego uruchomienia mają wspólne środowisko wykonania. Ponadto w serii głównej porównania dla 200 i 300 ms korzystają z tej samej próby odniesienia w danym bloku, przy tej samej fazie i odchyleniu. Nie traktuję tych różnic ani tysięcy kolejnych klatek jako niezależnych powtórzeń. Rozstępy w tabeli opisują zaobserwowane wartości. Nie określają przedziału, w którym musi znaleźć się wynik kolejnej próby.
+W seriach centrowania opisanych w rozdziałach 6 do 9 dysponuję trzema powtórzeniami każdego warunku w oddzielnych uruchomieniach. Warunki w obrębie jednego uruchomienia mają wspólne środowisko wykonania. Ponadto w serii głównej porównania dla 200 i 300 ms korzystają z tej samej próby odniesienia w danym bloku, przy tej samej fazie i odchyleniu. Nie traktuję tych różnic ani tysięcy kolejnych klatek jako niezależnych powtórzeń. Rozstępy w tabeli opisują zaobserwowane wartości. Nie określają przedziału, w którym musi znaleźć się wynik kolejnej próby.
 
 Stały kolor znacznika i brak zasłonięć ułatwiły analizę czasu. W pilotażu zakłóceń przetwarzałem pojedyncze ujęcie, więc nie sprawdziłem, jak szum zmieni przebieg całego ruchu. Podobnie mała zmiana odpowiedzi po dociążeniu modułu dotyczy tylko przegubów sterowanych pozycyjnie w tym modelu. Bez pomiaru momentu i bez doświadczenia na rzeczywistym stanowisku wyniki nie wystarczają do oceny obciążalności napędu ani dokładności fizycznego gimbala.
 
 ## 10. Wnioski końcowe
 
-W badanym układzie wpływ wieku zdjęcia na czas centrowania zależał od położenia początkowego kamery. Dla odchylenia 0,2 rad wybór zdjęcia w wieku co najmniej 200 ms wydłużył centrowanie we wszystkich porównaniach serii głównej i weryfikacyjnej. Dla odchylenia 0,1 rad w serii głównej przy takim samym sposobie wyboru zdjęcia wystarczało jedno polecenie, a w pomiarze z orientacji kamery różnice czasu mieściły się w granicach od −5 do +5 ms.
+W badanym układzie wpływ wieku zdjęcia na czas centrowania zależał od położenia początkowego kamery. Dla nominalnego odchylenia o wartości bezwzględnej 0,2 rad wybór zdjęcia w wieku co najmniej 200 ms wydłużył centrowanie we wszystkich porównaniach serii głównej i weryfikacyjnej. Dla odchylenia 0,1 rad w serii głównej przy takim samym sposobie wyboru zdjęcia wystarczało jedno polecenie, a w pomiarze z orientacji kamery różnice czasu mieściły się w granicach od −5 do +5 ms.
 
 W próbach z dłuższym czasem centrowania zaobserwowałem dwa przebiegi działania sterownika. Gdy na starszej klatce znacznik znajdował się w paśmie, potrzebna korekta mogła zostać przesunięta o jeden okres decyzji. Gdy odległość przekraczała próg zarówno na zdjęciu wybranym, jak i na bieżących klatkach, pozostawała możliwość zmiany kierunku błędu. W czterech z sześciu prób weryfikacyjnych ze starszym obrazem zarejestrowałem wówczas trzecie polecenie. Do rozróżnienia tych przypadków potrzebne były obie współrzędne znacznika i czasy kolejnych decyzji.
 
@@ -704,34 +744,142 @@ Zmiana wieku zdjęcia nie powodowała jednokierunkowej zmiany końcowego błędu
 
 Różnicę około 0,7 px między detekcją a rzutem geometrycznym w przeważającej części wyjaśniło przesunięcie początku współrzędnych o pół piksela w obu osiach. Po przeliczeniu współrzędnych mediana rozbieżności w ostatniej sekundzie 12 prób weryfikacyjnych zmalała z 0,736 do 0,041 px. Wartość 0,041 px opisuje zgodność dwóch sposobów wyznaczenia środka znacznika. Zmierzony w tych samych próbach końcowy błąd ustawienia osi wyniósł od 0,558 do 0,745 mrad.
 
-Po ujednoliceniu współrzędnych w sterowniku końcowy błąd ustawienia osi zmalał we wszystkich sześciu parach nowych prób. Przy najnowszym obrazie mediana zmniejszenia błędu wyniosła 0,592 mrad, a przy minimalnym wieku 200 ms wyniosła 0,463 mrad. Dla odchylenia +0,2 rad i fazy 75 ms zmiana ta skróciła czas wejścia do pasma w badanych parach o 178 do 185 ms. Przy starszym obrazie obie wersje nadal odkładały korektę o jeden okres decyzji. Dokładniejsze ustawienie osi można więc uzyskać także wtedy, gdy sterownik podejmuje decyzję na podstawie zdjęcia, które przestało odpowiadać bieżącemu położeniu kamery.
+Po ujednoliceniu współrzędnych w sterowniku końcowy błąd ustawienia osi zmalał we wszystkich sześciu parach nowych prób. Przy najnowszym obrazie mediana zmniejszenia błędu w parach wyniosła 0,592 mrad, a przy minimalnym wieku 200 ms wyniosła 0,463 mrad. Dla odchylenia +0,2 rad i fazy 75 ms zmiana ta skróciła czas wejścia do pasma w badanych parach o 178 do 185 ms. Przy starszym obrazie obie wersje nadal odkładały korektę o jeden okres decyzji. Ujednolicenie współrzędnych zmniejszyło zatem błąd końcowy, ale w sprawdzonym ustawieniu nie usunęło skutku wyboru starszej klatki.
+
+W ocenie takiego układu istotne jest zachowanie znacznika czasu zdjęcia wykorzystanego do decyzji wraz z wynikiem pomiaru i treścią wydanego polecenia. Sam zapis końcowego ustawienia kamery nie pozwoliłby rozpoznać odroczonych korekt. Z kolei przy ocenie czasu wyłącznie z obrazów przerwa w rejestracji mogła odwrócić wynik porównania. Wnioski ograniczam do badanego modelu, ustalonej tolerancji i ruchu kamery względem widocznego, nieruchomego znacznika. Z tych prób nie wynika dopuszczalny czas przetwarzania obrazu na rzeczywistym stanowisku.
 
 ## Bibliografia
 
 ### Publikacje naukowe
 
-1. Bengtsson J., Haage M., Johansson R. (2002). [Variable Time Delays in Visual Servoing and Task Execution Control](https://doi.org/10.1016/S1474-6670(17)33946-0). *IFAC Proceedings Volumes*, 35(2), s. 229–234.
-2. Casini D., Blaß T., Lütkebohle I., Brandenburg B. B. (2019). [Response-Time Analysis of ROS 2 Processing Chains Under Reservation-Based Scheduling](https://doi.org/10.4230/LIPIcs.ECRTS.2019.6). *31st Euromicro Conference on Real-Time Systems*, LIPIcs, 133, s. 6:1–6:23.
-3. Chaumette F., Hutchinson S. (2006). [Visual Servo Control. I. Basic Approaches](https://doi.org/10.1109/MRA.2006.250573). *IEEE Robotics and Automation Magazine*, 13(4), s. 82–90.
-4. Corke P. I., Good M. C. (1996). [Dynamic Effects in Visual Closed-Loop Systems](https://doi.org/10.1109/70.538973). *IEEE Transactions on Robotics and Automation*, 12(5), s. 671–683.
-5. Davis J., Chen X. (2003). [Calibrating Pan-Tilt Cameras in Wide-Area Surveillance Networks](https://doi.org/10.1109/ICCV.2003.1238329). *Proceedings of the Ninth IEEE International Conference on Computer Vision*, s. 144–149.
-6. Günzel M., Teper H., Chen K.-H., von der Brüggen G., Chen J.-J. (2023). [On the Equivalence of Maximum Reaction Time and Maximum Data Age for Cause-Effect Chains](https://doi.org/10.4230/LIPIcs.ECRTS.2023.10). *35th Euromicro Conference on Real-Time Systems*, LIPIcs, 262, s. 10:1–10:22.
-7. Hutchinson S., Hager G. D., Corke P. I. (1996). [A Tutorial on Visual Servo Control](https://doi.org/10.1109/70.538972). *IEEE Transactions on Robotics and Automation*, 12(5), s. 651–670.
-8. Liu C., Ye C., Shi H., Lin W. (2024). [Discrete-Time Visual Servoing Control with Adaptive Image Feature Prediction Based on Manipulator Dynamics](https://doi.org/10.3390/s24144626). *Sensors*, 24(14), art. 4626.
-9. Luhmann T. (2014). [Eccentricity in Images of Circular and Spherical Targets and its Impact to 3D Object Reconstruction](https://doi.org/10.5194/isprsarchives-XL-5-363-2014). *The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences*, XL-5, s. 363–370.
-10. Tahri O., Chaumette F. (2005). [Point-Based and Region-Based Image Moments for Visual Servoing of Planar Objects](https://doi.org/10.1109/TRO.2005.853500). *IEEE Transactions on Robotics*, 21(6), s. 1116–1127.
-11. Yates R. D., Sun Y., Brown D. R. III, Kaul S. K., Modiano E., Ulukus S. (2021). [Age of Information: An Introduction and Survey](https://doi.org/10.1109/JSAC.2021.3065072). *IEEE Journal on Selected Areas in Communications*, 39(5), s. 1183–1210.
-12. Zhang Z. (2000). [A Flexible New Technique for Camera Calibration](https://doi.org/10.1109/34.888718). *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 22(11), s. 1330–1334.
+Bengtsson J., Haage M., Johansson R. (2002). [Variable Time Delays in Visual Servoing and Task Execution Control](https://doi.org/10.1016/S1474-6670(17)33946-0). *IFAC Proceedings Volumes*, 35(2), s. 229–234.
+
+Casini D., Blaß T., Lütkebohle I., Brandenburg B. B. (2019). [Response-Time Analysis of ROS 2 Processing Chains Under Reservation-Based Scheduling](https://doi.org/10.4230/LIPIcs.ECRTS.2019.6). *31st Euromicro Conference on Real-Time Systems*, LIPIcs, 133, s. 6:1–6:23.
+
+Chaumette F., Hutchinson S. (2006). [Visual Servo Control. I. Basic Approaches](https://doi.org/10.1109/MRA.2006.250573). *IEEE Robotics and Automation Magazine*, 13(4), s. 82–90.
+
+Corke P. I., Good M. C. (1996). [Dynamic Effects in Visual Closed-Loop Systems](https://doi.org/10.1109/70.538973). *IEEE Transactions on Robotics and Automation*, 12(5), s. 671–683.
+
+Davis J., Chen X. (2003). [Calibrating Pan-Tilt Cameras in Wide-Area Surveillance Networks](https://doi.org/10.1109/ICCV.2003.1238329). *Proceedings of the Ninth IEEE International Conference on Computer Vision*, s. 144–149.
+
+Günzel M., Teper H., Chen K.-H., von der Brüggen G., Chen J.-J. (2023). [On the Equivalence of Maximum Reaction Time and Maximum Data Age for Cause-Effect Chains](https://doi.org/10.4230/LIPIcs.ECRTS.2023.10). *35th Euromicro Conference on Real-Time Systems*, LIPIcs, 262, s. 10:1–10:22.
+
+Haage M. (2010). [On the Programming and System Integration of Robots in Flexible Manufacturing](https://fileadmin.cs.lth.se/cs/Personal/Mathias_Haage/phdthesis_mathias_C5.pdf). Rozprawa doktorska, Lund University, rozdz. 2. ISBN 978-91-7473-050-0.
+
+Henriksson D., Olsson T. (2004). [Maximizing the Use of Computational Resources in Multi-Camera Feedback Control](https://doi.org/10.1109/RTTAS.2004.1317282). *10th IEEE Real-Time and Embedded Technology and Applications Symposium*, s. 360–367.
+
+Hutchinson S., Hager G. D., Corke P. I. (1996). [A Tutorial on Visual Servo Control](https://doi.org/10.1109/70.538972). *IEEE Transactions on Robotics and Automation*, 12(5), s. 651–670.
+
+Khan M. M., Nahiyan M. H. A., Rahman M. S., Anik F. I. (2026). [Manipulator Control Using CSRT Algorithm in Image-Based Visual Servoing Technique and ROS 2 Tools](https://doi.org/10.1155/joro/9230273). *Journal of Robotics*, 2026(1), art. 9230273.
+
+Liu C., Ye C., Shi H., Lin W. (2024). [Discrete-Time Visual Servoing Control with Adaptive Image Feature Prediction Based on Manipulator Dynamics](https://doi.org/10.3390/s24144626). *Sensors*, 24(14), art. 4626.
+
+Luhmann T. (2014). [Eccentricity in Images of Circular and Spherical Targets and its Impact to 3D Object Reconstruction](https://doi.org/10.5194/isprsarchives-XL-5-363-2014). *The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences*, XL-5, s. 363–370.
+
+Tahri O., Chaumette F. (2005). [Point-Based and Region-Based Image Moments for Visual Servoing of Planar Objects](https://doi.org/10.1109/TRO.2005.853500). *IEEE Transactions on Robotics*, 21(6), s. 1116–1127.
+
+Yates R. D., Sun Y., Brown D. R. III, Kaul S. K., Modiano E., Ulukus S. (2021). [Age of Information: An Introduction and Survey](https://doi.org/10.1109/JSAC.2021.3065072). *IEEE Journal on Selected Areas in Communications*, 39(5), s. 1183–1210.
+
+Zhang Z. (2000). [A Flexible New Technique for Camera Calibration](https://doi.org/10.1109/34.888718). *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 22(11), s. 1330–1334.
 
 ### Dokumentacja techniczna i metodyka doświadczeń
 
-1. Foote T. [Clock and Time](https://design.ros2.org/articles/clock_and_time.html). ROS 2 Design, dostęp 22.12.2026.
-2. Foote T., Purvis M. [REP 103. Standard Units of Measure and Coordinate Conventions](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst). ROS, dostęp 22.12.2026.
-3. Gazebo Sim 8. [Create System Plugins](https://gazebosim.org/api/sim/8/createsystemplugins.html). Interfejs ISystemPostUpdate, dostęp 22.12.2026.
-4. Gazebo Sim 8. [Namespace Reference](https://gazebosim.org/api/sim/8/namespacegz_1_1sim.html). Funkcja worldPose, dostęp 22.12.2026.
-5. NIST/SEMATECH. [Randomized Block Designs](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm). *e-Handbook of Statistical Methods*, rozdz. 5.3.3.2, dostęp 22.12.2026.
-6. ROS 2 Jazzy. [sensor_msgs/CameraInfo](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/CameraInfo.msg). Definicja komunikatu, dostęp 22.12.2026.
-7. ROS 2 Jazzy. [sensor_msgs/Image](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/Image.msg). Definicja komunikatu, dostęp 22.12.2026.
-8. ros2_control. [gz_ros2_control](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html). Jazzy, część Position Command Interface, dostęp 22.12.2026.
-9. OpenCV. [Connected Components, CCStatsOp](https://github.com/opencv/opencv/blob/4.x/modules/imgproc/src/connectedcomponents.cpp). Kod biblioteki, gałąź 4.x, dostęp 23.12.2026.
-10. Khronos Group. [The OpenGL Shading Language. Built-In Language Variables](https://github.com/KhronosGroup/GLSL/blob/main/chapters/variables.adoc). Opis gl_FragCoord, dostęp 23.12.2026.
+Foote T. [Clock and Time](https://design.ros2.org/articles/clock_and_time.html). ROS 2 Design, dostęp 22.12.2026.
+
+Foote T., Purvis M. [REP 103. Standard Units of Measure and Coordinate Conventions](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst). ROS, dostęp 22.12.2026.
+
+Gazebo Sim 8. [Create System Plugins](https://gazebosim.org/api/sim/8/createsystemplugins.html). Interfejs ISystemPostUpdate, dostęp 22.12.2026.
+
+Gazebo Sim 8. [Namespace Reference](https://gazebosim.org/api/sim/8/namespacegz_1_1sim.html). Funkcja worldPose, dostęp 22.12.2026.
+
+Khronos Group. [The OpenGL Shading Language. Built-In Language Variables](https://github.com/KhronosGroup/GLSL/blob/main/chapters/variables.adoc). Opis gl_FragCoord, dostęp 23.12.2026.
+
+NIST/SEMATECH. [Randomized Block Designs](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm). *e-Handbook of Statistical Methods*, rozdz. 5.3.3.2, dostęp 22.12.2026.
+
+OpenCV. [Connected Components, CCStatsOp](https://github.com/opencv/opencv/blob/4.x/modules/imgproc/src/connectedcomponents.cpp). Kod biblioteki, gałąź 4.x, dostęp 23.12.2026.
+
+ROS 2 Jazzy. [sensor_msgs/CameraInfo](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/CameraInfo.msg). Definicja komunikatu, dostęp 22.12.2026.
+
+ROS 2 Jazzy. [sensor_msgs/Image](https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/Image.msg). Definicja komunikatu, dostęp 22.12.2026.
+
+ros2_control. [gz_ros2_control](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html). Jazzy, część Position Command Interface, dostęp 22.12.2026.
+
+## Wykaz symboli i skrótów
+
+### Geometria i obraz
+
+$P, C, a$ • środek kuli, środek rzutów i jednostkowy kierunek osi optycznej.
+
+$Q, b, d$ • macierz orientacji kamery i dwa wektory przesunięć w modelu gimbala.
+
+$X,Y,Z$ • współrzędne środka kuli w układzie optycznym [m].
+
+$R$ • promień kuli [m].
+
+$f_x,f_y$ • ogniskowe w jednostkach obrazu [px].
+
+$(c_x,c_y)$ • punkt główny kamery [px].
+
+$(u_0,v_0)$ • rzut środka kuli [px].
+
+$(u_e,v_e)$ • środek elipsy stanowiącej idealny kontur obrazu kuli [px].
+
+$(\hat u,\hat v)$ • środek wykrytego obszaru w układzie indeksów pikseli [px].
+
+$(u_z,v_z)$ • punkt zadany w obrazie [px].
+
+$e,\rho,r$ • wektor odchylenia, jego długość i promień pasma tolerancji [px].
+
+### Ruch i czas
+
+$\psi,\theta$ • azymut i elewacja kamery [rad].
+
+$a_0$ • nominalne odchylenie w przestrzeni przegubów ze znakiem kierunku [rad].
+
+$\alpha$ • kąt między osią optyczną a kierunkiem do środka kuli [rad].
+
+$q_r,q,\varepsilon$ • położenie zadane, położenie zmierzone i uchyb nadążania [rad].
+
+$J$ • moment bezwładności względem rozpatrywanej osi [kg·m²].
+
+$t_i,t_q,t_d$ • chwile rejestracji obrazu, pomiaru przegubów i rozpoczęcia decyzji [s].
+
+$A_i,A_q,A_{\min}$ • wiek obrazu, wiek stanu i zadany minimalny wiek obrazu [s].
+
+$T_r,T_d,T_c$ • czas trajektorii, okres decyzji i okres sprawdzania poleceń [s].
+
+$\varphi$ • faza pierwszej decyzji względem cyklu sprawdzania poleceń [s].
+
+$s$ • czas zdjęcia względem planowanego końca rampy [s].
+
+### Skróty
+
+IBVS • sterowanie na podstawie cech obrazu (image-based visual servoing).
+
+PBVS • sterowanie na podstawie położenia w przestrzeni (position-based visual servoing).
+
+RGB • składowe barwne obrazu, czerwona, zielona i niebieska.
+
+RMS • pierwiastek ze średniej kwadratów (root mean square).
+
+ROS 2 • Robot Operating System 2, środowisko komunikacji i uruchamiania programów robota.
+
+GLSL • OpenGL Shading Language, język programowania jednostek cieniujących.
+
+## Spis załączników
+
+Załącznik A. Zestawienie danych i programów wykorzystanych do obliczeń.
+
+## Załącznik A. Zestawienie danych i programów
+
+Podstawą obliczeń jest wersja 19431b1b73afa7f795916062ec45b65de7f11e48 repozytorium PiotrIdz/dev_ws. Poniższe ścieżki podaję względem katalogu głównego tej wersji. Do ponownego przeliczenia wyników służą zapisane pliki. Nowe uruchomienie symulatora może zmienić chwile dostępności zdjęć.
+
+**Detekcja i geometria.** W katalogu praca/pilotaz znajdują się klatka odniesienia, skrypt nakładający zakłócenia oraz wyniki dla kolejnych realizacji. Plik camera_projection.csv i program praca/teoria/geometria.py służą do porównania rzutu środka kuli ze środkiem jej sylwetki.
+
+**Dynamika.** W katalogu praca/dynamika zapisano przebiegi zadane i zmierzone, wyniki dla poszczególnych osi oraz porównanie wariantów obciążenia. Pomiar 04 jest wspólny dla analizy czasu trajektorii i porównania obciążenia.
+
+**Centrowanie.** Pilotaż znajduje się w praca/opoznienia/seria_01, seria główna w praca/faza/seria_01, weryfikacja w praca/weryfikacja/seria_02, a porównanie wersji programu w praca/wspolrzedne/seria_01. W obrębie serii próbę identyfikują łącznie numer bloku i numer ruchu. Pliki z nazwą obrazy zawierają współrzędne detekcji. Pełnego nagrania ruchu nie przechowywałem.
+
+**Kontrola wyników.** W katalogu praca/dyskusja znajdują się skrypt ponownej oceny czasu oraz tabele różnic i decyzji. Obliczenia dotyczą wyłącznie serii głównej i weryfikacyjnej. W katalogach obu serii oraz porównania wersji programu zachowałem plany pomiarów i instrukcje odtworzenia.
+
+**Model i programy.** W katalogu src/rws_1 znajdują się opis modelu, świat, konfiguracja sterowania, wtyczka pomiarowa i program centrowania. W katalogu src/rws_control znajduje się program obsługi poleceń przegubów. Pliki pomiarowe i skrypty analizy są powiązane z tą wersją modelu.

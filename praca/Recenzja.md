@@ -1,12 +1,20 @@
 # Krytyczna ocena roboczej wersji pracy
 
-Materiał do przygotowania pracy i obrony. Ocena dotyczy [tekstu po dodaniu rozdziałów 9 i 10](Praca.md), programów pomiarowych i zapisów w repozytorium. Nie jest opinią wystawioną przez uczelnię.
+Materiał do przygotowania pracy i obrony. Ocena dotyczy [tekstu](Praca.md), [wersji do konsultacji](../output/pdf/Praca_robocza.pdf), programów pomiarowych i zapisów w repozytorium. Nie jest opinią wystawioną przez uczelnię.
 
 ## Ocena problemu badawczego
 
 Praca ma sens jako badanie doświadczalne konkretnego układu sterowania wizyjnego. Samo stwierdzenie, że starsza informacja może opóźniać reakcję, byłoby zbyt słabym wynikiem. O wartości pracy decyduje możliwość wskazania, dlaczego w jednych warunkach zmiana wieku obrazu o około 200 ms prawie niczego nie zmieniła, w innych przesunęła korektę o około 1,8 s, a w kolejnych wiązała się z dodatkowym poleceniem. Można to sprawdzić w zapisach współrzędnych z obrazów, kątów i decyzji. Mocną stroną jest też udokumentowanie sytuacji, w której pierwsza interpretacja okazała się zbyt szeroka.
 
-Największa rozbieżność między tytułem a treścią dotyczy zakresu słowa „naprowadzanie”. Zebrane dane opisują centrowanie widocznego, nieruchomego znacznika przez kamerę przy znanym kolorze. Nie ma badania wyszukiwania nieznanego obiektu, śledzenia ruchomego obiektu ani działania rzeczywistego napędu. Za najtrafniejszy uważam tytuł **„Wpływ wieku obrazu na czas i dokładność centrowania nieruchomego znacznika przez dwuosiowy gimbal w środowisku Gazebo”**. Dotychczasowy tytuł pozostaje w tekście do uzgodnienia z promotorem.
+Tytuł roboczy trafnie ogranicza zakres do centrowania nieruchomego znacznika w Gazebo. Przed przyjęciem pracy trzeba uzgodnić to brzmienie i zakres z promotorem oraz z dokumentacją tematu. Do obrony pozostaje pytanie, czy taki zakres jest wystarczający. Za jego przyjęciem przemawiają zaplanowane porównania w blokach, własny pomiar orientacji oraz sprawdzenie dwóch wersji programu w zamkniętej pętli. Wyniki nie obejmują śledzenia ruchomego obiektu ani doświadczeń sprzętowych.
+
+## Trzy wyniki, które warto umieć sprawdzić
+
+| Pytanie recenzenta | Co wynika z danych | Gdzie sprawdzić |
+|---|---|---|
+| Skąd prawie 1,8 s różnicy przy zmianie warunku o 200 ms? | Dla 0,2 rad różnice w parach wyniosły od 1,783 do 1,800 s przy fazie 15 ms i od 1,795 do 1,800 s przy 75 ms. Gdy sterownik pominął korektę, następną decyzję mógł podjąć dopiero po 1,8 s. | [Warunki serii głównej](faza/seria_01/warunki.csv), rozdz. 7.3 |
+| Czy starsza klatka przyspieszyła ruch o ponad sekundę? | Dla 0,1 rad, fazy 75 ms i pierwszego bloku różnica wyniosła −1,567 s z obrazu, +0,001 s z orientacji i −0,016 s po dopuszczeniu przerwy do 100 ms przy ponownej ocenie. Pierwszej liczby nie można przypisać zmianie dynamiki. | [Różnice, próby 3 i 1](dyskusja/roznice.csv), rozdz. 9.4 |
+| Czy usunięcie rozbieżności o około 0,7 px rozwiązało problem czasu? | W sześciu parach A i B zmalał kąt końcowy, ale przy starszej klatce w obu wersjach pozostawało odroczenie. Badanie objęło tylko +0,2 rad i fazę 75 ms. | [Porównania w blokach](wspolrzedne/seria_01/pary.csv), rozdz. 9.5 |
 
 ## Najpoważniejsze zastrzeżenia
 
@@ -40,9 +48,9 @@ Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odt
 
 | Rozdział | Ocena i zalecenie |
 |---|---|
-| 1. Cel | Pytanie jest mierzalne. W tytule warto nazwać wiek obrazu i centrowanie, aby odpowiadał rzeczywistemu zakresowi. |
+| 1. Cel | Pytanie jest mierzalne. Wiek obrazu jest zdefiniowany względem chwili decyzji. Faza i strona startu służą ocenie zakresu wniosku. |
 | 2. Literatura i teoria | Wyprowadzenie dla kuli ma zastosowanie w rozdziałach 7 i 8. Najsłabiej powiązana z badaniami jest ogólna teoria maksymalnego czasu reakcji. W razie skracania tekstu ograniczyć ją do rozróżnienia definicji. Uzupełnić lekturę pełnych tekstów pozycji oznaczonych w [notatkach](Literatura.md) jako znane ze streszczeń, zwłaszcza gdy mają stanowić podstawę porównania metod. |
-| 3. Stanowisko | Schematy oraz rozdzielenie okresów kamery, decyzji, obsługi żądania i aktualizacji kontrolera poprawiają odtwarzalność. W wersji do druku zamiast samych łączy do kodu podać identyfikator rewizji i sposób dostępu do danych. |
+| 3. Stanowisko | Schematy oraz rozdzielenie okresów kamery, decyzji, obsługi żądania i aktualizacji kontrolera poprawiają odtwarzalność. Załącznik A wskazuje wersję danych. Trzeba jeszcze zapewnić recenzentowi dostęp do plików poza odsyłaczami w PDF. |
 | 4. Detekcja | Dobrze rozdzielono rozrzut i błąd względem geometrii. Jedno ujęcie nie pozwala ocenić odporności na zmianę oświetlenia ani na zasłonięcie. W przypadku ograniczenia objętości przenieść szczegóły pilotażu do dodatku. |
 | 5. Dynamika | Pomiar rampy wyjaśnia czas odpowiedzi. Warianty A1, B, A2 zmieniają łącznie masę i bezwładność. Jeden blok B i brak zapisu momentu ograniczają wniosek do położenia w tym modelu. |
 | 6. Pilotaż | Przydatny do uzasadnienia doboru warunków i rozpoznania wpływu luk. Nie łączyć 18 prób z serią główną w jedno oszacowanie efektu. |
@@ -55,6 +63,6 @@ Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odt
 
 W oddzielnej kopii repozytorium odtworzono wyniki pilotażu zakłóceń, czterech serii dynamiki, pilotażu wieku obrazu, serii głównej i weryfikacji. Ponownie wygenerowane tabele i wykresy były zgodne z zapisanymi plikami. Kontrola dotyczy obliczeń na zapisanych danych. Nie oznacza powtórzenia pomiarów w nowej sesji symulatora.
 
-Przed złożeniem pracy pozostaje ustalić brzmienie tytułu, sprawdzić pełne teksty publikacji wykorzystanych na podstawie streszczeń, uzupełnić streszczenia pracy, słowa kluczowe i skład wersji do druku. Przy składzie trzeba zweryfikować odwołania do rysunków, tabel i wzorów oraz działanie odsyłaczy do dodatków poza repozytorium.
+Obecna wersja zawiera streszczenia, słowa kluczowe, spisy i załącznik. Przed przekazaniem pracy do oceny trzeba porównać opis wkładu własnego z przebiegiem prac, zweryfikować wykorzystane źródła oraz potwierdzić temat. Dwie pozycje omówiono na podstawie streszczeń. W przypadku artykułu Zhanga wykorzystano również osobno dostępny raport. W [notatkach do literatury](Literatura.md) zaznaczono zakres lektury. [Lista przed złożeniem](Do_zlozenia.md) obejmuje też przygotowanie właściwej strony tytułowej i karty pracy.
 
 **Ocena końcowa.** Wyniki uzasadniają pracę badawczo-inżynierską o dynamice centrowania w określonym modelu. Najsilniejszą podstawę ma wniosek o wzroście czasu przy odchyleniu 0,2 rad i minimum wieku 200 ms. Najsłabszą miałoby twierdzenie o uniwersalnej granicy opóźnienia lub jakości fizycznego napędu. Przy obecnym zakresie priorytetem jest dopracowanie interpretacji i źródeł. Rozbudowa scenerii nie rozwiąże żadnego z głównych zastrzeżeń.
