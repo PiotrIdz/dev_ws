@@ -1,0 +1,60 @@
+# Krytyczna ocena roboczej wersji pracy
+
+Materiał do przygotowania pracy i obrony. Ocena dotyczy [tekstu po dodaniu rozdziałów 9 i 10](Praca.md), programów pomiarowych i zapisów w repozytorium. Nie jest opinią wystawioną przez uczelnię.
+
+## Ocena problemu badawczego
+
+Praca ma sens jako badanie doświadczalne konkretnego układu sterowania wizyjnego. Samo stwierdzenie, że starsza informacja może opóźniać reakcję, byłoby zbyt słabym wynikiem. O wartości pracy decyduje możliwość wskazania, dlaczego w jednych warunkach zmiana wieku obrazu o około 200 ms prawie niczego nie zmieniła, w innych przesunęła korektę o około 1,8 s, a w kolejnych wiązała się z dodatkowym poleceniem. Można to sprawdzić w zapisach współrzędnych z obrazów, kątów i decyzji. Mocną stroną jest też udokumentowanie sytuacji, w której pierwsza interpretacja okazała się zbyt szeroka.
+
+Największa rozbieżność między tytułem a treścią dotyczy zakresu słowa „naprowadzanie”. Zebrane dane opisują centrowanie widocznego, nieruchomego znacznika przez kamerę przy znanym kolorze. Nie ma badania wyszukiwania nieznanego obiektu, śledzenia ruchomego obiektu ani działania rzeczywistego napędu. Za najtrafniejszy uważam tytuł **„Wpływ wieku obrazu na czas i dokładność centrowania nieruchomego znacznika przez dwuosiowy gimbal w środowisku Gazebo”**. Dotychczasowy tytuł pozostaje w tekście do uzgodnienia z promotorem.
+
+## Najpoważniejsze zastrzeżenia
+
+### 1. Przesunięcie początku współrzędnych występuje wewnątrz pętli
+
+Przeliczenie współrzędnych o pół piksela zmienia wynik porównania z progiem dla 4 z 36 drugich decyzji serii głównej i 3 z 12 weryfikacyjnych. W szczególności dotyczy wszystkich trzech powtórzeń warunku 0,2 rad, 75 ms i minimum 200 ms w serii głównej. Zobacz [wyniki dla każdej próby](dyskusja/prog.csv). Utrzymywanie, że konwencja wpływa wyłącznie na zapis wykresu, byłoby błędem.
+
+**Co można obronić.** Wydłużenie czasu zarejestrowanych ruchów pozostaje widoczne po zmianie sposobu ich oceny i przy pomiarze względem kierunku z Gazebo. Odtworzenie tych samych klatek nie rozstrzyga, jak działałby program po zmianie współrzędnych wewnątrz pętli.
+
+**Decyzja o dalszym badaniu.** Do opisania obecnej wersji układu wystarcza jawne ograniczenie wniosków. Jeżeli w pracy ma się pojawić wniosek o skuteczności poprawionej wersji lub o niezależności mechanizmu od konwencji, trzeba ponownie zamknąć pętlę w Gazebo. Największą wartość miałoby porównanie obu wersji programu dla odchylenia 0,2 rad i fazy 75 ms, przy najnowszym obrazie i minimalnym wieku 200 ms, z powtórzeniami w oddzielnych blokach. Przed takim badaniem należałoby jednoznacznie ustalić wersje programu i regułę porównania.
+
+### 2. Zmieniany jest sposób wyboru zdjęcia
+
+Wartość 200 ms oznacza dolne ograniczenie wieku. Wcześniejszy i późniejszy eksperyment dla 0,2 rad i fazy 15 ms wykorzystały w drugiej decyzji różne przedziały rzeczywistego wieku zdjęcia. Nie wolno przypisać rozbieżności między seriami wyłącznie zmianie strony startu. Po obu stronach w nowych próbach wystąpił także dodatkowy ruch. Z żadnej tabeli nie wynika granica stabilności ani dopuszczalne opóźnienie sprzętu.
+
+### 3. Czas centrowania zależy od definicji jego końca
+
+Próg 4 px i czas potwierdzenia 1,8 s mają uzasadnienie operacyjne. Nie wynikają z wymagań konkretnego odbiorcy. Czas potwierdzenia jest powiązany z okresem decyzji. Jeśli po krótkim wejściu w pasmo kolejna korekta wyprowadzi kamerę poza nie, pierwsze wejście zostanie pominięte. To uzasadnia równoległą prezentację kąta końcowego, liczby poleceń i wrażliwości na luki. W rozdziale 9 pokazano także przypadek, w którym pojedyncza luka zmienia interpretację wyniku.
+
+### 4. Powtórzenia i zakres wnioskowania
+
+W serii głównej jest 36 prób, ale tylko trzy powtórzenia każdego warunku i trzy uruchomienia Gazebo. Weryfikacja obejmuje kolejne trzy bloki w węższym zakresie. Porównania dla 200 i 300 ms mają wspólną próbę odniesienia. Liczba klatek nie stanowi liczebności próby statystycznej. Mediany i rozstępy są właściwe do opisu zebranych danych. Nie można z nich wyprowadzić częstości występowania zjawiska w populacji urządzeń ani równoważności wariantów. Wynik 2 z 6 opisuje wyłącznie sześć rozpatrywanych prób.
+
+### 5. Trafność odniesienia i możliwość odtworzenia
+
+Wtyczka Gazebo daje dodatkową obserwację kierunku, niezależną od wyznaczania środka maski. Odczyt położenia sensora i obraz powstają w tym samym modelu. Różnice chwil próbkowania w ruchu wymagają ostrożności. Zapisano przy tym publikacje wartości zadanych, a nie historię akceptacji celów przez kontroler trajektorii. Do pełnego rozdzielenia oczekiwania, realizacji rampy i uchybu nadążania brakuje synchronicznego przebiegu odniesienia z prób wizyjnych.
+
+Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odtworzyć obliczenia od zarejestrowanych współrzędnych. Dopiero nowa rejestracja pozwoliłaby przetestować inny detektor na sekwencji ruchu. Zachowane [obrazy statyczne](weryfikacja/README.md) i [klatka z pilotażu](pilotaz/klatka.png) umożliwiają osobne sprawdzenie segmentacji.
+
+## Uwagi do poszczególnych rozdziałów
+
+| Rozdział | Ocena i zalecenie |
+|---|---|
+| 1. Cel | Pytanie jest mierzalne. W tytule warto nazwać wiek obrazu i centrowanie, aby odpowiadał rzeczywistemu zakresowi. |
+| 2. Literatura i teoria | Wyprowadzenie dla kuli ma zastosowanie w rozdziałach 7 i 8. Najsłabiej powiązana z badaniami jest ogólna teoria maksymalnego czasu reakcji. W razie skracania tekstu ograniczyć ją do rozróżnienia definicji. Uzupełnić lekturę pełnych tekstów pozycji oznaczonych w [notatkach](Literatura.md) jako znane ze streszczeń, zwłaszcza gdy mają stanowić podstawę porównania metod. |
+| 3. Stanowisko | Schematy oraz rozdzielenie okresów kamery, decyzji, obsługi żądania i aktualizacji kontrolera poprawiają odtwarzalność. W wersji do druku zamiast samych łączy do kodu podać identyfikator rewizji i sposób dostępu do danych. |
+| 4. Detekcja | Dobrze rozdzielono rozrzut i błąd względem geometrii. Jedno ujęcie nie pozwala ocenić odporności na zmianę oświetlenia ani na zasłonięcie. W przypadku ograniczenia objętości przenieść szczegóły pilotażu do dodatku. |
+| 5. Dynamika | Pomiar rampy wyjaśnia czas odpowiedzi. Warianty A1, B, A2 zmieniają łącznie masę i bezwładność. Jeden blok B i brak zapisu momentu ograniczają wniosek do położenia w tym modelu. |
+| 6. Pilotaż | Przydatny do uzasadnienia doboru warunków i rozpoznania wpływu luk. Nie łączyć 18 prób z serią główną w jedno oszacowanie efektu. |
+| 7. Seria główna | Najmocniejsza część metodyczna. Wcześniejszy protokół, pełne bloki, jawne przypadki odstające i porównanie z orientacją kamery. Analiza regresji ma charakter pomocniczy. Obrót z całego przedziału jest znany dopiero po jego zakończeniu. |
+| 8. Weryfikacja | Weryfikacja ujawniła inny przebieg przy tym samym nominalnym ustawieniu. Kierunek startu sprawdzono na jednej przekątnej. Brakuje podstaw do twierdzenia o symetrii całego obszaru pracy. |
+| 9. Dyskusja | Wpływ przyjętej miary sprawdzono na tych samych przebiegach. Porównanie z literaturą dotyczy mechanizmów i sposobu pomiaru. Nie da się porównać liczb bez wspólnego stanowiska i kryteriów. |
+| 10. Wnioski | Wyniki odpowiadają na pytanie o czas i kąt końcowy. Należy zachować zastrzeżenie dotyczące niezmienionego programu i trzech powtórzeń. |
+
+## Kontrola przed oddaniem
+
+W oddzielnej kopii repozytorium odtworzono wyniki pilotażu zakłóceń, czterech serii dynamiki, pilotażu wieku obrazu, serii głównej i weryfikacji. Ponownie wygenerowane tabele i wykresy były zgodne z zapisanymi plikami. Kontrola dotyczy obliczeń na zapisanych danych. Nie oznacza powtórzenia pomiarów w nowej sesji symulatora.
+
+Przed złożeniem pracy pozostaje ustalić brzmienie tytułu, sprawdzić pełne teksty publikacji wykorzystanych na podstawie streszczeń, uzupełnić streszczenia pracy, słowa kluczowe i skład wersji do druku. Przy składzie trzeba zweryfikować odwołania do rysunków, tabel i wzorów oraz działanie odsyłaczy do dodatków poza repozytorium.
+
+**Ocena końcowa.** Wyniki uzasadniają pracę badawczo-inżynierską o dynamice centrowania w określonym modelu. Najsilniejszą podstawę ma wniosek o wzroście czasu przy odchyleniu 0,2 rad i minimum wieku 200 ms. Najsłabszą miałoby twierdzenie o uniwersalnej granicy opóźnienia lub jakości fizycznego napędu. Przy obecnym zakresie priorytetem jest dopracowanie interpretacji i źródeł. Rozbudowa scenerii nie rozwiąże żadnego z głównych zastrzeżeń.

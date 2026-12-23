@@ -4,13 +4,17 @@
 
 Por. [pilotaż i instrukcja odtworzenia](praca/opoznienia/README.md), [materiały do nauki](praca/Nauka.md), [bibliografia](praca/Literatura.md).
 
+## Stan po weryfikacji wyników
+
+[Tekst pracy](praca/Praca.md) zawiera dziesięć rozdziałów, w tym dyskusję i wnioski. [Ocena krytyczna](praca/Recenzja.md) obejmuje wszystkie rozdziały i wskazuje ograniczenia badań. [Weryfikacja](praca/weryfikacja/README.md) obejmuje 12 prób, a [kontrola dodatkowa](praca/dyskusja/README.md) dotyczy ponownej oceny 48 zapisanych przebiegów. Nie zmieniano protokołów po wykonaniu pomiarów. Harmonogram na końcu pliku przedstawia początkowe założenia.
+
 ## Wybrany problem
 
 Proponowany temat pracy „Wpływ wieku obrazu na czas i dokładność centrowania nieruchomego znacznika przez dwuosiowy gimbal w środowisku Gazebo”.
 
 Kamera może dostarczyć obraz sprzed 200 ms zarówno po zatrzymaniu, jak i w trakcie obrotu. W pierwszym przypadku obraz może nadal poprawnie opisywać położenie znacznika. W drugim od chwili ekspozycji zmieniło się ustawienie kamery. Czy zmiana orientacji kamery między rejestracją obrazu a decyzją lepiej wyjaśnia potrzebę kolejnej korekty niż sam wiek obrazu? Czy różnica jest widoczna w czasie centrowania całej próby?
 
-Badam jedną pętlę wizyjną i stały znacznik. Określam wiek jako różnicę między chwilą decyzji a czasem rejestracji użytej klatki w zegarze symulacji. Osobno zapisuję czas stanu przegubów użytego w tej decyzji. Sterownik łączy ostatni obraz z ostatnim dostępnym stanem, które mogą pochodzić z różnych chwil. Sprawdzam także różnicę tych dwóch znaczników czasu.
+Badam jedną pętlę wizyjną i stały znacznik. Określam wiek jako różnicę między chwilą decyzji a czasem rejestracji użytej klatki w zegarze symulacji. Osobno zapisuję czas stanu przegubów użytego w tej decyzji. Sterownik łączy wybrany z bufora obraz z ostatnim dostępnym stanem, które mogą pochodzić z różnych chwil. Sprawdzam także różnicę tych dwóch znaczników czasu.
 
 ## Dlaczego Gazebo
 
@@ -52,19 +56,23 @@ Porównuję opisowo, czy przy zbliżonym wieku obrazu większa zmiana orientacji
 ## Warunki ukończenia
 
 - [x] Zachowana klatka, skrypt, wyniki i wykres pilotażu.
-- [ ] Dla każdej próby znam konfigurację i czas rozpoczęcia. Potrafię odtworzyć wykres z surowych danych.
-- [ ] Rozdzielam błąd detekcji w pikselach, błąd kątowy osi kamery i błąd położenia przegubów.
-- [ ] Raportuję nieudane próby i kryterium zakończenia. Nie traktuję kolejnych klatek jednej próby jako niezależnych powtórzeń.
+- [x] Odtworzyłem wykresy i tabele z zachowanych pomiarów. Dla prób w ruchu dostępne są współrzędne z detektora, bez pełnych sekwencji RGB.
+- [x] Rozdzielam błąd detekcji w pikselach, błąd kątowy osi kamery i błąd położenia przegubów.
+- [x] Raportuję nieudane próby i kryterium zakończenia. Nie traktuję kolejnych klatek jednej próby jako niezależnych powtórzeń.
 - [ ] Mam kompletny tekst, źródła, podpisane rysunki, tabele, streszczenia i wnioski ograniczone do badanego modelu.
 
-### Układ pracy
+### Układ pracy po wykonaniu badań
 
-1. Wprowadzenie, cel i pytanie badawcze.
-2. Sterowanie wizyjne, model kamery i dotychczasowe badania.
-3. Stanowisko w ROS 2 i Gazebo oraz własna implementacja.
-4. Metodyka, weryfikacja pomiarów i pilotaż.
-5. Wyniki, interpretacja i ograniczenia modelu.
-6. Wnioski i dalsze badania.
+1. Cel i zakres pracy.
+2. Przegląd literatury i podstawy teoretyczne.
+3. Stanowisko symulacyjne.
+4. Badania pilotażowe detekcji.
+5. Dynamika pozycjonowania osi gimbala.
+6. Pilotaż wpływu wieku obrazu.
+7. Wpływ fazy rozpoczęcia próby.
+8. Weryfikacja pomiaru położenia i czasu centrowania.
+9. Dyskusja wyników.
+10. Wnioski końcowe.
 
 Każdy wykorzystany wzór, rysunek i cudzy pomysł opisuję ze wskazaniem źródła. Przy publikacjach zapisuję od razu autora, tytuł, rok, stronę i informację, do czego odnoszę się w pracy. Własne wyniki wiążę z identyfikatorem serii i plikiem z danymi.
 
