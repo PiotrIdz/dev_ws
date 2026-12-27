@@ -103,6 +103,26 @@ class TestUSB(unittest.TestCase):
             self.assertEqual(out[2]['mediana_proc'],2)
             self.assertEqual(out[2]['max_proc'],3)
 
+    def test_single_crossing_and_return(self):
+        # Kontrola matematyczna wskaźnika, bez nagrań z kamery.
+        t = np.rint(np.arange(181)*usb.NS/30).astype(np.int64)
+        for seconds, positions, counts, p95 in [
+            ([2, 4], [0, 50], [6, 9], 5),
+            ([2, 2.5], [0, 50], [6, 9], 20),
+            ([2, 2.45, 3.05, 4], [0, 10, 0, 50], [18, 27], None),
+        ]:
+            x = np.interp(t/usb.NS, seconds, positions)
+            xy = np.column_stack((x, np.zeros_like(x)))
+            for age, expected in zip((200, 300), counts):
+                with self.subTest(seconds=seconds, age=age):
+                    pairs = list(usb.compare(t, xy, age))
+                    self.assertEqual(len(pairs), 120)
+                    self.assertFalse(any(p['ocena']=='brak' for p in pairs))
+                    self.assertEqual(sum(p['ocena']!='zgodne' for p in pairs), expected)
+                    if age == 200 and p95 is not None:
+                        shift = [p['przesuniecie_px'] for p in pairs]
+                        self.assertAlmostEqual(np.percentile(shift, 95), p95)
+
     def test_stationary(self):
         for age in [200,300]:
             rows = list(usb.compare(self.t,self.xy,age))

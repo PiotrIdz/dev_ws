@@ -1,6 +1,29 @@
 # Próba fizyczna z kamerą USB
 
-Plan przed rejestracją. Ta próba jest uzupełnieniem badań w Gazebo. Jej wynik pozostaje otwarty.
+Plan pilotażu przed rejestracją. Na początek wystarczy sprawdzić postój i jeden ruch. Pełna seria dziewięciu nagrań ma sens wyłącznie jako kontrola pracy kamery i analizy obrazu. Nie jest wymagana do zamknięcia badań symulacyjnych.
+
+## Co ogranicza interpretację wyniku
+
+Jeżeli znacznik wychodzi z pasma tylko raz i już do niego nie wraca, bieżący obraz wskazuje wyjście wcześniej niż obraz z bufora. Przy równomiernym próbkowaniu i jednym przekroczeniu odpowiednio daleko od końców okna czas rozbieżności jest w przybliżeniu równy odstępowi między wybranymi klatkami. W oknie czterosekundowym daje to około 0,2/4 = 5% i 0,3/4 = 7,5%. Ten wynik można przewidzieć bez pomiaru prędkości kamery.
+
+Poniższe wartości pochodzą z [testu obliczeniowego](test_usb.py) dla idealnych współrzędnych przy 30 Hz, bez szumu i brakujących klatek. Wszystkie ruchy zaczynają się po 2 s. W ostatnim wariancie współrzędna pozioma wynosi kolejno 0, 10, 0 i 50 px w chwilach 2,00, 2,45, 3,05 i 4,00 s. Między punktami zmienia się liniowo. To przykłady działania wskaźnika, a nie pomiary kamery USB.
+
+| Przebieg w obrazie | Liczba przekroczeń progu | Niezgodne pary przy 200 ms | Niezgodne pary przy 300 ms |
+|---|---:|---:|---:|
+| Postój w środku | 0 | 0/120 | 0/120 |
+| 50 px w 2 s | 1 | 6/120 | 9/120 |
+| 50 px w 0,5 s | 1 | 6/120 | 9/120 |
+| Wyjście, powrót i ponowne wyjście | 3 | 18/120 | 27/120 |
+
+Przy czterokrotnie większej prędkości 95. percentyl przesunięcia dla 200 ms wzrasta z 5 do 20 px, choć odsetek niezgodnych ocen się nie zmienia. Z kolei powrót przez próg zmienia liczbę niezgodnych ocen. Przy ruchu ręcznym warto obejrzeć przebieg i policzyć przekroczenia. Rozrzutu między powtórzeniami nie można przypisać wyłącznie kamerze.
+
+Do sprawdzenia powtarzalności ruchu kamery wystarczyłoby stanowisko z jedną osią obrotu i pomiarem jej położenia. Samo odtworzenie zadanych kątów nie potwierdza zgodności przebiegów rzeczywistych. Taka próba wymaga osobnego planu. Weryfikacja czasu centrowania wymagałaby dodatkowo zamknięcia pętli sterowania na podstawie bieżącego obrazu.
+
+### Kiedy przydałby się napęd
+
+Dla już zarejestrowanego ruchu każdy wariant korzysta z dokładnie tego samego materiału. Do takiego porównania nie trzeba budować napędu. Ma on sens dopiero przy pytaniu o powtarzalność oceny dla zadanego ruchu. Przykładowo można sprawdzić, czy w kolejnych przejściach przez środek kadru wynik porównania z progiem zmienia się w tej samej fazie ruchu. Wtedy potrzebny jest wspólny sygnał początku ruchu i zapis czasu klatek.
+
+Dla samej kamery wystarczyłaby obrotowa podstawa z jedną osią. Przed pomiarami warto porównać położenie znacznika po kilku dojazdach do tej samej pozycji z jednej strony, a następnie z przeciwnej. Różnica między kierunkami może wynikać m.in. z luzu przekładni. Nie da się na tej podstawie przypisać całej różnicy przekładni ani utożsamić liczby kroków z pomiarem kąta. Bez niezależnego pomiaru osi można ocenić powtarzalność obrazu w pikselach. Błąd mechaniczny wymaga odniesienia po stronie wyjściowej napędu. Wpływ luzu na pomiar omawia [Oriental Motor](https://www.orientalmotor.com/stepper-motors/technology/cvd-fully-closed-loop-driver-development.html). Parametrów z przykładów producenta nie przyjmuję dla własnej przekładni.
 
 ## Pytanie
 
@@ -64,7 +87,7 @@ Porównanie dotyczy każdej dostępnej chwili odbioru w tym oknie. Nie odtwarza 
 - **zgodne** oznacza taką samą stronę progu. Oba obrazy mogą być poza pasmem.
 - **brak** oznacza nieważną parę. Od wcześniejszej do bieżącej klatki nie może wystąpić brak detekcji ani przerwa ponad 2/30 s.
 
-Wynik główny to suma obu rodzajów rozbieżności podzielona przez liczbę poprawnych par, w procentach. Plik zawiera też medianę faktycznego odstępu i 95. percentyl odległości między położeniami koła w parze. To odsetek klatek, a nie odsetek czasu ani prawdopodobieństwo błędu sterownika. Szybkość ręcznego ruchu, rozmycie, niejednakowe odstępy odbioru i drgania mogą go zmieniać.
+Wskaźnik pomocniczy to suma obu rodzajów rozbieżności podzielona przez liczbę poprawnych par, w procentach. Plik zawiera też medianę faktycznego odstępu i 95. percentyl odległości między położeniami koła w parze. To odsetek klatek, a nie odsetek czasu ani prawdopodobieństwo błędu sterownika. Szybkość ręcznego ruchu, rozmycie, niejednakowe odstępy odbioru i drgania mogą go zmieniać.
 
 **Kryteria techniczne ustalone przed próbą.** Rejestracja trwa przynajmniej 6 s. Detekcja obejmuje co najmniej 95% obrazów. Mediana odstępu wynosi najwyżej 50 ms, a największa przerwa najwyżej 100 ms. Dla obu porównań wymagane jest minimum 90% ważnych par. Między 1 a 2 s co najmniej 90% klatek ma pokazywać koło w paśmie. Między 4 a 5 s mediana przesunięcia poziomego w próbie ruchowej powinna wynosić od 30 do 70 px we właściwym kierunku, a pionowego do 12 px co do modułu. Dla postoju wektor median końcowych ma długość do 10 px. Kryteria te ograniczają porównanie do poprawnie rozpoczętych prób. Z tego względu trzeba pokazać również liczbę i przyczyny odrzuceń. Ręcznie sprawdź na wykresie, czy ruch nastąpił w zaplanowanym czasie.
 
