@@ -1,6 +1,6 @@
 # Od wersji roboczej do złożenia pracy magisterskiej
 
-Stan na 27 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PDF](../output/pdf/Praca_robocza.pdf), [notatki do literatury](Literatura.md) oraz [ocenę krytyczną](Recenzja.md). Badania są zamknięte. Tytuły w obu językach są propozycją. Termin ukończenia tekstu w planie pracy jest terminem własnym.
+Stan na 28 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PDF](../output/pdf/Praca_robocza.pdf), [notatki do literatury](Literatura.md) oraz [ocenę krytyczną](Recenzja.md). Próby centrowania są zamknięte. Dodano analizę modelu pozycyjnego oraz uzupełniający pomiar w Gazebo z ruchem samego azymutu. Tytuły w obu językach są propozycją. Termin ukończenia tekstu w planie pracy jest terminem własnym.
 
 ## 1. Temat i wznowienie
 
@@ -11,8 +11,8 @@ Stan na 27 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PD
 
 ## 2. Praca dla promotora
 
-- [x] Dziesięć rozdziałów, streszczenia z tytułami i słowami kluczowymi po polsku i angielsku, bibliografia, wykaz oznaczeń, spisy, 13 rysunków, 13 tabel, opis archiwum badań i porównania w blokach w załączniku B.
-- [x] Przygotowano osobne archiwum Dane_do_recenzji_2026-12-27_v2.zip i [instrukcję odtworzenia](Odtworzenie.md). W kopii danych sprawdzono 21 testów i zgodność wyników po ponownym przeliczeniu. Archiwum jest przeznaczone do analizy zarejestrowanych pomiarów.
+- [x] Dziesięć rozdziałów, streszczenia z tytułami i słowami kluczowymi po polsku i angielsku, bibliografia, wykaz oznaczeń, spisy, 14 rysunków, 13 tabel, opis archiwum badań i porównania w blokach w załączniku B.
+- [x] Przygotowano osobne archiwum Dane_do_recenzji_2026-12-28.zip i [instrukcję odtworzenia](Odtworzenie.md). W kopii danych uruchomiono 41 testów. Po ponownym przeliczeniu serii jednoosiowej porównano jej pliki z oryginałami, łącznie z rysunkiem i kontrolą 3100 klatek RGB. Archiwum jest przeznaczone do analizy zarejestrowanych pomiarów.
 - [x] Sprawdzono zgodność 22 pozycji bibliografii z cytowaniami, wskazanymi fragmentami źródeł i plikiem BibTeX. Ujęcia z Gazebo na rys. 2 wykonano po pomiarach.
 - [ ] Samodzielnie sprawdzić wyprowadzenia, przykładową parę pomiarów i interpretację wyników. Przeczytać wykorzystane fragmenty publikacji. Rozróżnić raport Zhanga i późniejszy artykuł. Szczegóły w [notatkach](Literatura.md).
 - [ ] Uzgodnić z promotorem sposób wykazania własnego wkładu oraz zakres dopuszczalnego korzystania z narzędzi wspomagających programowanie i redakcję, w tym generatywnej AI. Udokumentować faktyczny zakres ich użycia. Zweryfikować treść i autorstwo przed złożeniem oświadczenia o samodzielności.

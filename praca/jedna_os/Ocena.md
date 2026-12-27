@@ -1,6 +1,6 @@
 # Czy do porównania z Gazebo potrzebuję enkodera?
 
-Ocena przed budową stanowiska. Przeliczyłem sześć istniejących zapisów. Nie wykonywałem kolejnej serii w Gazebo ani pomiarów sprzętowych.
+Ocena przed budową stanowiska. Późniejsze pomiary opisuje [seria z obrazem](obraz/README.md). Przeliczyłem sześć istniejących zapisów. Nie wykonywałem kolejnej serii w Gazebo ani pomiarów sprzętowych.
 
 ## Decyzja o zakresie
 

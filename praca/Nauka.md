@@ -252,6 +252,20 @@ Na środkowym odcinku ruchu przy prędkości około 0,133 rad/s błąd wynosił 
 
 Dwa układy mogą podobnie zachowywać się na odcinku o stałej prędkości. Pierwszy dokładnie odtwarza sygnał po czasie zwłoki. Drugi reaguje od razu, lecz stopniowo dochodzi do zadanej wartości. Gdy rampa się kończy, pierwszy układ jeszcze przez chwilę powtarza wcześniejszą linię, a drugi stopniowo zmniejsza błąd. Warto obejrzeć początek i koniec [wykresu błędu nadążania](dynamika/porownanie.png).
 
+### Dlaczego wychodzi akurat dziewięć okresów sterownika
+
+Weź ruch o 0,1 rad w 1,5 s. W jednym cyklu 5 ms wartość zadana rośnie o 0,333 mrad. Wyobraź sobie, że po poprzednim kroku brakuje dokładnie 3 mrad. Przed kolejnym krokiem zadanie odsuwa się o dalsze 0,333 mrad. Jeżeli w ciągu cyklu przegub pokona 10% całej różnicy, to przesunie się o 0,333 mrad. Ile zostanie? Znowu 3 mrad. W ten sposób przy stałej prędkości może utrzymywać się stały uchyb.
+
+Podziel 3 mrad przez 0,333 mrad na cykl. Otrzymasz około 9 cykli. Przy 200 Hz trwa to 45 ms. Gdy obserwujesz uchyb przed krokiem, dzielisz 3,333 mrad przez 0,333 i wychodzi 10 cykli. To tłumaczy różnicę między 45 a 50 ms. Nie zamieniaj tych wielkości z czasem od wydania polecenia do początku obrotu.
+
+Po zatrzymaniu wartości zadanej przegub ma do pokonania coraz mniejszy odcinek. Po dziesięciu krokach zostaje około 35% początkowej różnicy. Sprawdź [pierwszy wiersz obliczeń](jedna_os/kontrola.csv). Podziel 1,041 przez 2,985 i porównaj z 0,9 podniesionym do dziesiątej potęgi. To sprawdzenie wykorzystuje tylko dwa miejsca tego samego przebiegu. W [programie](jedna_os/kontrola.py) można sprawdzić również różnicę w każdym wierszu.
+
+### Dlaczego jedna milisekunda może zmienić wynik o kilka pikseli
+
+W [piątym ruchu A](jedna_os/obraz/seria_03/5A/obrazy.csv) ostatnia klatka odebrana do 1,600 s od komendy dotarła w 1,561 s. Program wyznaczył 632,82 px. Kolejną odebrał w 1,601 s, z wynikiem 635,34 px. Przy terminie 1,600 s druga klatka była jeszcze niedostępna. Przesunięcie terminu o 1 ms w tym konkretnym zapisie zmieniłoby wybór o całą klatkę. Nie oznacza to przemieszczenia o 2,52 px w ciągu milisekundy. Obrazy wykonano w różnych chwilach i trzeba sprawdzić ich nagłówki.
+
+Odczytaj [czas komendy](jedna_os/obraz/seria_03/5A/komenda.txt), odejmij go od wartości odbior_ns i podziel przez miliard. Powtórz obliczenia dla zdjecie_ns. Zwróć uwagę, że są to czasy w symulacji. [Rysunek z pierwszej pary](jedna_os/obraz/klatki.png) pokazuje inne podejście przy tej samej zadanej fazie. W nim klatka ze współrzędną około 635,34 px zdążyła dotrzeć przed terminem.
+
 ## 14. Dlaczego cięższy moduł nie musiał poruszać się wolniej
 
 W najprostszym modelu obrotu wokół stałej osi wypadkowy moment sił jest iloczynem momentu bezwładności i przyspieszenia kątowego. Przy takim samym wypadkowym momencie większa bezwładność oznacza mniejsze przyspieszenie. W naszym doświadczeniu nie narzucaliśmy tej samej wartości momentu. Ten warunek jest kluczowy.

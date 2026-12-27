@@ -259,7 +259,7 @@ def render(old):
             if v.startswith('[') and ' · [' in v:
                 continue
             flow.append(Paragraph(markup(v),body))
-    assert len(tabs)==13 and len(figs)==13
+    assert len(tabs)==13 and len(figs)==14
     # Tabele w załącznikach są wczytywane po spisie tabel.
     flow[table_list_at:table_list_at]=listing(tabs)
     flow[toc:toc]=listing(heads)

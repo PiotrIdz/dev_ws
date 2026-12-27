@@ -12,6 +12,14 @@ Praca ma sens jako badanie doświadczalne konkretnego układu sterowania wizyjne
 
 Tytuł roboczy trafnie ogranicza zakres do centrowania nieruchomego znacznika w Gazebo. Przed przyjęciem pracy trzeba uzgodnić to brzmienie i zakres z promotorem oraz z dokumentacją tematu. Do obrony pozostaje pytanie, czy taki zakres jest wystarczający. Za jego przyjęciem przemawiają zaplanowane porównania w blokach, własny pomiar orientacji oraz sprawdzenie dwóch wersji programu w zamkniętej pętli. Wyniki nie obejmują śledzenia ruchomego obiektu ani doświadczeń sprzętowych.
 
+## Co wnosi dodatkowy obrót jednej osi
+
+Na pytanie, czy po wcześniejszym zakończeniu ruchu klatki z postoju dadzą ten sam wynik, odpowiedź jest przewidywalna. To kontrola działania metody. Ciekawsze są dwa przypadki z serii z obrazem. W pierwszej parze zdjęcie wykonano jeszcze w czasie zmiany wartości zadanej, lecz dotarło ono do programu już po jej zatrzymaniu. W technicznym powtórzeniu tej pary oba terminy wyboru wcześniejszego obrazu prowadziły do tego samego zdjęcia. Jeżeli w opisie podać tylko nominalne 200 i 300 ms, oba zjawiska łatwo przeoczyć.
+
+Najpoważniejsze ograniczenie tej dodatkowej serii to liczba przerw w odbiorze. Trzeba odróżnić kompletność wybranych klatek od ciągłości całego okna. Porównanie odebranych obrazów da się odtworzyć także wtedy, gdy brakuje klatki w trakcie rozruchu. Nie uzasadnia to uznania całej próby za ciągłą. Wnioski z otwartej pętli pozostają pomocnicze. Do oceny zachowania regulatora służą wcześniejsze doświadczenia z rzeczywistymi decyzjami programu.
+
+Wartość 45 ms ma uzasadnienie w modelu interfejsu pozycyjnego. Sprawdzenie na nowych przebiegach wykorzystuje wzmocnienie przyjęte wcześniej oraz odczytaną trajektorię zadaną. Zbieżność przebiegów przemawia za tym wyjaśnieniem, ale nie oznacza identyfikacji parametrów silnika. Brak zapisu aktywnego wzmocnienia ogranicza pewność przypisania przyczyny.
+
 ## Czy wynik 1,8 s był z góry przesądzony
 
 Po pominięciu korekty program czeka do następnej decyzji. Przy okresie 1,8 s wielkość takiej zwłoki można przewidzieć bez symulacji. Trudniejsze pytanie brzmi, kiedy sterownik pominie potrzebną korektę i czy widać to w ruchu osi, jeśli usunie się wymóg potwierdzania wyniku przez 1,8 s.

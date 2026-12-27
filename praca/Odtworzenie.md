@@ -1,6 +1,8 @@
 # Dane do pracy o centrowaniu nieruchomego znacznika
 
-Dane pomiarowe, programy rejestrujące i model pochodzą z rewizji 19431b1b73afa7f795916062ec45b65de7f11e48 projektu PiotrIdz/dev_ws. Po zamknięciu pomiarów dołączono aktualny opis kolumn czasu, opis prób pomocniczych oraz skrypt praca/dyskusja/wejscia.py z testami i wynikami. Katalog służy do odtworzenia obliczeń z zapisanych danych. Nie jest pełną kopią środowiska ROS.
+Pierwotne dane pomiarowe, programy rejestrujące i model pochodzą z rewizji 19431b1b73afa7f795916062ec45b65de7f11e48 projektu PiotrIdz/dev_ws. Później dołączono aktualny opis kolumn czasu, opis prób pomocniczych oraz skrypt praca/dyskusja/wejscia.py z testami i wynikami. Katalog służy do odtworzenia obliczeń z zapisanych danych. Nie jest pełną kopią środowiska ROS.
+
+Do wersji z 28 grudnia dołączono też wyniki i kod z katalogu praca/jedna_os. Model z podrozdziału 4.4 sprawdzono na danych archiwalnych z pomiarów 02 i 04. Oddzielny pomiar do podrozdziału 9.6 zarejestrowano po zamknięciu serii centrowania. W praca/jedna_os/obraz znajdują się instrukcja, dane, opis przerw w odbiorze i skrypty odtwarzające wyniki. Rysunek 14 pochodzi z pierwszego podejścia w bloku 1. Skrypty sprawdzające bezstratnie skompresowane obrazy potrzebują czasu na rozpakowanie i powtórzenie detekcji.
 
 Najprościej zacząć od tabeli 12. W praca/dyskusja/roznice.csv należy wybrać wiersze glowna, kolumnę obraz_s i pogrupować wartości według rad, faza_ms i wiek_ms. Kolumny proba_ref i proba_starsza wskazują numery prób w danym bloku. Dla tabeli 13 w praca/wspolrzedne/seria_01/pary.csv należy wybrać wiersze B-A_0 oraz B-A_200. Kolumnę gz_wejscie_s trzeba pomnożyć przez 1000, aby otrzymać milisekundy.
 
@@ -10,7 +12,7 @@ Ujęcia do rysunku 2 są w katalogu praca/stanowisko. Przygotowano je osobno do 
 
 ## Ponowne obliczenia
 
-Polecenia poniżej można wykonać w Bash w rozpakowanej kopii archiwum, w katalogu z tą instrukcją. Testy i obliczenia sprawdzono w Ubuntu z ROS 2 Jazzy, Pythonem 3, OpenCV, NumPy i Matplotlib. Skrypty odtwarzają tabele i wykresy w ich pierwotnych lokalizacjach, nadpisując pliki wynikowe w kopii. Nie uruchamiają symulatora. Dla prób ruchowych zapisano współrzędne wykrytego znacznika, bez pełnego strumienia obrazów RGB.
+Polecenia poniżej można wykonać w Bash w rozpakowanej kopii archiwum, w katalogu z tą instrukcją. Testy i obliczenia sprawdzono w Ubuntu z ROS 2 Jazzy, Pythonem 3, OpenCV, NumPy i Matplotlib. Skrypty odtwarzają tabele i wykresy w ich pierwotnych lokalizacjach, nadpisując pliki wynikowe w kopii. Nie uruchamiają symulatora. Dla prób centrowania zapisano współrzędne wykrytego znacznika. Dla nowej serii jednoosiowej zachowano dodatkowo obrazy RGB w czterosekundowym oknie.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -31,4 +33,10 @@ python3 praca/wspolrzedne/porownanie.py praca/wspolrzedne/seria_01
 python3 praca/wspolrzedne/wykres.py praca/wspolrzedne/seria_01
 python3 praca/dyskusja/wejscia.py
 python3 praca/schematy/rysunki.py
+python3 -m unittest discover -s praca/jedna_os
+python3 -m unittest discover -s praca/jedna_os/obraz
+python3 praca/jedna_os/kontrola.py
+python3 praca/jedna_os/obraz/podsumowanie.py
+python3 praca/jedna_os/obraz/sprawdz.py
+python3 praca/jedna_os/obraz/wykres.py
 ```

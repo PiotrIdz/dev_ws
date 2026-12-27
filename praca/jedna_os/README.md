@@ -1,6 +1,6 @@
 # Kamera USB na jednej osi. Plan porównania z Gazebo
 
-Wersja z 28 grudnia 2026 r. Plan przed pomiarami fizycznymi. Wyniki z Gazebo były już znane w chwili wyboru miar. Poniższe obliczenia są dodatkową analizą archiwum. W pracy nie ma jeszcze wyników z fizycznej osi.
+Wersja z 28 grudnia 2026 r. Plan przed pomiarami fizycznymi. [Dodatkowa seria z obrazem z Gazebo](obraz/README.md) ma osobne zestawienie. Wyniki z Gazebo były już znane w chwili wyboru miar. Poniższe obliczenia są dodatkową analizą archiwum. W pracy nie ma jeszcze wyników z fizycznej osi.
 
 **Po ponownej ocenie** ograniczam stanowisko do pilotażu wizyjnego. Przed budową i serią właściwą obowiązuje [ocena metody i poprawiony plan](Ocena.md). Poniżej zostawiam pierwotny sposób obliczeń, żeby było wiadomo, skąd wzięły się liczby. Dla fizycznej osi nie uznaję już różnicy D(200 ms) względem rampy za główny wynik. Pełna seria z punktu 4 ma sens po uzyskaniu porównywalnych zapisów obrazu z obu stanowisk.
 

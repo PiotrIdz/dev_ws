@@ -1,0 +1,7 @@
+ok
+ok
+ok
+ok
+[ERROR] [gimbal_controller-7]: process has died [pid 165068, exit code 1
+[gazebo-2] Segmentation fault (core dumped)
+[ERROR] [gazebo-2]: process has died [pid 165062, exit code 139
