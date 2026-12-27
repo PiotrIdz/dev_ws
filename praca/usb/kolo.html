@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Koło do próby z kamerą USB</title>
+<style>
+html,body{height:100%;margin:0;background:white;overflow:hidden}
+body{display:grid;place-items:center;cursor:none}
+svg{height:50mm;width:50mm}
+@media print{@page{size:A4;margin:0}body{height:296mm}svg{height:50mm!important;width:50mm!important}}
+</style>
+<body>
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Czarny znacznik">
+  <circle cx="50" cy="50" r="50" fill="black"/>
+</svg>
+<script>
+let size=50;
+window.addEventListener("keydown",event=>{
+ if(["+","=","-","_"].includes(event.key)){
+  event.preventDefault();
+  size=Math.max(15,Math.min(120,size+("+=".includes(event.key)?5:-5)));
+  const svg=document.querySelector("svg");
+  svg.style.width=svg.style.height=size+"mm";
+ }
+});
+</script>
+</body></html>
