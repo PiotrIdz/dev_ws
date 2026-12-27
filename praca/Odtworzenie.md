@@ -4,7 +4,9 @@ Dane pomiarowe, programy rejestrujące i model pochodzą z rewizji 19431b1b73afa
 
 Najprościej zacząć od tabeli 12. W praca/dyskusja/roznice.csv należy wybrać wiersze glowna, kolumnę obraz_s i pogrupować wartości według rad, faza_ms i wiek_ms. Kolumny proba_ref i proba_starsza wskazują numery prób w danym bloku. Dla tabeli 13 w praca/wspolrzedne/seria_01/pary.csv należy wybrać wiersze B-A_0 oraz B-A_200. Kolumnę gz_wejscie_s trzeba pomnożyć przez 1000, aby otrzymać milisekundy.
 
-Na rysunku 9 porównano pierwsze i ostatnie wejście w pasmo kątowe. W praca/dyskusja/wejscia.csv odpowiadają im kolumny pierwszy_ms i ostatni_ms. Dla przykładu z podrozdziału 9.1 należy odszukać serię glowna, blok 2, próbę 3. W pliku wejscia.csv kąt wynosi 4,127 mrad, a w pliku prog.csv odległość przed przeliczeniem wynosi 3,81 px.
+Na rysunku 10 porównano pierwsze i ostatnie wejście w pasmo kątowe. W praca/dyskusja/wejscia.csv odpowiadają im kolumny pierwszy_ms i ostatni_ms. Dla przykładu z podrozdziału 9.1 należy odszukać serię glowna, blok 2, próbę 3. W pliku wejscia.csv kąt wynosi 4,127 mrad, a w pliku prog.csv odległość przed przeliczeniem wynosi 3,81 px.
+
+Ujęcia do rysunku 2 są w katalogu praca/stanowisko. Przygotowano je osobno do opisu stanowiska. Nie pochodzą z serii pomiarowych i nie są odtwarzane podczas przeliczania danych.
 
 ## Ponowne obliczenia
 

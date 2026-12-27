@@ -16,11 +16,11 @@ Tytuł roboczy trafnie ogranicza zakres do centrowania nieruchomego znacznika w 
 
 Po pominięciu korekty program czeka do następnej decyzji. Przy okresie 1,8 s wielkość takiej zwłoki można przewidzieć bez symulacji. Trudniejsze pytanie brzmi, kiedy sterownik pominie potrzebną korektę i czy widać to w ruchu osi, jeśli usunie się wymóg potwierdzania wyniku przez 1,8 s.
 
-Na rys. 9 widać, że różnica czasu pierwszego wejścia mieściła się w granicach jednego odstępu próbkowania. W tych samych sześciu parach ostatnie wejście następowało przy starszym obrazie o 1,790 do 1,800 s później. Ostatnie wejście wyznaczono bez wymogu minimalnego czasu pobytu, na podstawie próbek do końca dwunastej sekundy. To kontrola wykonana po badaniach. Nie jest kolejnym niezależnym doświadczeniem.
+Na rys. 10 widać, że różnica czasu pierwszego wejścia mieściła się w granicach jednego odstępu próbkowania. W tych samych sześciu parach ostatnie wejście następowało przy starszym obrazie o 1,790 do 1,800 s później. Ostatnie wejście wyznaczono bez wymogu minimalnego czasu pobytu, na podstawie próbek do końca dwunastej sekundy. To kontrola wykonana po badaniach. Nie jest kolejnym niezależnym doświadczeniem.
 
 Najlepszym przykładem do obrony jest [próba 3 z drugiego bloku serii głównej](dyskusja/wejscia.csv). W chwili wykonania zdjęcia kamera była odchylona o 4,127 mrad przy limicie 3,608 mrad. Na [tym samym obrazie](dyskusja/prog.csv) algorytm wyznaczył 3,81 px przy limicie 4 px. Już w chwili pomiaru obie oceny różniły się. Przypisanie wszystkich odroczeń ruchowi kamery w czasie oczekiwania na decyzję byłoby nieuprawnione. Dla porównania w pierwszej próbie pierwszego bloku obie oceny były zgodne, a po wykonaniu zdjęcia oś opuściła pasmo.
 
-Na rys. 8 dwie klatki mają po 314 ms. Ich wiek jest taki sam, ale czas od początku próby do wykonania zdjęcia i późniejszy obrót kamery są różne. Po obu stronach progu znalazły się dwa wyniki obliczeń. Nie ustalono jednej fizycznej przyczyny tej różnicy. Przekroczenie progu o 0,002 px nie świadczy o takiej dokładności pomiaru.
+Na rys. 9 dwie klatki mają po 314 ms. Ich wiek jest taki sam, ale czas od początku próby do wykonania zdjęcia i późniejszy obrót kamery są różne. Po obu stronach progu znalazły się dwa wyniki obliczeń. Nie ustalono jednej fizycznej przyczyny tej różnicy. Przekroczenie progu o 0,002 px nie świadczy o takiej dokładności pomiaru.
 
 ## Trzy wyniki, które warto umieć sprawdzić
 

@@ -214,7 +214,20 @@ def render(old):
             figs.append((tag,f'Rys. {len(figs)+1}. '+label,1))
             caption=next(seq)
             assert caption.startswith(f'Rys. {len(figs)}.')
-            flow.append(KeepTogether([Spacer(1,4),figure(v),entry(Paragraph(markup(caption),cap),tag,label),Spacer(1,3)]))
+            pictures = v.splitlines()
+            block = [figure(pictures[0])]
+            if len(pictures) > 1:
+                assert len(pictures) == 3
+                halves = [figure(item) for item in pictures[1:]]
+                for picture in halves:
+                    picture.drawHeight *= (width-6)/(2*picture.drawWidth)
+                    picture.drawWidth = (width-6)/2
+                block += [Spacer(1, 5), Table([[halves[0], '', halves[1]]],
+                          colWidths=[(width-6)/2, 6, (width-6)/2], style=TableStyle([
+                              (edge+'PADDING', (0,0), (-1,-1), 0)
+                              for edge in ('LEFT','RIGHT','TOP','BOTTOM')] +
+                              [('VALIGN', (0,0), (-1,-1), 'MIDDLE')]))]
+            flow.append(KeepTogether([Spacer(1,4),*block,entry(Paragraph(markup(caption),cap),tag,label),Spacer(1,3)]))
         elif v.startswith('Tabela '):
             label=v.split(' Źródło')[0]
             tag='t'+str(len(tabs)+1)
@@ -231,6 +244,9 @@ def render(old):
         elif chapter=='Bibliografia':
             doi=re.search(r'https://doi.org/((?:[^()]|\([^()]*\))+)\)',v)
             extra=' DOI '+doi[1] if doi else ''
+            if 'dostęp' in v:
+                url = re.search(r'\]\((https://[^)]+)\)', v)[1]
+                extra = '<br/><font size="8.6">'+escape(url)+'</font>'
             flow.append(KeepTogether([Paragraph(markup(v)+extra,style(10,12.8,spaceAfter=7))]))
         elif chapter=='Wykaz symboli i skrótów' and ' • ' in v:
             symbol, desc = v.split(' • ', 1)
@@ -243,7 +259,7 @@ def render(old):
             if v.startswith('[') and ' · [' in v:
                 continue
             flow.append(Paragraph(markup(v),body))
-    assert len(tabs)==13 and len(figs)==12
+    assert len(tabs)==13 and len(figs)==13
     # Tabele w załącznikach są wczytywane po spisie tabel.
     flow[table_list_at:table_list_at]=listing(tabs)
     flow[toc:toc]=listing(heads)

@@ -11,9 +11,10 @@ Stan na 27 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PD
 
 ## 2. Praca dla promotora
 
-- [x] Dziesięć rozdziałów, streszczenia z tytułami i słowami kluczowymi po polsku i angielsku, bibliografia, wykaz oznaczeń, spisy, 12 rysunków, 13 tabel, opis archiwum badań i porównania w blokach w załączniku B.
-- [x] Przygotowano osobne archiwum Dane_do_recenzji_2026-12-27.zip i [instrukcję odtworzenia](Odtworzenie.md). W kopii danych sprawdzono 21 testów i zgodność wyników po ponownym przeliczeniu. Archiwum jest przeznaczone do analizy zarejestrowanych pomiarów.
-- [ ] Samodzielnie sprawdzić wyprowadzenia, przykładową parę pomiarów i interpretację wyników. Przeczytać wykorzystane fragmenty publikacji. Pozycje znane jedynie ze streszczeń pozostały na liście lektur dodatkowych poza bibliografią pracy. Rozróżnić raport Zhanga i późniejszy artykuł. Szczegóły w [notatkach](Literatura.md).
+- [x] Dziesięć rozdziałów, streszczenia z tytułami i słowami kluczowymi po polsku i angielsku, bibliografia, wykaz oznaczeń, spisy, 13 rysunków, 13 tabel, opis archiwum badań i porównania w blokach w załączniku B.
+- [x] Przygotowano osobne archiwum Dane_do_recenzji_2026-12-27_v2.zip i [instrukcję odtworzenia](Odtworzenie.md). W kopii danych sprawdzono 21 testów i zgodność wyników po ponownym przeliczeniu. Archiwum jest przeznaczone do analizy zarejestrowanych pomiarów.
+- [x] Sprawdzono zgodność 22 pozycji bibliografii z cytowaniami, wskazanymi fragmentami źródeł i plikiem BibTeX. Ujęcia z Gazebo na rys. 2 wykonano po pomiarach.
+- [ ] Samodzielnie sprawdzić wyprowadzenia, przykładową parę pomiarów i interpretację wyników. Przeczytać wykorzystane fragmenty publikacji. Rozróżnić raport Zhanga i późniejszy artykuł. Szczegóły w [notatkach](Literatura.md).
 - [ ] Uzgodnić z promotorem sposób wykazania własnego wkładu oraz zakres dopuszczalnego korzystania z narzędzi wspomagających programowanie i redakcję, w tym generatywnej AI. Udokumentować faktyczny zakres ich użycia. Zweryfikować treść i autorstwo przed złożeniem oświadczenia o samodzielności.
 - [ ] Przekazać tekst do uwag, nanieść poprawki i uzyskać akceptację ukończonej pracy. Sprawdzić, czy promotor i recenzent będą mieli dostęp do materiału z załącznika A. Uzgodnić sposób przekazania przygotowanego archiwum danych.
 
