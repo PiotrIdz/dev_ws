@@ -6,7 +6,6 @@
 
 1. **F. Chaumette, S. Hutchinson (2006)**, [Visual Servo Control. I. Basic Approaches](https://doi.org/10.1109/MRA.2006.250573), s. 82–90. [Tekst udostępniony przez autora](https://faculty.cc.gatech.edu/~seth/ResPages/pdfs/ChaHut06.pdf). Na s. 82 odszukaj definicję błędu cech obrazu i porównaj ją z naszymi kolumnami du, dv. Do rozdziału o sprzężeniu wizyjnym. W projekcie używamy uproszczonej korekty kątowej, nie odtwarzamy całego regulatora z artykułu.
 2. **S. Hutchinson, G. D. Hager, P. I. Corke (1996)**, [A Tutorial on Visual Servo Control](https://doi.org/10.1109/70.538972), s. 651–670. [Kopia na stronie Johns Hopkins](https://www.cs.jhu.edu/~hager/Public/Publications/TutorialTRA96.pdf). Odszukaj omówienie opóźnień i różnych okresów próbkowania pod koniec artykułu. Do opisu drogi od wykonania zdjęcia do polecenia ruchu.
-3. **J. Bengtsson, M. Haage, R. Johansson (2002)**, [Variable Time Delays in Visual Servoing and Task Execution Control](https://doi.org/10.1016/S1474-6670(17)33946-0), s. 229–234. Na podstawie [streszczenia w repozytorium Uniwersytetu w Lund](https://portal.research.lu.se/en/publications/variable-time-delays-in-visual-servoing-and-task-execution-contro-2/) można uzasadnić rozróżnienie opóźnienia nominalnego i zmiennego. Autorzy badają inne stanowisko z poruszającym się obiektem. Opis próbkowania w rozdziale 2 pracy magisterskiej opieram na osobno cytowanej rozprawie Haagego. Nie zakładam identycznej treści obu publikacji. Nie przenosimy stamtąd wartości czasów do naszego pilotażu.
 
 ## Jak czytać rozdział 2
 
@@ -18,8 +17,6 @@ Przy każdym artykule zapisuję, z jakiej części korzystałem. Tam, gdzie pods
 
 **J. Davis i X. Chen (2003)**. [Calibrating Pan-Tilt Cameras in Wide-Area Surveillance Networks](https://doi.org/10.1109/ICCV.2003.1238329). [Artykuł w materiałach konferencji](https://lear.inrialpes.fr/people/triggs/events/iccv03/cdrom/iccv03/0144_davis.pdf). We wstępie i na rysunku 1 porównaj model obrotu wokół środka rzutów z modelem o dowolnych osiach. Narysuj z góry naszą podstawę i zaznacz przesunięcie poprzeczne 0,40 m. W równaniu na C w podrozdziale 2.4 sprawdź, który wektor zmienia się przy samej elewacji.
 
-**O. Tahri i F. Chaumette (2005)**. [Point-Based and Region-Based Image Moments for Visual Servoing of Planar Objects](https://doi.org/10.1109/TRO.2005.853500). Ze streszczenia wykorzystuję podział według sposobu wyznaczania momentów. W podrozdziale 2.5 potrzebne są tylko powierzchnia i dwa momenty pierwszego rzędu. Przygotuj na kartce prostokąt z pikseli i dopisz jeden piksel przy prawym brzegu. Porównaj ponownie obliczoną średnią ze wzorem na zmianę środka.
-
 **T. Luhmann (2014)**. [Eccentricity in Images of Circular and Spherical Targets and its Impact to 3D Object Reconstruction](https://isprs-archives.copernicus.org/articles/XL-5/363/2014/). W [tekście artykułu](https://isprs-archives.copernicus.org/articles/XL-5/363/2014/isprsarchives-XL-5-363-2014.pdf) sprawdziłem część 2.2 i rys. 6 na s. 365. Stożek styczny do kuli wyjaśnia, dlaczego na osi znika odległość środka elipsy od rzutu środka obiektu. W podrozdziale 2.5 wychodzę od styczności promienia do kuli i samodzielnie przeliczam różnicę w pikselach. Przy odtwarzaniu obliczeń istotny jest warunek widoczności całej sylwetki. Fragment kuli zasłonięty innym obiektem zmieni środek maski.
 
 ### Ruch gimbala, czas i decyzja
@@ -30,11 +27,9 @@ Przy każdym artykule zapisuję, z jakiej części korzystałem. Tam, gdzie pods
 
 **D. Casini i współautorzy (2019)**. [Response-Time Analysis of ROS 2 Processing Chains Under Reservation-Based Scheduling](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECRTS.2019.6). W [tekście, s. 6:2 i 6:4](https://drops.dagstuhl.de/storage/00lipics/lipics-vol133-ecrts2019/LIPIcs.ECRTS.2019.6/LIPIcs.ECRTS.2019.6.pdf) sprawdziłem wersję Crystal Clemmys i założenie o przydziale czasu wątkom wykonawczym. W pracy mierzę odstępy czasu symulacji w Jazzy. Z największego odstępu zarejestrowanego w próbach nie wynika gwarancja dotrzymania terminu na innym komputerze.
 
-**M. Günzel i współautorzy (2023)**. [On the Equivalence of Maximum Reaction Time and Maximum Data Age for Cause-Effect Chains](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECRTS.2023.10). Na [s. 10:2](https://drops.dagstuhl.de/storage/00lipics/lipics-vol262-ecrts2023/LIPIcs.ECRTS.2023.10/LIPIcs.ECRTS.2023.10.pdf) autorzy zastrzegają, że rozpatrują równoważność po pierwszym pełnym przejściu danych przez łańcuch. Przed porównaniem dwóch miar czasu zaznacz ich początek i koniec. W naszej pracy chwila wykonania zdjęcia, decyzja i potwierdzenie centrowania to trzy odrębne zdarzenia.
+**C. Liu, C. Ye, H. Shi i W. Lin (2024)**. [Discrete-Time Visual Servoing Control with Adaptive Image Feature Prediction Based on Manipulator Dynamics](https://www.mdpi.com/1424-8220/24/14/4626). Sprawdziłem również opis metody i porównanie przebiegów przy rysunkach 7 i 8. Przy lekturze porównaj informacje dostępne przed wyznaczeniem prognozy z tymi, które odczytujemy po zakończeniu próby w [obliczeniu pomocniczym](Proby_pomocnicze.md). Niski błąd dopasowania do zmierzonego już obrotu kamery nie mówi, jak trafnie przewidzielibyśmy ten obrót.
 
-**C. Liu, C. Ye, H. Shi i W. Lin (2024)**. [Discrete-Time Visual Servoing Control with Adaptive Image Feature Prediction Based on Manipulator Dynamics](https://www.mdpi.com/1424-8220/24/14/4626). Wykorzystałem streszczenie i wnioski z części 5. Przy lekturze porównaj informacje dostępne przed wyznaczeniem prognozy z tymi, które odczytujemy po zakończeniu próby w podrozdziale 7.4. Niski błąd dopasowania do zmierzonego już obrotu kamery nie mówi, jak trafnie przewidzielibyśmy ten obrót.
-
-## Sprawdzenie rachunku z podrozdziałów 2.5 i 7.4
+## Sprawdzenie rachunku z podrozdziałów 2.5 i 7.6
 
 Z katalogu głównego repozytorium uruchom w Pythonie 3 z NumPy i Matplotlib
 
@@ -66,15 +61,24 @@ Dla każdego źródła odnotowuję identyfikator DOI lub adres dokumentacji, zak
 - [OpenCV, connectedcomponents.cpp](https://github.com/opencv/opencv/blob/4.x/modules/imgproc/src/connectedcomponents.cpp). W strukturze CCStatsOp wyszukaj fragmenty z integral.x, integral.y oraz centroid. Widać, że funkcja sumuje numery kolumn i wierszy i dzieli je przez liczbę pikseli obszaru. Do sprawdzenia lokalnej wersji 4.6.0 służy test masek w [test_weryfikacja.py](weryfikacja/test_weryfikacja.py).
 - [Khronos Group, specyfikacja GLSL](https://github.com/KhronosGroup/GLSL/blob/main/chapters/variables.adoc). Odszukaj opis gl_FragCoord i pixel_center_integer. Wynika z niego, skąd bierze się pół piksela w domyślnych współrzędnych okna. Kierunek pionowej osi obrazu trzeba rozpatrywać osobno. Sam opis standardu nie przesądza, jakie przekształcenia wykonano do chwili przekazania obrazu do ROS. Dlatego w [kontroli osi](weryfikacja/kontrola_osi.py) porównuję położenie symetrycznej figury z rzeczywistym komunikatem CameraInfo.
 
-
 ## Lektura po zakończeniu pomiarów
 
 **D. Henriksson i T. Olsson (2004).** [Artykuł w repozytorium Lund](https://lucris.lub.lu.se/ws/portalfiles/portal/4604636/625604.pdf), [DOI](https://doi.org/10.1109/RTTAS.2004.1317282). W części poświęconej czasowi obliczeń odszukaj wielkość T_tot. Autorzy uwzględniają liczbę kamer i punktów detekcji krawędzi. W moim pomiarze liczba kamer i sposób segmentacji są stałe. Zadanie minimum 200 ms nie oznacza, że detekcja trwała 200 ms. To uzasadnia nazwanie zmiennej w tytule pracy wiekiem obrazu.
 
-**M. Haage (2010).** [Rozprawa doktorska, rozdział 2](https://fileadmin.cs.lth.se/cs/Personal/Mathias_Haage/phdthesis_mathias_C5.pdf), szczególnie części 2.1 i 2.2. Porównaj przeliczenie obserwacji na rytm próbkowania regulatora z interpolacją w podrozdziale 7.4. W analizie zapisanych danych znam pozycję z klatki po decyzji. Sterownik w chwili decyzji nie ma do dyspozycji takiej informacji. Rozprawa zawiera omówienie pracy Bengtssona i współautorów z 2002 r. Obu źródeł nie traktuję jako niezależnych potwierdzeń tego samego wyniku.
+**M. Haage (2010).** [Rozprawa doktorska, rozdział 2](https://fileadmin.cs.lth.se/cs/Personal/Mathias_Haage/phdthesis_mathias_C5.pdf), szczególnie części 2.1 i 2.2. Porównaj przeliczenie obserwacji na rytm próbkowania regulatora z interpolacją w [obliczeniu pomocniczym](Proby_pomocnicze.md). W analizie zapisanych danych znam pozycję z klatki po decyzji. Sterownik w chwili decyzji nie ma do dyspozycji takiej informacji. Rozprawa zawiera omówienie pracy Bengtssona i współautorów z 2002 r. Obu źródeł nie traktuję jako niezależnych potwierdzeń tego samego wyniku.
 
 **M. M. Khan i współautorzy (2026).** [Artykuł w Journal of Robotics](https://onlinelibrary.wiley.com/doi/full/10.1155/joro/9230273), część 3.3, tabela 6 i opis rysunku 14. Oddzielnie omówiono czasy przetwarzania oraz czas regulacji w paśmie 5%. W podrozdziale 2.3 pokazuję konsekwencję przyjęcia tolerancji względnej na przykładzie własnych odchyleń. Nie porównuję bezpośrednio czasu chwytania z czasem centrowania ani nie sumuję średnich czasów etapów z tabeli 6.
 
-### Granice weryfikacji
+### Zakres bibliografii
 
-Przy pozycjach Bengtssona i współautorów oraz Tahriego i Chaumette’a zakres potwierdzony dla artykułu ogranicza się do informacji bibliograficznych i streszczenia. Dla Zhanga sprawdzono stronę 1330 wydania czasopismowego i osobno raport techniczny. Przed złożeniem warto odszukać wydania czasopismowe i samodzielnie zaznaczyć wykorzystane fragmenty. W szczególności nie należy przypisywać artykułowi numerów stron z innego wydania. Lista zawiera 15 prac naukowych i 10 źródeł technicznych oraz metodycznych.
+W tekście i pliku BibTeX pozostało 12 publikacji naukowych oraz 10 pozycji dokumentacyjnych i metodycznych. Dla Zhanga rozróżniam stronę 1330 artykułu i osobno dostępny raport techniczny. Przed złożeniem trzeba samodzielnie sprawdzić cytowane fragmenty.
+
+### Lektura dodatkowa poza bibliografią pracy
+
+Dwie pierwsze pozycje są znane tylko ze streszczeń. Trzecia dotyczy maksymalnych czasów w łańcuchach przetwarzania. W pomiarach gimbala nie wyznaczam takich ograniczeń. Te trzy publikacje pozostawiam do ewentualnej dalszej lektury.
+
+**J. Bengtsson, M. Haage, R. Johansson (2002)**, [Variable Time Delays in Visual Servoing and Task Execution Control](https://doi.org/10.1016/S1474-6670(17)33946-0), s. 229–234. [Streszczenie w repozytorium Lund](https://portal.research.lu.se/en/publications/variable-time-delays-in-visual-servoing-and-task-execution-contro-2/).
+
+**O. Tahri i F. Chaumette (2005)**. [Point-Based and Region-Based Image Moments for Visual Servoing of Planar Objects](https://doi.org/10.1109/TRO.2005.853500). Zakres obejmuje momenty punktów i obszarów. Wyprowadzenie w podrozdziale 2.5 wykorzystuje jedynie definicję środka obszaru.
+
+**M. Günzel i współautorzy (2023)**. [On the Equivalence of Maximum Reaction Time and Maximum Data Age for Cause-Effect Chains](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECRTS.2023.10). Na [s. 10:2](https://drops.dagstuhl.de/storage/00lipics/lipics-vol262-ecrts2023/LIPIcs.ECRTS.2023.10/LIPIcs.ECRTS.2023.10.pdf) autorzy zastrzegają, że rozpatrują równoważność po pierwszym pełnym przejściu danych przez łańcuch. Przed porównaniem dwóch miar czasu zaznacz ich początek i koniec. W naszej pracy chwila wykonania zdjęcia, decyzja i potwierdzenie centrowania to trzy odrębne zdarzenia.

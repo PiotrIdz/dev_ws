@@ -1,4 +1,4 @@
-# Kontrola wyników do rozdziału 9
+# Kontrola wyników do rozdziałów 7 i 9
 
 Analizę wykonałem po zakończeniu rejestracji. Nie zmieniałem pierwotnych kryteriów w rozdziałach 6, 7 i 8. Poniższe obliczenia są dodatkowym sprawdzeniem ich wpływu na interpretację.
 
@@ -8,14 +8,24 @@ Z katalogu głównego repozytorium z zainstalowanymi bibliotekami NumPy i Matplo
 
 ```bash
 python3 praca/dyskusja/kontrola_czasu.py
+python3 praca/dyskusja/wejscia.py
+python3 -m unittest discover -s praca/dyskusja
 python3 praca/schematy/rysunki.py
 ```
 
 Skrypt [kontrola_czasu.py](kontrola_czasu.py) czyta zapisane klatki w formacie CSV skompresowanym gzip, dzienniki decyzji i tabele prób. Najpierw odtwarza czas pierwotny dla każdej z 48 prób i porównuje z opublikowaną wartością. Następnie do każdej składowej odchylenia dodaje 0,5 px i powtarza obliczenie czasu. Dwa limity przerwy to 2/30 s i 100 ms. Promień pasma 4 px i czas potwierdzenia 1,8 s są stałe. Zachowano pierwotny ruch i czas każdej klatki.
 
-- [Różnice w parach](roznice.csv) obejmują 24 porównania serii głównej i 6 weryfikacyjnej. W obrębie serii, bloku, odchylenia ze znakiem i fazy od wyniku przy starszym obrazie odejmuję wynik dla najnowszego obrazu. Kolumny proba_ref i proba_starsza wskazują numery źródłowych prób. Pierwsze cztery różnice dotyczą czasu w sekundach, ostatnia końcowego kąta w mrad. Kolumny os_gz_s i kat_koncowy_mrad korzystają z odczytu Gazebo przeliczonego w analizach źródłowych. Do tabeli 12 wybrałem wartość bezwzględną odchylenia 0,2 rad i minimum wieku 200 ms. Każda seria daje po sześć różnic. W tabeli podaję ich minimum i maksimum.
+- [Różnice w parach](roznice.csv) obejmują 24 porównania serii głównej i 6 weryfikacyjnej. W obrębie serii, bloku, odchylenia ze znakiem i fazy od wyniku przy starszym obrazie odejmuję wynik dla najnowszego obrazu. Kolumny proba_ref i proba_starsza wskazują numery źródłowych prób. Pierwsze cztery różnice dotyczą czasu w sekundach, ostatnia końcowego kąta w mrad. Kolumny os_gz_s i kat_koncowy_mrad korzystają z odczytu Gazebo przeliczonego w analizach źródłowych. Do tabeli 10 wybrałem wartość bezwzględną odchylenia 0,2 rad i minimum wieku 200 ms. Każda seria daje po sześć różnic. W tabeli podaję ich minimum i maksimum.
 - [Próg drugiej decyzji](prog.csv) obejmuje wszystkie 48 prób. Skrypt porównuje pierwotną kwalifikację ze stanem zapisanym w dzienniku. Wartość 1 w ostatniej kolumnie oznacza, że po przeliczeniu tej samej klatki odległość znalazła się po drugiej stronie progu. W tej analizie nie zmieniałem sterownika. Jego dwie wersje sprawdziłem później w [osobnym doświadczeniu](../wspolrzedne/README.md). Nie rekonstruuję kolejnych ruchów na podstawie zmienionej decyzji.
 - [Źródło schematów](../schematy/rysunki.py) generuje cztery pliki SVG. Rysunki geometrii, pętli i konwencji współrzędnych mają charakter poglądowy. Diagram czasowy czyta rzeczywiste czasy klatek, decyzji, stanu i cykli obsługi z pierwszej próby pierwszego bloku serii głównej. Przerywany prostokąt oznacza założony przedział realizacji rampy. Nie zapisano chwili przyjęcia tego polecenia przez kontroler trajektorii.
+
+## Zapis osi kamery
+
+Skrypt [wejscia.py](wejscia.py) oblicza kąt między osią kamery i kierunkiem do środka kuli z plików poza_*.csv.gz. Odczytuje 36 prób głównych, 12 weryfikacyjnych i 12 z porównania wersji programu. Wymaga pełnego okna 12 s z próbkami co 5 ms. Pierwsza próbka może przypaść między początkiem próby a następnym krokiem pomiaru. Próg wynosi arctan(4/1108,7654) rad. Wynik przy wymaganym czasie potwierdzenia 1,8 s skrypt porównuje z tabelą źródłową każdej serii.
+
+W pliku [wejscia.csv](wejscia.csv) czasy podano względem pierwszej decyzji. Kolumny pierwszy_ms, potwierdzony_ms i ostatni_ms oznaczają pierwsze wejście, początek pierwszego pobytu trwającego co najmniej 1,8 s i początek końcowego pobytu bez wyjścia przed końcem obserwacji. Czas pierwszego pobytu liczony jest od pierwszej do ostatniej próbki w paśmie. Na [rysunku 9](wejscia.png) pokazano tylko serię główną dla 0,2 rad i minimum wieku 0 lub 200 ms. Zero oznacza wybór najnowszej klatki.
+
+Kolumny lewa_ms i prawa_ms wskazują próbki kąta przy rejestracji obrazu użytego do drugiej decyzji. Jeżeli czas rejestracji pokrywa się z pomiarem orientacji, obie kolumny wskazują ten sam pomiar. W pozostałych przypadkach podano wartości przed i po rejestracji bez interpolacji. Dla tej samej serii, bloku i próby w [prog.csv](prog.csv) można sprawdzić odległość na obrazie przed przeliczeniem współrzędnych i po nim. Plik prog.csv obejmuje dwie pierwsze serie z zapisem osi.
 
 ## Kontrola na przykładzie
 

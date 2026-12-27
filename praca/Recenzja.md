@@ -14,9 +14,13 @@ Tytuł roboczy trafnie ogranicza zakres do centrowania nieruchomego znacznika w 
 
 ## Czy wynik 1,8 s był z góry przesądzony
 
-Po pominięciu korekty program z definicji czeka do następnej decyzji. Tyle można było powiedzieć przed uruchomieniem Gazebo. Z samego okresu nie wynika jednak, przy których ustawieniach korekta zostanie pominięta, kiedy będzie zbędna, a kiedy jej wykonanie będzie wymagało jeszcze jednego ruchu. Te trzy przypadki odróżniają badanie od demonstracji działania zegara. Na obronie warto zacząć od wykresu 11. Dwie klatki miały po 314 ms, a czas centrowania wyniósł 1,491 i 4,264 s.
+Po pominięciu korekty program czeka do następnej decyzji. Przy okresie 1,8 s wielkość takiej zwłoki można przewidzieć bez symulacji. Trudniejsze pytanie brzmi, kiedy sterownik pominie potrzebną korektę i czy widać to w ruchu osi, jeśli usunie się wymóg potwierdzania wyniku przez 1,8 s.
 
-Przyczynę zmiany decyzji można wskazać w obliczeniach. Nadal nie wiadomo, dlaczego przy tym samym wieku zdjęcia zmierzone położenia wypadły akurat po dwóch stronach progu. Brakuje zsynchronizowanego zapisu chwili przyjęcia trajektorii i jej przebiegu zadanego. Nie przypisywałbym różnicy 0,002 px dokładności kamery ani zmianie jednego parametru czasowego.
+Na rys. 9 widać, że różnica czasu pierwszego wejścia mieściła się w granicach jednego odstępu próbkowania. W tych samych sześciu parach ostatnie wejście następowało przy starszym obrazie o 1,790 do 1,800 s później. Ostatnie wejście wyznaczono bez wymogu minimalnego czasu pobytu, na podstawie próbek do końca dwunastej sekundy. To kontrola wykonana po badaniach. Nie jest kolejnym niezależnym doświadczeniem.
+
+Najlepszym przykładem do obrony jest [próba 3 z drugiego bloku serii głównej](dyskusja/wejscia.csv). W chwili wykonania zdjęcia kamera była odchylona o 4,127 mrad przy limicie 3,608 mrad. Na [tym samym obrazie](dyskusja/prog.csv) algorytm wyznaczył 3,81 px przy limicie 4 px. Już w chwili pomiaru obie oceny różniły się. Przypisanie wszystkich odroczeń ruchowi kamery w czasie oczekiwania na decyzję byłoby nieuprawnione. Dla porównania w pierwszej próbie pierwszego bloku obie oceny były zgodne, a po wykonaniu zdjęcia oś opuściła pasmo.
+
+Na rys. 8 dwie klatki mają po 314 ms. Ich wiek jest taki sam, ale czas od początku próby do wykonania zdjęcia i późniejszy obrót kamery są różne. Po obu stronach progu znalazły się dwa wyniki obliczeń. Nie ustalono jednej fizycznej przyczyny tej różnicy. Przekroczenie progu o 0,002 px nie świadczy o takiej dokładności pomiaru.
 
 ## Trzy wyniki, które warto umieć sprawdzić
 
@@ -54,32 +58,25 @@ Wtyczka Gazebo daje dodatkową obserwację kierunku, niezależną od wyznaczania
 
 Dla eksperymentów dynamicznych nie zachowano wszystkich klatek RGB. Da się odtworzyć obliczenia od zarejestrowanych współrzędnych. Dopiero nowa rejestracja pozwoliłaby przetestować inny detektor na sekwencji ruchu. Zachowane [obrazy statyczne](weryfikacja/README.md) i [klatka z pilotażu](pilotaz/klatka.png) umożliwiają osobne sprawdzenie segmentacji.
 
-## Uwagi do poszczególnych rozdziałów
+## Ocena rozdziałów po zmianach
 
-| Rozdział | Ocena i zalecenie |
-|---|---|
-| 1. Cel | Pytanie jest mierzalne. Wiek obrazu jest zdefiniowany względem chwili decyzji. Faza i strona startu służą ocenie zakresu wniosku. |
-| 2. Literatura i teoria | Wyprowadzenie dla kuli ma zastosowanie w rozdziałach 7 i 8. Najsłabiej powiązana z badaniami jest ogólna teoria maksymalnego czasu reakcji. W razie skracania tekstu ograniczyć ją do rozróżnienia definicji. Uzupełnić lekturę pełnych tekstów pozycji oznaczonych w [notatkach](Literatura.md) jako znane ze streszczeń, zwłaszcza gdy mają stanowić podstawę porównania metod. |
-| 3. Stanowisko | Schematy oraz rozdzielenie okresów kamery, decyzji, obsługi żądania i aktualizacji kontrolera poprawiają odtwarzalność. Załącznik A wskazuje wersję danych. Trzeba jeszcze zapewnić recenzentowi dostęp do plików poza odsyłaczami w PDF. |
-| 4. Detekcja | Dobrze rozdzielono rozrzut i błąd względem geometrii. Jedno ujęcie nie pozwala ocenić odporności na zmianę oświetlenia ani na zasłonięcie. W przypadku ograniczenia objętości przenieść szczegóły pilotażu do dodatku. |
-| 5. Dynamika | Pomiar rampy wyjaśnia czas odpowiedzi. Warianty A1, B, A2 zmieniają łącznie masę i bezwładność. Jeden blok B i brak zapisu momentu ograniczają wniosek do położenia w tym modelu. |
-| 6. Pilotaż | Przydatny do uzasadnienia doboru warunków i rozpoznania wpływu luk. Nie łączyć 18 prób z serią główną w jedno oszacowanie efektu. |
-| 7. Seria główna | Najmocniejsza część metodyczna. Wcześniejszy protokół, pełne bloki, jawne przypadki odstające i porównanie z orientacją kamery. Analiza regresji ma charakter pomocniczy. Obrót z całego przedziału jest znany dopiero po jego zakończeniu. |
-| 8. Weryfikacja | Weryfikacja ujawniła inny przebieg przy tym samym nominalnym ustawieniu. Kierunek startu sprawdzono na jednej przekątnej. Brakuje podstaw do twierdzenia o symetrii całego obszaru pracy. |
-| 9. Dyskusja | Ponowną ocenę tych samych przebiegów uzupełniono o nowe ruchy obu wersji. Na rysunku 15 warto na obronie pokazać różnicę między krótkim przejściem przez pasmo a wejściem potwierdzonym. Porównanie z literaturą dotyczy mechanizmów i sposobu pomiaru. Nie da się porównać liczb bez wspólnego stanowiska i kryteriów. |
-| 10. Wnioski | Wyniki odpowiadają na pytanie o czas i kąt końcowy. Wnioski o wersji B odnoszą się do trzech bloków w jednym ustawieniu. Nie utożsamiać wcześniejszego wejścia do pasma ze zmianą dynamiki napędu. |
+- **Rozdziały 1 i 2.** Pytanie badawcze jest mierzalne. Przy ocenie literatury warto oddzielić badania dynamiki sterowania wizyjnego od dokumentacji oprogramowania. Pierwsze uzasadniają przyjęte rozróżnienia, druga pozwala sprawdzić działanie stanowiska. W bibliografii pozostało 12 publikacji i 10 pozycji dokumentacyjnych.
+- **Rozdziały 3 i 4.** Model i pomiar rampy wyjaśniają wybór chwil wykonania zdjęć. Wnioskowanie o rzeczywistym napędzie byłoby za daleko idące. Analiza szumu na jednej klatce, zmiana masy razem z bezwładnością oraz dopasowanie do już znanego obrotu pozostały w [materiałach pomocniczych](Proby_pomocnicze.md). Żadna z tych prób nie rozstrzyga głównego pytania.
+- **Rozdziały 5 i 6.** Definicje czasu, kąta i odroczenia poprzedzają wyniki. Pilotaż posłużył do sformułowania przewidywań. Jego 18 prób nie należy dodawać do powtórzeń serii głównej.
+- **Rozdziały 7 i 8.** Najważniejszy jest wynik weryfikacji. Wydłużenie czasu się powtórzyło, a przewidywane odroczenie wystąpiło tylko w dwóch z sześciu prób. W pozostałych czterech pojawiła się dodatkowa korekta. Drugi kierunek ruchu sprawdzono wzdłuż tej samej przekątnej.
+- **Rozdziały 9 i 10.** Ograniczenia porównania wersji programu powinny pozostać we wnioskach. Wynik przeliczenia jednej klatki nie pozwala odtworzyć odpowiedzi zmienionego programu, który już od pierwszej decyzji prowadzi kamerę po innej trajektorii. W próbach obu wersji różnił się też rzeczywisty wiek zdjęć.
 
 ## Co udało się odtworzyć
 
-W osobnej kopii wersji 19431b1 ponownie przeliczono wyniki detekcji, czterech serii dynamiki i wszystkich czterech serii centrowania. Te ostatnie obejmują 18, 36, 12 i 12 prób. Po ponownym wykonaniu analiz pliki CSV, PNG i SVG były zgodne bajt po bajcie z archiwum. W czterech zestawach testów zaliczono odpowiednio 4, 3, 4 i 5 testów. To sprawdzenie obliczeń na zapisanych danych. Nie przeprowadzano ponownego pomiaru w Gazebo.
+W rozpakowanej kopii archiwum z 27 grudnia 2026 r. ponownie przeliczono pomiary dynamiki i cztery serie centrowania obejmujące kolejno 18, 36, 12 i 12 prób. Po uruchomieniu poleceń z [instrukcji](Odtworzenie.md) wyniki były zgodne bajt po bajcie z archiwum. Wszystkie 21 testów zakończyło się powodzeniem. W 60 próbach z zapisem orientacji czas potwierdzonego wejścia osi pokrywał się z czasem ostatniego wejścia przed końcem obserwacji. Nie uruchamiano ponownie Gazebo.
 
-Załącznik B zawiera wszystkie 24 różnice czasu z serii głównej i sześć porównań obu wersji programu. W pierwszej tabeli wynik dodatni oznacza dłuższe centrowanie przy starszej klatce. W drugiej ujemne różnice czasu i błędu przemawiają na korzyść B. Zapisany wiek drugiej klatki różni się jednak między wersjami. Przypisanie całego efektu zmianie jednej stałej w kodzie byłoby zbyt daleko idącym wnioskiem.
+Załącznik B zawiera 24 różnice czasu z serii głównej i sześć porównań obu wersji programu. W tabeli 12 wynik dodatni oznacza dłuższe centrowanie przy starszej klatce. W tabeli 13 ujemne różnice czasu i błędu przemawiają na korzyść B.
 
 ## Co pozostało przed złożeniem
 
 1. Uzgodnić temat, zakres i tytuły w obu językach. Jeżeli zakres zostanie zaakceptowany, pozostawiłbym badania zamknięte.
-2. Przeczytać w całości artykuły Bengtssona i współautorów oraz Tahriego i Chaumette’a albo ograniczyć powołania do tez możliwych do samodzielnego sprawdzenia. W [notatkach do literatury](Literatura.md) opisano, co zostało zweryfikowane.
-3. Na podstawie plików z załącznika A samodzielnie odtworzyć przykład z pierwszego rozdziału i jedną parę z tabeli 15. Wyjaśnić własny udział w projekcie, kodzie, analizie i redakcji oraz faktyczny zakres wykorzystania narzędzi pomocniczych.
+2. Przeczytać wykorzystane fragmenty publikacji i sprawdzić, czy odwołania oddają sens źródeł. W [notatkach do literatury](Literatura.md) lektury dodatkowe oddzielono od bibliografii.
+3. Na podstawie plików z załącznika A samodzielnie odtworzyć przykład z pierwszego rozdziału i jedną parę z tabeli 13. Wyjaśnić własny udział w projekcie, kodzie, analizie i redakcji oraz faktyczny zakres wykorzystania narzędzi pomocniczych.
 4. Uzyskać uwagi promotora, potwierdzić dostęp do danych, uzupełnić dokumentację i sprawdzić skład po wstawieniu właściwej strony tytułowej i karty pracy. Szczegóły zawiera [lista przed złożeniem](Do_zlozenia.md).
 
-Gdyby potrzebne było jeszcze jedno doświadczenie, najwięcej wyjaśniłoby sprawdzenie wersji B przy fazie 15 ms z zapisem przebiegu zadanego. Obecne wyniki wystarczają do opisania obserwowanych przypadków. Nie wystarczają do stwierdzenia, że po ujednoliceniu współrzędnych dodatkowy ruch zniknie we wszystkich warunkach.
+Dodatkowe doświadczenie miałoby sens przy odrębnym pytaniu o to, czy wersja B ogranicza liczbę korekt przy fazie 15 ms. W dotychczasowym zakresie wystarczy zaznaczyć, że tego nie sprawdzono.
