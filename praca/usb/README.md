@@ -1,4 +1,6 @@
-# Próba fizyczna z kamerą USB
+# Pilotaż ręczny z kamerą USB
+
+Dla stanowiska z silnikiem obowiązuje [osobny plan porównania jednej osi z Gazebo](../jedna_os/README.md). Poniższe czynności służą wyłącznie do sprawdzenia obrazu i detektora.
 
 Plan pilotażu przed rejestracją. Na początek wystarczy sprawdzić postój i jeden ruch. Pełna seria dziewięciu nagrań ma sens wyłącznie jako kontrola pracy kamery i analizy obrazu. Nie jest wymagana do zamknięcia badań symulacyjnych.
 
