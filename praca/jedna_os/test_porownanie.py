@@ -2,6 +2,7 @@ import unittest
 
 import numpy as np
 
+from kontrola import model, rows
 from porownanie import gazebo, measure
 
 
@@ -37,6 +38,23 @@ class TestOneAxis(unittest.TestCase):
                      (self.t[:-40], self.x[:-40]), (self.t[::-1], self.x[::-1])]:
             with self.assertRaises(ValueError):
                 measure(t,x,1.5)
+
+    def test_step_response(self):
+        ref = np.ones(21)
+        np.testing.assert_allclose(model(ref, 0), 1 - .9**np.arange(21))
+
+    def test_replay(self):
+        original = list(gazebo())
+        verified = list(rows())
+        self.assertEqual(len(verified), 6)
+        for a, b in zip(original, verified):
+            for key in ('seria', 'proba', 'T_s'):
+                self.assertEqual(a[key], b[key])
+            self.assertAlmostEqual(a['D200_proc'], b['D200_proc'], places=6)
+            self.assertLess(abs(b['D200_proc']-b['model_D200_proc']), .015)
+            self.assertLess(b['rms_urad'], 14)
+            for hz in (30, 60):
+                self.assertLess(b[f'min_{hz}Hz_pp'], b[f'maks_{hz}Hz_pp'])
 
     def test_archived_yaw(self):
         rows = list(gazebo())

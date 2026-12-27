@@ -2,6 +2,8 @@
 
 Wersja z 28 grudnia 2026 r. Plan przed pomiarami fizycznymi. Wyniki z Gazebo były już znane w chwili wyboru miar. Poniższe obliczenia są dodatkową analizą archiwum. W pracy nie ma jeszcze wyników z fizycznej osi.
 
+**Po ponownej ocenie** ograniczam stanowisko do pilotażu wizyjnego. Przed budową i serią właściwą obowiązuje [ocena metody i poprawiony plan](Ocena.md). Poniżej zostawiam pierwotny sposób obliczeń, żeby było wiadomo, skąd wzięły się liczby. Dla fizycznej osi nie uznaję już różnicy D(200 ms) względem rampy za główny wynik. Pełna seria z punktu 4 ma sens po uzyskaniu porównywalnych zapisów obrazu z obu stanowisk.
+
 ## 1. Co chcę sprawdzić
 
 Jak duża część ruchu kamery przypada na ostatnie 200 i 300 ms obserwacji w pobliżu końca obrotu? Czy przy skróceniu czasu tego samego obrotu zmiana jest podobna w modelu i na stanowisku?
@@ -56,13 +58,13 @@ Wartości 0 i 1 odpowiadają dwóm położeniom ustalonym. Pozostawiam możliwe 
 
 **Czas narastania.** Pierwsze przejścia przez 10%, 50% i 90% wyznaczam liniowo między próbkami. Różnica t₉₀ − t₁₀ opisuje czas ruchu bez stałego przesunięcia początku zapisu. Nie jest to czas osiągnięcia dokładności 4 px. W rozdziale 4 zastosowano pierwszą próbkę przekraczającą próg i amplitudę zadaną. Tutaj używam interpolacji i amplitudy zmierzonej, stąd niewielkie różnice liczbowe.
 
-**Główna próba porównawcza.** Dla czasu rampy T przyjmuję chwilę oceny t* = t₅₀ + T/2 + 0,200 s. W ruchu idealnie liniowym 200 ms wcześniej wypada koniec rampy, a 300 ms wcześniej pozostaje 100 ms ruchu. Chwilę t* wyznaczam po zebraniu danych. Nie jest to moment decyzji sterownika z rozdziału 7. Odniesienie do t₅₀ usuwa wpływ stałego przesunięcia całego przebiegu, lecz nie usuwa zmiennych opóźnień i nierównomiernego próbkowania.
+**Pierwotna próba porównawcza.** Dla czasu rampy T przyjmuję chwilę oceny t* = t₅₀ + T/2 + 0,200 s. W ruchu idealnie liniowym 200 ms wcześniej wypada koniec rampy, a 300 ms wcześniej pozostaje 100 ms ruchu. Chwilę t* wyznaczam po zebraniu danych. Nie jest to moment decyzji sterownika z rozdziału 7. Odniesienie do t₅₀ usuwa wpływ stałego przesunięcia całego przebiegu, lecz nie usuwa zmiennych opóźnień i nierównomiernego próbkowania.
 
     D(Δ) = 100 · |u(t*) − u(t* − Δ)|
 
 D wyraża przesunięcie jako procent zakresu danego ruchu. Dla USB podaję również tę odległość w pikselach. Przy ruchu z nawrotem D jest zmianą położenia między dwiema chwilami, nie całkowitą przebytą drogą. Wartości interpoluję do zadanych chwil, więc jest to porównanie przebiegów po pomiarze. Rzeczywisty sterownik ma do dyspozycji wyłącznie odebrane klatki.
 
-**Kontrola z idealną rampą.** Dla każdego ruchu tworzę idealny przebieg liniowy z tym samym t₅₀ i czasem T, ograniczony do przedziału od 0 do 1. Próbkuję go w chwilach danego zapisu i stosuję identyczną interpolację. Główna miara to D(200 ms) pomniejszone o wartość dla tej rampy, w punktach procentowych. Pokazuje, o ile zmiana położenia różni się od oczekiwanej z samego kształtu wymuszenia i próbkowania. Różnica może być ujemna. Nie identyfikuje osobno napędu, kamery i toru transmisji.
+**Kontrola z idealną rampą.** Dla każdego ruchu tworzę idealny przebieg liniowy z tym samym t₅₀ i czasem T, ograniczony do przedziału od 0 do 1. Próbkuję go w chwilach danego zapisu i stosuję identyczną interpolację. W pierwotnym planie główną miarą było D(200 ms) pomniejszone o wartość dla tej rampy, w punktach procentowych. Pokazuje, o ile zmiana położenia różni się od oczekiwanej z samego kształtu wymuszenia i próbkowania. Różnica może być ujemna. Nie identyfikuje osobno napędu, kamery i toru transmisji.
 
 Dla idealnego ruchu ciągłego D(200 ms) wynosi zero. D(300 ms) wynosi z definicji 6,67% dla A i 13,33% dla B. Dlatego podobnego wyniku dla 300 ms nie uznam za dowód zgodności dynamiki. Przesunięcie oceny o ±1/30 s służy do sprawdzenia wrażliwości obu miar na wybór chwili. To stały zakres porównawczy także dla kamer pracujących z inną częstotliwością, nie przedział ufności.
 
@@ -87,11 +89,11 @@ Po odjęciu wyniku idealnej rampy kolejność median A i B zależy od chwili oce
 
 Przy wcześniejszej ocenie obie wartości są małe i kolejność się odwraca. Na tej podstawie nie można uznać większej różnicy dla B za cechę całego ruchu. Właśnie dlatego w próbach USB zachowam wszystkie trzy chwile oceny. Nie będę wybierać z nich najlepszego dopasowania.
 
-## 7. Co trafi do pracy po wykonaniu testu
+## 7. Zestawienia pomocnicze z pierwotnego planu
 
 - Wykres przebiegów względem t₅₀, z rozróżnieniem obu czasów ruchu, stanowisk oraz rampy idealnej. Pokazać również końcowe 300 ms w powiększeniu.
 - Tabela wyników każdej próby. Dla każdego czasu i stanowiska osobno podać medianę oraz minimum i maksimum. W USB dodatkowo wykazać wahania na postoju, rozrzut zakresu i powrotu oraz wszystkie odrzucenia.
-- W każdym z pięciu bloków USB od wyniku B odjąć wynik A dla głównej miary. W Gazebo czasy ruchu badano w osobnych sesjach, więc zestawić różnicę median. Nie tworzyć sztucznych par pomiędzy stanowiskami.
+- W każdym z pięciu bloków USB od wyniku B odjąć wynik A dla różnicy względem rampy. W Gazebo czasy ruchu badano w osobnych sesjach, więc zestawić różnicę median. Nie tworzyć sztucznych par pomiędzy stanowiskami.
 - Sprawdzić, czy kierunek różnicy jest zgodny, czy efekt przewyższa wahania postoju i czy wniosek zmienia się po przesunięciu chwili oceny. Gdy układy różnią się lub pomiar nie rozstrzyga sprawy, pokazać to wprost. Brak wyraźnej różnicy nie dowodzi równoważności. Powtórzeniem jest cały ruch.
 
 Przydatność próby do pracy zależy od jakości zapisu i zgodności warunków, a nie od tego, czy wartości potwierdzą oczekiwanie. Nawet przy dobrym wyniku zakres wniosku pozostaje ograniczony do jednej osi w ruchu zadanym.
