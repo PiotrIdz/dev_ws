@@ -69,7 +69,7 @@ def link(m):
     text,url = m.groups()
     if not url.startswith('https://'):
         path = (base/url).resolve().relative_to(base.parent)
-        url = 'https://github.com/PiotrIdz/dev_ws/blob/5c1f014c0b16e3ef82dadc045123b5eccfbe2035/'+str(path)
+        url = 'https://github.com/PiotrIdz/dev_ws/blob/2fe2e575ff76d5e5a1b08b8ba93beed74e4a3489/'+str(path)
     return f'<a href="{url}">{text}</a>'
 
 
@@ -285,7 +285,7 @@ def render(old):
             if v.startswith('[') and ' · [' in v:
                 continue
             flow.append(Paragraph(markup(v),body))
-    assert len(tabs)==18 and len(figs)==15
+    assert len(tabs)==18 and len(figs)==16
     # Tabele w załącznikach są wczytywane po spisie tabel.
     flow[table_list_at:table_list_at]=listing(tabs)
     flow[toc:toc]=listing(heads)

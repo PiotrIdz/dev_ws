@@ -1,6 +1,6 @@
 # Jak sprawdzić wyniki pracy o centrowaniu nieruchomego znacznika
 
-Wydanie z 29 grudnia 2026 r. W archiwum rozpakuj katalog `Dane_do_recenzji` i otwórz w nim terminal. W repozytorium polecenia wykonuj w katalogu głównym projektu. Plik PDF znajduje się w `output/pdf/Praca_robocza.pdf`, tekst i notatki w `praca`. Instrukcja dotyczy przeliczania zapisanych pomiarów. Żadne z tych poleceń nie uruchamia Gazebo ani kamery.
+Wydanie z 29 grudnia 2026 r. z porównaniem okresów decyzji. W archiwum rozpakuj katalog `Dane_do_recenzji` i otwórz w nim terminal. W repozytorium polecenia wykonuj w katalogu głównym projektu. Plik PDF znajduje się w `output/pdf/Praca_robocza.pdf`, tekst i notatki w `praca`. Instrukcja dotyczy przeliczania zapisanych pomiarów. Żadne z tych poleceń nie uruchamia Gazebo ani kamery.
 
 ## Jedna para pomiarów
 
@@ -22,9 +22,10 @@ Porównaj wynik z tabelą 7 w podrozdziale 7.3. Najpierw program wypisze próbę
 | Tabela 15 | `praca/dyskusja/sprawdzenie_oceny.py` | Dla każdej tolerancji weź zakres pierwszych liczb w wypisanych trójkach. Zachowaj podział na serie i odchylenia. Pusta lista oznacza brak pełnych par z potwierdzeniem. |
 | Tabela 17 | `praca/dyskusja/roznice.csv` | Wybierz serię glowna. Pogrupuj `obraz_s` według `rad`, `faza_ms` i `wiek_ms`. Numery prób w tym samym bloku to `proba_ref` oraz `proba_starsza`. |
 | Tabela 18 | `praca/wspolrzedne/seria_01/pary.csv` | Wybierz `B-A_0` i `B-A_200`. Pomnóż `gz_wejscie_s` przez 1000, aby otrzymać milisekundy. |
-| Rysunek 15 i załącznik C | `praca/jedna_os/obraz` | Rysunek pochodzi z pierwszego podejścia w bloku 1. W `luki.csv` rozróżnij czas zdjęcia i czas odbioru. W `kontrola_rgb.csv` jest liczba sprawdzonych klatek dla każdego z 26 zapisów. |
+| Rysunek 15 i podrozdział 8.7 | `praca/okres/seria_01/pary.csv` | Od `czas_starsza_ms` odejmij `czas_ref_ms` i podziel przez 1000. Porównaj z okresem w sekundach. |
+| Rysunek 16 i załącznik C | `praca/jedna_os/obraz` | Rysunek pochodzi z pierwszego podejścia w bloku 1. W `luki.csv` rozróżnij czas zdjęcia i czas odbioru. W `kontrola_rgb.csv` jest liczba sprawdzonych klatek dla każdego z 26 zapisów. |
 
-W czterech seriach centrowania zachowano współrzędne wykrytego znacznika. Pełne obrazy RGB w czterosekundowym oknie pochodzą z osobnej serii jednoosiowej. Ujęcia z `praca/stanowisko` do rys. 2 wykonano osobno i nie odtwarza się ich podczas analizy. Dane pierwotne centrowania i dynamiki pochodzą z rewizji `19431b1b73afa7f795916062ec45b65de7f11e48` projektu PiotrIdz/dev_ws. Późniejsze wersje zawierają dodatkowe kontrole i serię jednoosiową.
+W pięciu seriach centrowania zachowano współrzędne wykrytego znacznika. Pełne obrazy RGB w czterosekundowym oknie pochodzą z osobnej serii jednoosiowej. Ujęcia z `praca/stanowisko` do rys. 2 wykonano osobno i nie odtwarza się ich podczas analizy. Wszystkie pięć serii centrowania, zapisy dynamiki i pomiar jednoosiowy są dostępne w rewizji `2fe2e575ff76d5e5a1b08b8ba93beed74e4a3489` projektu PiotrIdz/dev_ws.
 
 ## Kontrola kopii przed obliczeniami
 
@@ -37,7 +38,7 @@ Polecenia poniżej można wykonać w Bash w rozpakowanej kopii archiwum, w katal
 ```bash
 set -e
 source /opt/ros/jazzy/setup.bash
-for module in opoznienia faza weryfikacja wspolrzedne dyskusja usb; do python3 -m unittest discover -s praca/$module; done
+for module in opoznienia faza weryfikacja wspolrzedne dyskusja usb okres; do python3 -m unittest discover -s praca/$module; done
 python3 praca/pilotaz/pomiar.py
 for i in 02 04 05 06; do python3 praca/dynamika/analiza.py praca/dynamika/pomiar_$i; done
 python3 praca/dynamika/porownanie.py
@@ -55,6 +56,8 @@ python3 praca/wspolrzedne/wykres.py praca/wspolrzedne/seria_01
 python3 praca/dyskusja/wejscia.py
 python3 praca/dyskusja/sprawdzenie_oceny.py
 python3 praca/schematy/rysunki.py
+python3 praca/okres/ocena_okres.py
+python3 praca/okres/wykres_okres.py
 python3 -m unittest discover -s praca/jedna_os
 python3 -m unittest discover -s praca/jedna_os/obraz
 python3 praca/jedna_os/kontrola.py

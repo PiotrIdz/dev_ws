@@ -8,7 +8,9 @@ Najwięcej do obrony daje porównanie dwóch ruchów, po których kamera po raz 
 
 Najtrudniejsze pytanie recenzenta dotyczy celowego doboru czasów. Rampa trwa 1,5 s, a program ponawia ocenę co 1,8 s. Sięgnięcie o 300 ms wstecz wypada blisko końca rampy już z założenia. Taki dobór pozwala zbadać przypadek graniczny. Nie wiadomo, jak często podobne warunki występują w innych urządzeniach. Kamera pracuje nominalnie z częstotliwością 30 Hz, ale między decyzjami upływa około 54 okresów kamery. Jest to seria oddzielnych korekt położenia. W [pracy Liu i współautorów, część 2](https://www.mdpi.com/1424-8220/24/14/4626) analizowano wielokrotne wykorzystanie informacji w szybszej pętli i przewidywanie zmian cech obrazu. Tu program ma wiele nowych obrazów i na potrzeby doświadczenia wybiera jeden z nich. To istotna różnica przy odnoszeniu wyników do literatury.
 
-### Co wynika z ponownego odczytu danych
+Po pierwszych 78 próbach wykonano [18 dodatkowych pomiarów](okres/README.md). W podrozdziale 9.7 warto zwrócić uwagę na koszt późniejszej decyzji. Przy przejściu z 1,8 na 1,9 s czas dla najnowszego zdjęcia wzrósł we wszystkich trzech blokach o 95 do 100 ms. Dla starszego zdjęcia czas zmalał, ale błąd końcowy przy 1,9 s był w każdej parze większy niż dla najnowszego obrazu. To ogranicza wniosek o korzyści ze zmiany okresu. Sprawdzono tylko jedno ustawienie początkowe i jedną fazę. Wpływu przerywania ruchu przy częstych korektach nadal nie znamy.
+
+### Co wynika z ponownego odczytu danych z pierwszych 78 prób
 
 [Skrypt kontroli](dyskusja/sprawdzenie_oceny.py) korzysta z dzienników decyzji, wyników detekcji i zapisów położenia kamery. W katalogu głównym projektu wystarczy uruchomić `python3 praca/dyskusja/sprawdzenie_oceny.py` z zainstalowaną biblioteką NumPy. Obliczenia nie zmieniają plików z wynikami.
 

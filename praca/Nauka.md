@@ -542,7 +542,17 @@ Prosty model stanowi dobry punkt kontrolny. W Gazebo kolejna obserwacja zależy 
 
 ### „Skąd wiadomo, że wynik nie jest skutkiem arbitralnego okresu 1,8 s?”
 
-Jest częściowo jego skutkiem. Opuszczona decyzja może kosztować jeden okres. Dlatego wniosek dotyczy badanego harmonogramu i nie daje uniwersalnej granicy opóźnienia. Zmiana fazy przy zachowaniu okresu pozwala sprawdzić część tej zależności. Nie zastępuje eksperymentu ze zmianą samego okresu.
+Jest częściowo jego skutkiem. Kamerę ustawiono na 30 klatek na sekundę. O tym, kiedy program sprawdzi położenie znacznika i ewentualnie wyda kolejne polecenie, decyduje osobny zegar. W [dodatkowej serii](okres/README.md) między decyzjami upływało nominalnie 51, 54 albo 57 okresów kamery. Krok 100 ms odpowiada jednemu cyklowi sprawdzania żądań ruchu. Pozwala przesunąć decyzję względem końca obrotu przy zachowaniu zbliżonej fazy względem obsługi żądań.
+
+**Jak zyskać ponad sekundę, czekając na zdjęcie o 100 ms dłużej?**
+
+Otwórz [tabelę prób](okres/seria_01/proby.csv) i wybierz drugi blok. Czas licz od pierwszej decyzji. Przy drugiej decyzji sprawdź kolumny zdjecie2_ms, wybrana_px i wynik2. Próg wynosił 4 px.
+
+1. Przy okresie 1,8 s w próbie 1 program w chwili 1800 ms wybrał zdjęcie z chwili 1585 ms. Miało więc 215 ms. Błąd na zdjęciu wynosił 2,15 px. Znacznik właśnie przechodził blisko środka. Na dwóch zdjęciach otaczających chwilę decyzji błąd przekraczał już 5,5 px. Program poczekał do kolejnej decyzji. Oś weszła na stałe w dopuszczalne pasmo po 4367 ms. W próbie 6 z najnowszym obrazem było to 2567 ms. Różnica wyniosła 1800 ms.
+2. Przy okresie 1,9 s w próbie 2 zdjęcie pochodziło z chwili 1695 ms. Miało 205 ms i pokazywało błąd 5,08 px. Program od razu zlecił korektę. Czas wejścia wyniósł 2736 ms, a w próbie 5 z najnowszym obrazem 2667 ms. Różnica wyniosła 69 ms.
+3. Dla starszych zdjęć uzyskaliśmy skrócenie o 4367 − 2736 = 1631 ms. Dla najnowszych czas wzrósł o 2667 − 2567 = 100 ms. Te dwa rachunki pokazują, dlaczego mniejsza różnica w parze sama w sobie nie wystarcza do wyboru okresu.
+
+**Policz sam wynik dla 1,7 s.** W [tabeli par](okres/seria_01/pary.csv) odejmij w każdym bloku czas dla najnowszego zdjęcia od czasu dla starszego. Po uporządkowaniu otrzymasz 756, 2340 i 2385 ms. Środkowa wartość to 2340 ms. Gdyby najpierw obliczyć mediany obu grup, wyszłoby 4912 − 2527 = 2385 ms. W pierwszym rachunku każdy wynik porównujesz z odniesieniem z tego samego uruchomienia Gazebo. Sprawdź też, dlaczego w pierwszym bloku różnica wyniosła tylko 756 ms. Tam nawet najnowsze dostępne zdjęcie pokazało 3,81 px i program odłożył korektę.
 
 ### „Co w tym projekcie jest samodzielnym wkładem inżynierskim?”
 

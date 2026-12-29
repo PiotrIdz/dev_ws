@@ -8,13 +8,13 @@ Piotr Idźkowski
 
 Kiedy kamera obraca się w kierunku nieruchomego znacznika, może na chwilę zarejestrować go w środku kadru, a następnie zatrzymać się w innym położeniu. Sprawdziłem, w jakich warunkach wybór zdjęcia z takiego przejścia zmienia decyzję o kolejnym ruchu, czas centrowania i końcowy błąd kątowy.
 
-W symulatorze Gazebo przygotowałem model dwuosiowego gimbala. Program w ROS 2 co 1,8 s porównywał odchylenie znacznika z progiem 4 px. Wybierał najnowszy dostępny obraz albo najnowszy spośród zdjęć wykonanych co najmniej 200 lub 300 ms wcześniej. Wiek obrazu liczyłem od rejestracji zdjęcia do początku decyzji. Położenie kamery oceniałem również na podstawie kierunku osi odczytanego z symulatora.
+W symulatorze Gazebo przygotowałem model dwuosiowego gimbala. W pierwszych czterech seriach program w ROS 2 co 1,8 s porównywał odchylenie znacznika z progiem 4 px. Wybierał najnowszy dostępny obraz albo najnowszy spośród zdjęć wykonanych co najmniej 200 lub 300 ms wcześniej. Wiek obrazu liczyłem od rejestracji zdjęcia do początku decyzji. Położenie kamery oceniałem również na podstawie kierunku osi odczytanego z symulatora.
 
 W serii głównej wykonałem 36 prób. Przy odchyleniu początkowym 0,1 rad wystarczało jedno polecenie zarówno dla najnowszej klatki, jak i dla minimalnego wieku 200 ms. Przy 0,2 rad w sześciu parach różnice czasu pierwszego wejścia osi w pasmo tolerancji nie przekroczyły 5 ms. Przy starszej klatce program odkładał drugie polecenie o jeden cykl. Oś wracała do pasma i pozostawała w nim do końca obserwacji o 1,790 do 1,800 s później.
 
 W serii weryfikacyjnej czas centrowania ponownie wzrósł we wszystkich sześciu parach. W dwóch przypadkach program odłożył polecenie, a w czterech wydał dodatkowe. Kierunek zmiany końcowego błędu kątowego zależał od próby.
 
-W osobnym porównaniu ujednoliciłem sposób liczenia współrzędnych środka znacznika i punktu głównego kamery. Błąd końcowy zmalał we wszystkich sześciu parach. Przy starszej klatce obie wersje programu nadal odkładały drugie polecenie. Porównanie objęło jeden kierunek startu i jedną fazę cyklu obsługi poleceń. Wyniki dotyczą wyboru obrazu z bufora w badanym układzie.
+W osobnym porównaniu ujednoliciłem sposób liczenia współrzędnych środka znacznika i punktu głównego kamery. Błąd końcowy zmalał we wszystkich sześciu parach. Przy starszej klatce obie wersje programu nadal odkładały drugie polecenie. Porównanie objęło jeden kierunek startu i jedną fazę cyklu obsługi poleceń. W dodatkowych 18 próbach porównałem okresy decyzji 1,7, 1,8 i 1,9 s. Mediany wydłużenia czasu centrowania z pomiaru osi po wyborze starszej klatki wyniosły odpowiednio 2,340, 1,800 i 0,125 s.
 
 **Słowa kluczowe**  sterowanie wizyjne, wiek obrazu, gimbal dwuosiowy, błąd kątowy, Gazebo
 
@@ -24,13 +24,13 @@ W osobnym porównaniu ujednoliciłem sposób liczenia współrzędnych środka z
 
 As a camera turns towards a stationary marker, the marker may briefly appear at the centre of the frame before the camera comes to rest elsewhere. I investigated when selecting a frame from this part of the motion affects the next decision, the time required to centre the marker and the final angular error.
 
-I modelled a two-axis gimbal in Gazebo. Every 1.8 s, a ROS 2 program compared the marker offset with a threshold of 4 pixels. It selected either the latest available frame or the most recent frame acquired at least 200 or 300 ms earlier. Frame age was the time from acquisition to the start of the decision cycle. I also recorded the direction of the optical axis directly in the simulator.
+I modelled a two-axis gimbal in Gazebo. In the first four series, a ROS 2 program compared the marker offset with a threshold of 4 pixels every 1.8 s. It selected either the latest available frame or the most recent frame acquired at least 200 or 300 ms earlier. Frame age was the time from acquisition to the start of the decision cycle. I also recorded the direction of the optical axis directly in the simulator.
 
 The main series comprised 36 trials. At an initial offset of 0.1 rad, one command sufficed with both the latest frame and a minimum frame age of 200 ms. At 0.2 rad, the times at which the optical axis first entered the tolerance band differed by at most 5 ms across six pairs. With the older frame, the program deferred the second command by one cycle. The axis re-entered the band and remained there until the end of observation 1.790 to 1.800 s later than with the latest frame.
 
 In the verification series, centring again took longer with the older frame in all six pairs. The program deferred a command in two cases and issued an additional command in four. The final angular error increased in some trials and decreased in others.
 
-In a separate comparison, I used a common coordinate convention for the marker centroid and the camera principal point. The final error decreased in all six pairs. Both versions still deferred the second command with the older frame. This comparison covered one starting direction and one phase of the command polling cycle. The results apply to frame selection from a buffer in the system studied.
+In a separate comparison, I used a common coordinate convention for the marker centroid and the camera principal point. The final error decreased in all six pairs. Both versions still deferred the second command with the older frame. This comparison covered one starting direction and one phase of the command polling cycle. In 18 further trials with decision intervals of 1.7, 1.8 and 1.9 s, the median increases in centring time with the older frame, measured from the optical axis within each pair, were 2.340, 1.800 and 0.125 s, respectively.
 
 **Keywords**  visual servoing, image age, two-axis gimbal, angular error, Gazebo
 
@@ -58,7 +58,7 @@ W Gazebo zamodelowałem gimbal z kamerą obracaną w azymucie i elewacji. Jako z
 
 Na potrzeby doświadczeń przygotowałem program wyboru klatek, rejestrację decyzji oraz wtyczkę zapisującą kierunek osi kamery po kroku symulacji. Powiązałem te zapisy wspólnym czasem i opracowałem sposób porównania prób w obrębie jednego uruchomienia symulatora. W rozdziale 3 opisuję, które zadania wykonują gotowe elementy środowiska, a które realizuje oprogramowanie stanowiska.
 
-Najpierw sprawdziłem, jak przeguby wykonują zadany obrót. Na tej podstawie wybrałem zdjęcia z okolicy planowanego końca ruchu. Po pilotażu przeprowadziłem serię główną, powtórzyłem wybrane próby z dwóch stron znacznika i porównałem dwie wersje programu. W ostatnim doświadczeniu z ruchem jednej osi kamera tylko rejestrowała obrazy.
+Najpierw sprawdziłem, jak przeguby wykonują zadany obrót. Na tej podstawie wybrałem zdjęcia z okolicy planowanego końca ruchu. Po pilotażu przeprowadziłem serię główną, powtórzyłem wybrane próby z dwóch stron znacznika i porównałem dwie wersje programu. Przy obrocie jednej osi kamera tylko rejestrowała obrazy. Na koniec wróciłem do sterowania dwiema osiami i zmieniłem okres decyzji.
 
 Zakres pracy ograniczyłem do pozycjonowania względem nieruchomego obiektu w symulacji. W tych warunkach można powiązać zmianę obrazu z ruchem samej kamery. Wyznaczenie opóźnienia kamery fizycznej wymagałoby osobnego pomiaru.
 
@@ -321,7 +321,7 @@ Obraz i parametry kamery trafiają z Gazebo do ROS 2 przez ros_gz_bridge. Wynik 
 
 ### 3.2. Parametry i budowa programu
 
-Kamera wykonuje zdjęcia 30 razy na sekundę. Program wizyjny decyduje o ruchu co 1,8 s. Osobny program sprawdza co 100 ms, czy pojawiło się nowe polecenie, a kontroler trajektorii aktualizuje zadane położenie co 5 ms. Tabela 2 podaje, skąd pochodzą te wartości i jakich parametrów użyłem do przeliczenia pomiarów.
+Kamera wykonuje zdjęcia 30 razy na sekundę. W serii głównej program wizyjny decyduje o ruchu co 1,8 s. Osobny program sprawdza co 100 ms, czy pojawiło się nowe polecenie, a kontroler trajektorii aktualizuje zadane położenie co 5 ms. Tabela 2 podaje, skąd pochodzą te wartości i jakich parametrów użyłem do przeliczenia pomiarów.
 
 Tabela 2. Parametry stanowiska w próbach centrowania i ich pochodzenie. Źródło własne.
 
@@ -333,7 +333,7 @@ Tabela 2. Parametry stanowiska w próbach centrowania i ich pochodzenie. Źród�
 | Punkt główny | (640, 360) px | Macierz K z CameraInfo |
 | Minimalna powierzchnia obszaru | 25 px | Warunek przyjęcia detekcji |
 | Promień tolerancji | 4 px | Nastawa programu wizyjnego |
-| Okres decyzji | 1,8 s | Harmonogram programu pomiarowego |
+| Okres decyzji | 1,8 s | W podrozdziale 8.7 także 1,7 i 1,9 s |
 | Obsługa żądań ruchu | 10 Hz | Sprawdzenie co 100 ms |
 | Minimalna zmiana kąta | 0,001 rad | Parametr uruchomienia dla centrowania |
 | Czas zadanej trajektorii | 1,5 s | Czas przekazany z położeniem docelowym |
@@ -350,13 +350,13 @@ Korzystałem z gotowych mechanizmów symulacji ruchu i tworzenia obrazu w Gazebo
 
 Na potrzeby pomiarów rozdzieliłem obsługę zdjęcia i wybór zdjęcia do decyzji. Przy odbiorze program wyznaczał środek znacznika i odkładał do bufora obraz, wynik detekcji i czas z nagłówka. Bufor mieścił 32 klatki. Przy nominalnej częstotliwości między pierwszą i ostatnią mieści się 31 odstępów, czyli około 1,03 s. Ten zapas umożliwiał wybór zdjęć sprzed 300 ms bez przechowywania całej sekwencji w pamięci.
 
-Zanim program pobrał zdjęcie do decyzji, odczytywał zegar symulacji. Od tego czasu odejmował wymagany minimalny wiek. Spośród obrazów w buforze wybierał ostatni wykonany najpóźniej w tak obliczonej chwili. Jeżeli zdjęcie byłoby starsze od przyjętego minimum o ponad 150 ms, program przerywał pomiar. Warunek ten chronił przed użyciem dawnego obrazu po długiej przerwie w rejestracji. W czterech ukończonych seriach żaden z zapisanych wyborów nie przekroczył tego limitu.
+Zanim program pobrał zdjęcie do decyzji, odczytywał zegar symulacji. Od tego czasu odejmował wymagany minimalny wiek. Spośród obrazów w buforze wybierał ostatni wykonany najpóźniej w tak obliczonej chwili. Jeżeli zdjęcie byłoby starsze od przyjętego minimum o ponad 150 ms, program przerywał pomiar. Warunek ten chronił przed użyciem dawnego obrazu po długiej przerwie w rejestracji. W pięciu seriach żaden z zapisanych wyborów nie przekroczył tego limitu.
 
 Położenie przegubów było aktualizowane niezależnie od obrazu. Do wyznaczenia polecenia program wykorzystywał najnowszy dostępny odczyt. W efekcie poprawka obliczona ze starszego zdjęcia mogła być dodana do kąta zmierzonego już po dalszym obrocie kamery. Porównanie tych dwóch chwil jest możliwe, ponieważ w dzienniku zapisałem zarówno czas zdjęcia, jak i czas odczytu przegubów.
 
 ### 3.4. Zależności czasowe
 
-Wszystkie czasy podaję według zegara symulacji. W nominalnych odstępach 1,8 s program odczytuje czas $t_d$, wybiera obraz z bufora i oblicza odchylenie znacznika. Jeżeli odchylenie przekracza 4 px, publikuje zadane kąty. [Program pomiarowy](opoznienia/pomiar.py) zapisuje w dzienniku czas odczytany przed wyborem obrazu oraz wynik obliczeń. Z dziennika można zatem ustalić, przy której decyzji wysłano polecenie. Dokładna chwila jego publikacji i chwila przyjęcia przez kontroler trajektorii pozostają nieznane.
+Wszystkie czasy podaję według zegara symulacji. W ustalonych odstępach program odczytuje czas $t_d$, wybiera obraz z bufora i oblicza odchylenie znacznika. Jeżeli odchylenie przekracza 4 px, publikuje zadane kąty. [Program pomiarowy](opoznienia/pomiar.py) zapisuje w dzienniku czas odczytany przed wyborem obrazu oraz wynik obliczeń. Z dziennika można zatem ustalić, przy której decyzji wysłano polecenie. Dokładna chwila jego publikacji i chwila przyjęcia przez kontroler trajektorii pozostają nieznane.
 
 Program obsługujący przeguby sprawdza żądania ruchu co 100 ms. Przekazuje nowe położenia do kontrolera trajektorii, gdy co najmniej jedno z nich różni się od poprzednio wysłanego o 0,001 rad lub więcej. Kontroler pracuje z częstotliwością 200 Hz, a zadany czas trajektorii wynosi 1,5 s. W zestawieniach liczę polecenia wysłane przez program wizyjny. Liczba takich żądań nie przesądza o liczbie wykonanych trajektorii.
 
@@ -488,11 +488,11 @@ Fazy 15 i 75 ms wybrałem po pilotażu, aby porównać wcześniejszą i późnie
 
 ### 5.2. Czas centrowania i błąd końcowy
 
-Próg 4 px był nastawą roboczą programu. Jest to 1/320 szerokości obrazu i około 3,61 mrad dla rzutu środka kuli. Zachowałem ten sam promień w obu położeniach początkowych, aby końcowe wymaganie było jednakowe. Nie miałem zewnętrznej specyfikacji narzucającej dokładnie tę granicę. W podrozdziale 9.5 sprawdzam wrażliwość wyniku na wybór tolerancji przy ocenie zapisanych ruchów. Czas potwierdzenia dobrałem równy okresowi decyzji, żeby odróżnić chwilowe przejście przez środek kadru od pozostania w paśmie do następnej możliwości korekty.
+Próg 4 px był nastawą roboczą programu. Jest to 1/320 szerokości obrazu i około 3,61 mrad dla rzutu środka kuli. Zachowałem ten sam promień w obu położeniach początkowych, aby końcowe wymaganie było jednakowe. Nie miałem zewnętrznej specyfikacji narzucającej dokładnie tę granicę. W podrozdziale 9.5 sprawdzam wrażliwość wyniku na wybór tolerancji przy ocenie zapisanych ruchów. W pierwszych czterech seriach czas potwierdzenia dobrałem równy okresowi decyzji, żeby odróżnić chwilowe przejście przez środek kadru od pozostania w paśmie do następnej możliwości korekty.
 
 Przy ocenie czasu centrowania korzystałem ze wszystkich odebranych klatek, również tych pominiętych przez sterownik. Szukałem pierwszego odcinka trwającego co najmniej 1,8 s, w którym odchylenie na każdej klatce wynosiło najwyżej 4 px. Brak detekcji lub przerwa dłuższa niż dwa okresy kamery (2/30 s) przerywały odliczanie. Czas centrowania liczyłem od początku pierwszej decyzji do pierwszej klatki takiego odcinka. Nie doliczałem czasu potwierdzenia. Gdyby w ciągu 12 s nie udało się potwierdzić wejścia, wynik pozostałby nieokreślony.
 
-Drugą miarą był końcowy błąd kątowy, czyli mediana kąta między osią optyczną a kierunkiem do środka kuli w ostatniej sekundzie próby. W pilotażu wyznaczyłem go z geometrii gimbala i odczytów przegubów. W kolejnych seriach wykorzystałem bezpośredni zapis osi z Gazebo (podrozdział 7.2). Przy porównaniu dwóch wersji sterownika również czas centrowania wyznaczyłem z tego zapisu, aby obie wersje ocenić według wspólnej granicy kątowej.
+Drugą miarą był końcowy błąd kątowy, czyli mediana kąta między osią optyczną a kierunkiem do środka kuli w ostatniej sekundzie próby. W pilotażu wyznaczyłem go z geometrii gimbala i odczytów przegubów. W kolejnych seriach wykorzystałem bezpośredni zapis osi z Gazebo (podrozdział 7.2). Porównując wersje sterownika i okresy decyzji, również czas centrowania wyznaczyłem z tego zapisu, aby obie wersje ocenić według wspólnej granicy kątowej.
 
 ### 5.3. Porównanie decyzji z obrazem
 
@@ -502,11 +502,11 @@ Obie klatki kontrolne musiały zawierać wynik detekcji i dzieliły je najwyżej
 
 ### 5.4. Kolejność doświadczeń
 
-W pilotażu wykonałem 18 prób. Na ich podstawie sformułowałem przewidywania, które sprawdziłem w 36 nowych próbach serii głównej. W kolejnych 12 próbach porównałem dwa kierunki rozpoczęcia ruchu, a w ostatnich 12 porównałem dwie wersje programu. W każdej serii jeden blok oznacza osobne uruchomienie Gazebo. Każdy warunek występuje raz w każdym z trzech bloków. Kilkaset klatek tej samej próby opisuje jeden przebieg ruchu.
+W pilotażu wykonałem 18 prób. Na ich podstawie sformułowałem przewidywania, które sprawdziłem w 36 nowych próbach serii głównej. W kolejnych 12 próbach porównałem dwa kierunki rozpoczęcia ruchu, a w następnych 12 dwie wersje programu. Później wykonałem 18 dodatkowych prób z trzema okresami decyzji. W każdej serii jeden blok oznacza osobne uruchomienie Gazebo. Każdy warunek występuje raz w każdym z trzech bloków. Kilkaset klatek tej samej próby opisuje jeden przebieg ruchu.
 
 ![Kolejność pomiarów i zakres poszczególnych serii](schematy/doswiadczenia.svg)
 
-Rys. 7. Kolejność doświadczeń. W badaniu przegubów uwzględniłem po 12 obrotów dla każdego z dwóch czasów rampy. Cztery środkowe etapy obejmują łącznie 78 prób centrowania. W kontroli jednoosiowej obraz służył tylko do obserwacji. Źródło własne.
+Rys. 7. Kolejność doświadczeń przed zmianą okresu decyzji. W badaniu przegubów uwzględniłem po 12 obrotów dla każdego z dwóch czasów rampy. Cztery środkowe etapy obejmują łącznie 78 prób centrowania. W kontroli jednoosiowej obraz służył tylko do obserwacji. Źródło własne.
 
 Tabela 5. Plan prób centrowania i podstawowa miara czasu. Źródło własne.
 
@@ -516,14 +516,15 @@ Tabela 5. Plan prób centrowania i podstawowa miara czasu. Źródło własne.
 | Główna | Dwa odchylenia, trzy reguły wieku i dwie fazy | 3 × 12 = 36 | Z obrazów, dodatkowo z osi |
 | Weryfikacja | Dwie strony startu, dwie reguły wieku, faza 15 ms | 3 × 4 = 12 | Z obrazów, dodatkowo z osi |
 | Wersje A i B | Dwie wersje, dwie reguły wieku, faza 75 ms | 3 × 4 = 12 | Z osi, dodatkowo z obrazów |
+| Okres decyzji | Trzy okresy, dwie reguły wieku, faza 15 ms | 3 × 6 = 18 | Z osi, dodatkowo z obrazów |
 
 ### 5.5. Porównania w obrębie bloku
 
-W serii głównej dla danego odchylenia i fazy otrzymuję w każdym bloku trzy czasy. Jeden dotyczy najnowszej klatki, drugi minimalnego wieku 200 ms, trzeci minimalnego wieku 300 ms. Od każdego z dwóch ostatnich odejmuję czas dla najnowszej klatki z tego samego bloku. Dodatnia różnica oznacza, że centrowanie trwało dłużej. Oba porównania korzystają z tego samego wyniku odniesienia.
+Dla danego odchylenia i fazy w każdym bloku serii głównej porównuję trzy czasy. Od czasu dla minimum 200 ms i osobno dla 300 ms odejmuję czas dla najnowszej klatki. Dodatnia różnica oznacza dłuższe centrowanie. Oba porównania mają wspólne odniesienie.
 
-Z trzech różnic dla ustalonego warunku wybieram środkową po uporządkowaniu, czyli medianę. Podaję też wyniki poszczególnych bloków. Przy trzech powtórzeniach pojedyncza próba może mocno zmienić rozstęp. Z tego względu przy dużej różnicy sprawdzam dziennik decyzji, czas zdjęcia oraz przerwy w rejestracji. Nie usuwam ruchów na podstawie uzyskanego czasu.
+Podaję trzy różnice i ich medianę, czyli środkową wartość po uporządkowaniu. Przy dużej rozbieżności sprawdzam dziennik decyzji, czas zdjęcia i przerwy w rejestracji. Nie odrzucam prób na podstawie uzyskanego czasu.
 
-W oknie 12 s mieści się siedem planowanych decyzji, od 0 do 10,8 s włącznie. Gdyby znacznik po raz pierwszy wszedł do pasma dopiero w chwili ostatniej decyzji, do końca próby pozostałoby 1,2 s. Taki zapis nie wystarczyłby do potwierdzenia położenia przez 1,8 s. Dlatego sprawdzam również liczbę prób z potwierdzonym wynikiem.
+Przy okresie 1,8 s siódma decyzja wypada po 10,8 s. Do końca próby pozostaje 1,2 s. Wejścia dopiero w tej chwili nie można już potwierdzić przez 1,8 s.
 
 ## 6. Pilotaż wpływu wieku obrazu na centrowanie znacznika
 
@@ -827,6 +828,28 @@ Przy drugiej decyzji najnowsza klatka w B była o 15 do 16 ms młodsza niż w A.
 
 [Próby i opis obliczeń](wspolrzedne/README.md) · [Różnice w parach](wspolrzedne/seria_01/pary.csv)
 
+### 8.7. Wpływ okresu decyzji na czas centrowania
+
+W przykładzie z tabeli 7 różnica czasu była prawie równa okresowi decyzji. Jedno z możliwych wyjaśnień wynika z samej organizacji pomiaru. Jeżeli program ominie jedną okazję do korekty, trzeba czekać do następnej. Pozostaje jednak pytanie, czy po zmianie okresu program nadal ominie tę okazję.
+
+Do dodatkowego porównania wybrałem warunki z tego przykładu. Zachowałem odchylenie +0,2 rad, fazę 15 ms i wersję A programu. Kamera wciąż wykonywała nominalnie 30 zdjęć na sekundę. Zmieniłem czas między decyzjami o jeden cykl obsługi żądań w obie strony. Przy okresach 1,7, 1,8 i 1,9 s między decyzjami mieści się odpowiednio 51, 54 i 57 nominalnych okresów kamery. We wszystkich wariantach decyzja przypada w tej samej części nominalnego cyklu obsługi żądań.
+
+Przy fazie 15 ms do najbliższego sprawdzenia żądań pozostaje około 85 ms. Po dodaniu 1500 ms zadanej trajektorii otrzymuję 1585 ms od pierwszej decyzji. Jest to oszacowanie chwili zakończenia rampy. Przy wymaganym wieku co najmniej 200 ms najpóźniejszy dopuszczalny czas zdjęcia dla drugiej decyzji wynosił nominalnie 1500, 1600 lub 1700 ms od początku próby. Względem szacowanego końca rampy wypadał więc 85 ms wcześniej, 15 ms później albo 115 ms później.
+
+Przed pomiarami zapisałem [plan porównania](okres/Protokol.md). Dla starszych zdjęć przy 1,7 s przewidywałem dodatkowy ruch, przy 1,8 s odroczenie, a przy 1,9 s drugie polecenie bez odroczenia i mniejszą różnicę czasu niż przy 1,8 s. W każdym z trzech nowych uruchomień Gazebo wykonałem sześć prób w losowej kolejności. Dla każdego okresu porównałem najnowszą klatkę z klatką w wieku co najmniej 200 ms. Wszystkie ruchy oceniałem z zapisu osi przy granicy 3,608 mrad oraz niezmienionym wymaganiu pobytu przez 1,8 s. W każdej próbie program podejmował siedem decyzji w ciągu 12 s.
+
+![Czas centrowania osi i różnice w parach przy trzech okresach decyzji](okres/seria_01/okresy.png)
+
+Rys. 15. Każdy wiersz odpowiada dwóm ruchom przy tym samym okresie decyzji w jednym bloku. Po prawej od czasu dla starszej klatki odjąłem czas dla najnowszej. Linia przerywana oznacza różnicę równą jednemu okresowi decyzji. Źródło własne.
+
+Przy 1,7 s na starszych zdjęciach znacznik był jeszcze daleko od środka kadru. Odchylenie wynosiło od 14,69 do 19,65 px. W każdym z trzech bloków program wydał polecenie przy drugiej decyzji, a później jeszcze jedno. Najmniejsza różnica czasu, 0,756 s w pierwszym bloku, wynikała głównie z przebiegu próby odniesienia. Nawet najnowsza dostępna klatka miała wtedy 48 ms. Program odczytał 3,81 px i odłożył poprawkę. Na zdjęciach wokół decyzji było już 4,80 i 5,21 px. W tej próbie oś wróciła do pasma po 4,161 s, a w pozostałych dwóch próbach odniesienia po 2,527 i 2,517 s.
+
+Przy 1,8 s w dwóch blokach program odłożył drugie polecenie przy starszej klatce. Zdjęcia miały 215 i 218 ms, a odchylenia wynosiły 2,15 i 2,22 px. W pierwszym bloku zdjęcie miało 230 ms. Odchylenie 4,16 px przekraczało próg. Program zlecił ruch, po którym przy trzeciej decyzji odczytał 9,66 px i ponownie zmienił położenie zadane.
+
+Przy 1,9 s w każdej próbie wystarczyły dwa polecenia. Starsze zdjęcia pochodziły z chwil od 1671 do 1695 ms po rozpoczęciu próby. Program odczytał na nich od 4,43 do 5,08 px. W każdym bloku różnica czasu była mniejsza niż przy 1,8 s. Przy starszym obrazie końcowy błąd kątowy był jednak większy niż przy najnowszym o 0,532 do 1,140 mrad.
+
+W 18 próbach zapisałem 126 decyzji i 6487 wyników detekcji. Zmierzona faza wynosiła od 14 do 21 ms. Największe odchylenie od zaplanowanego terminu decyzji wyniosło 10 ms. Przy 1,7 s kolejna, ósma decyzja przypadłaby po 11,9 s. Poprzestałem na siedmiu zgodnie z planem. W każdym przypadku przy siódmej decyzji znacznik mieścił się już w paśmie i pozostał w nim do końca obserwacji. We wszystkich próbach czas potwierdzonego wejścia osi pokrywał się z czasem ostatniego wejścia. Po zapisie każdego bloku przy zamykaniu serwera wystąpił błąd Gazebo. Sprawdziłem ciągłość próbek osi co 5 ms w każdym oknie 12 s. [Dzienniki i obliczenia](okres/README.md) obejmują wszystkie trzy bloki.
+
 ## 9. Dyskusja wyników
 
 ### 9.1. Przyczyna odroczenia drugiego polecenia
@@ -913,9 +936,9 @@ Dla każdego obrotu wybrałem ostatnie klatki odebrane do 1,50, 1,60 i 1,80 s. Z
 
 ![Położenie znacznika na kolejnych klatkach przy obrocie w azymucie](jedna_os/obraz/klatki.png)
 
-Rys. 15. Pierwsze podejście w bloku 1. Linie pionowe oznaczają terminy wyboru klatek. Pełne punkty i wycinki po prawej dotyczą ruchu trwającego 1,50 s. Nad wycinkami podano czas odbioru i wynik detekcji. Linia przerywana na obrazach przechodzi przez środek kadru. Źródło własne.
+Rys. 16. Pierwsze podejście w bloku 1. Linie pionowe oznaczają terminy wyboru klatek. Pełne punkty i wycinki po prawej dotyczą ruchu trwającego 1,50 s. Nad wycinkami podano czas odbioru i wynik detekcji. Linia przerywana na obrazach przechodzi przez środek kadru. Źródło własne.
 
-W dłuższym ruchu z rys. 15 wartość zadana przestała się zmieniać po 1,590 s. Klatkę odebraną w chwili 1,597 s wykonano w 1,580 s, jeszcze przed końcem rampy. Między tą klatką a odebraną w 1,793 s środek znacznika przesunął się o 4,11 px. Ta różnica opisuje zmianę między dwoma obrazami. Próg 4 px z prób centrowania dotyczył odległości od środka kadru na jednym obrazie.
+W dłuższym ruchu z rys. 16 wartość zadana przestała się zmieniać po 1,590 s. Klatkę odebraną w chwili 1,597 s wykonano w 1,580 s, jeszcze przed końcem rampy. Między tą klatką a odebraną w 1,793 s środek znacznika przesunął się o 4,11 px. Ta różnica opisuje zmianę między dwoma obrazami. Próg 4 px z prób centrowania dotyczył odległości od środka kadru na jednym obrazie.
 
 W pięciu zaplanowanych parach porównałem dłuższą i krótszą rampę. Sprawdzałem ciągłość znaczników czasu zdjęć oraz odstępy między wywołaniami funkcji odbierającej obrazy. W czterech parach przy pierwszym podejściu tylko drugi rodzaj odstępu przekroczył limit dwóch okresów kamery w oknie kontroli. W jednej parze obie wielkości przekroczyły limit. Długa przerwa w obsłudze obrazów nie musi zatem oznaczać, że zabrakło zdjęcia o pośrednim czasie rejestracji.
 
@@ -923,15 +946,21 @@ W pierwszych podejściach przy dłuższej rampie mediana zmiany położenia wyni
 
 W jednym z powtórzeń program odebrał zdjęcie po 1,499 s, a następne po 1,607 s. Gdy wybierałem ostatnie zdjęcie odebrane do 1,60 s, otrzymałem zmianę o 11,04 px względem odczytu do 1,80 s. Przy wyborze według czasu wykonania mogłem uwzględnić drugie zdjęcie. Powstało po 1,587 s, miało w chwili oceny 213 ms i zdążyło już dotrzeć do programu. Otrzymałem wówczas 3,58 px. Obie liczby dotyczą tego samego obrotu. Przy porównywaniu symulacji z zapisem zewnętrznej kamery trzeba więc stosować po obu stronach tę samą definicję czasu.
 
-### 9.7. Zakres stosowalności wyników
+### 9.7. Czy zmiana okresu decyzji zmienia wniosek
+
+Przy okresach 1,7, 1,8 i 1,9 s mediany wydłużenia czasu centrowania z pomiaru osi wyniosły odpowiednio 2,340, 1,800 i 0,125 s. Wybór starszej klatki wydłużył czas we wszystkich dziewięciu parach. Jedynie przy środkowym ustawieniu mediana odpowiadała okresowi decyzji. Przy ocenie z obrazów otrzymałem odpowiednio 2,468, 1,801 i 0,065 s. Oba sposoby oceny prowadzą do tego samego uporządkowania wyników.
+
+Zwiększenie okresu z 1,8 do 1,9 s miało różne skutki dla obu reguł wyboru zdjęcia. Przy najnowszej klatce czas wejścia osi wzrósł o 95 do 100 ms. Przy starszej zmalał o 1,575 do 1,885 s. Późniejsze sprawdzenie pozwoliło w tych trzech próbach wykorzystać zdjęcie wykonane już po przejściu znacznika przez środek kadru i zlecić korektę przy drugiej decyzji. Wartość 1,9 s nie jest wyznaczonym optimum. Zmieniając okres, przesuwałem zarówno chwilę wyboru zdjęcia, jak i termin następnego możliwego polecenia. Nie rozdzieliłem tych wpływów.
+
+### 9.8. Zakres stosowalności wyników
 
 Porównanie wersji programu ograniczyłem do ustawienia, dla którego przeliczenie zapisanych klatek zmieniało decyzję we wszystkich trzech blokach serii głównej. Nie sprawdzałem wersji B przy fazie 15 ms, przy której w serii weryfikacyjnej pojawiał się dodatkowy ruch. Z tego powodu wynik dla fazy 75 ms nie rozstrzyga, czy zmiana współrzędnych zmniejszyłaby również liczbę poleceń w tamtych warunkach.
 
-W doświadczeniu zmieniałem wiek klatki pobieranej z bufora. Nominalny okres decyzji pozostawał równy 1,8 s. W rzeczywistym układzie wydłużenie obliczeń może przesunąć również chwilę podjęcia decyzji lub spowodować utratę kolejnych obrazów. Tych zjawisk nie wymuszałem. Przyjęte wartości 200 i 300 ms pozwoliły porównać klatki z okolicy planowanego końca ruchu trwającego 1,5 s. Przy innym czasie trajektorii zdjęcie w tym samym wieku może przedstawiać wcześniejszą lub późniejszą fazę obrotu.
+W doświadczeniu zmieniałem wiek klatki pobieranej z bufora. W czterech pierwszych seriach okres decyzji wynosił 1,8 s. W piątej sprawdziłem także 1,7 i 1,9 s dla jednej fazy i jednego położenia początkowego. W rzeczywistym układzie wydłużenie obliczeń może przesunąć również chwilę podjęcia decyzji lub spowodować utratę kolejnych obrazów. Tych zjawisk nie wymuszałem. Przyjęte wartości 200 i 300 ms pozwoliły porównać klatki z okolicy planowanego końca ruchu trwającego 1,5 s. Przy innym czasie trajektorii zdjęcie w tym samym wieku może przedstawiać wcześniejszą lub późniejszą fazę obrotu.
 
 Każdy wariant centrowania powtórzyłem w trzech uruchomieniach Gazebo. Przy tej samej fazie i tym samym odchyleniu porównania dla minimum 200 i 300 ms mają wspólną próbę odniesienia. Wyniki obu porównań są więc powiązane. Nawet przy kilkuset klatkach na próbę do oceny powtarzalności danego wariantu pozostają trzy przebiegi.
 
-We wszystkich próbach centrowania środek kuli zajmował to samo miejsce względem podstawy. Odległość od kamery zmieniała się nieznacznie podczas jej obrotu. Położenia początkowe przegubów leżały na jednej przekątnej w przestrzeni ich kątów. W programie przez cały czas obowiązywał próg 4 px i okres decyzji 1,8 s. W podrozdziale 9.5 zmieniałem wyłącznie tolerancję przy ocenie wykonanych ruchów. Nie wiem więc, jak często odroczenie wystąpiłoby przy innym progu lub krótszym okresie decyzji. W Gazebo mogłem sprawdzić kierunek osi bez użycia detektora. Obraz i kierunek pochodzą jednak z tego samego modelu, co ogranicza ocenę dokładności do symulacji.
+We wszystkich próbach centrowania środek kuli zajmował to samo miejsce względem podstawy. Odległość od kamery zmieniała się nieznacznie podczas jej obrotu. Położenia początkowe przegubów leżały na jednej przekątnej w przestrzeni ich kątów. W programie przez cały czas obowiązywał próg 4 px. W podrozdziale 9.5 zmieniałem wyłącznie tolerancję przy ocenie wykonanych ruchów. Nie wiem więc, jak często odroczenie wystąpiłoby przy innym progu lub przy przeliczaniu zadania po każdym zdjęciu. W Gazebo mogłem sprawdzić kierunek osi bez użycia detektora. Obraz i kierunek pochodzą jednak z tego samego modelu, co ogranicza ocenę dokładności do symulacji.
 
 ## 10. Wnioski końcowe
 
@@ -951,7 +980,7 @@ Tabela 16. Przewidywania przed serią główną i weryfikacyjną oraz ich sprawd
 
 **Dokładność końcowa.** Dłuższy czas centrowania nie przesądzał o większym błędzie końcowym. Przy minimalnym wieku 300 ms i fazie 15 ms mediana błędu zmalała po starcie z 0,1 rad i wzrosła po starcie z 0,2 rad. Po zmianie sposobu liczenia współrzędnych w samym programie błąd końcowy był mniejszy we wszystkich sześciu parach A i B. Przy starszym zdjęciu obie wersje nadal odkładały drugie polecenie. Porównanie objęło tylko jeden kierunek i fazę 75 ms, a rzeczywisty wiek klatek różnił się między wersjami.
 
-Wyniki odnoszą się do wyboru klatki z bufora przy zadanym czasie ruchu 1,5 s i okresie decyzji 1,8 s. W analizie tych samych ruchów serii głównej przy 0,2 rad rozszerzenie tolerancji oceny z 4 do 7 px zmniejszyło różnicę czasu do najwyżej 2 ms. Podając czas centrowania, trzeba więc podać również granicę dopuszczalnego odchylenia i sposób potwierdzenia wejścia. Na podstawie tych prób nie można wyznaczyć dopuszczalnego opóźnienia rzeczywistej kamery.
+**Okres decyzji.** Po zmianie okresu z 1,8 na 1,9 s mediana wydłużenia czasu po wyborze starszej klatki spadła z 1,800 do 0,125 s. Porównanie dotyczy jednej fazy i jednego położenia początkowego. W analizie tych samych ruchów serii głównej przy 0,2 rad rozszerzenie tolerancji oceny z 4 do 7 px zmniejszyło różnicę czasu do najwyżej 2 ms. Podając czas centrowania, trzeba więc podać również granicę dopuszczalnego odchylenia i sposób potwierdzenia wejścia. Na podstawie tych prób nie można wyznaczyć dopuszczalnego opóźnienia rzeczywistej kamery.
 
 ## Bibliografia
 
@@ -1083,7 +1112,7 @@ Załącznik C. Kontrola rejestracji przy obrocie jednej osi.
 
 ## Załącznik A. Zestawienie danych i programów
 
-Dane z prób centrowania i pomiarów przegubów pochodzą z wersji 19431b1b73afa7f795916062ec45b65de7f11e48 projektu PiotrIdz/dev_ws. Ścieżki podaję względem katalogu głównego. Wykresy przygotowałem w Pythonie za pomocą biblioteki Matplotlib. W archiwum dołączyłem instrukcję odtworzenia wyników w pliku Odtworzenie.md.
+Dane z prób centrowania i pomiarów przegubów pochodzą z wersji 2fe2e575ff76d5e5a1b08b8ba93beed74e4a3489 projektu PiotrIdz/dev_ws. Ścieżki podaję względem katalogu głównego. Wykresy przygotowałem w Pythonie za pomocą biblioteki Matplotlib. W archiwum dołączyłem instrukcję odtworzenia wyników w pliku Odtworzenie.md.
 
 **Geometria.** Plik camera_projection.csv i program praca/teoria/geometria.py służą do porównania rzutu środka kuli ze środkiem jej sylwetki. Wyniki prób z szumem na jednej klatce i z dociążeniem modułu optycznego są dostępne w materiałach pomocniczych. W próbach centrowania nie dodawałem szumu ani nie zmieniałem masy.
 
@@ -1091,9 +1120,11 @@ Dane z prób centrowania i pomiarów przegubów pochodzą z wersji 19431b1b73afa
 
 **Model dyskretny.** Wyniki z podrozdziału 4.4 odtwarza program praca/jedna_os/kontrola.py z wersji 4effd69. Plik kontrola.csv zawiera różnice położeń i czasy od osiągnięcia końcowej wartości zadanej dla sześciu ruchów z pomiarów 02 i 04.
 
-**Obrót w azymucie z obrazem.** W katalogu praca/jedna_os/obraz zamieściłem plan, wyniki wszystkich podejść, przebiegi zadane i zmierzone oraz obrazy od sekundy przed poleceniem do trzech sekund po nim. Program podsumowanie.py zestawia próby i powtórzenia techniczne. Program wykres.py odtwarza rys. 15 z zapisu pierwszej pary. Dwa podejścia wstępne oraz dwie serie z pilotażem i pięcioma parami w każdej dały razem 26 zapisów. Przy zamykaniu serwera po zapisie występował błąd procesu Gazebo. Z archiwów odczytałem ponownie 3100 klatek RGB i sprawdziłem zgodność detekcji z wynikami zapisanymi podczas ruchu.
+**Obrót w azymucie z obrazem.** W katalogu praca/jedna_os/obraz zamieściłem plan, wyniki wszystkich podejść, przebiegi zadane i zmierzone oraz obrazy od sekundy przed poleceniem do trzech sekund po nim. Program podsumowanie.py zestawia próby i powtórzenia techniczne. Program wykres.py odtwarza rys. 16 z zapisu pierwszej pary. Dwa podejścia wstępne oraz dwie serie z pilotażem i pięcioma parami w każdej dały razem 26 zapisów. Przy zamykaniu serwera po zapisie występował błąd procesu Gazebo. Z archiwów odczytałem ponownie 3100 klatek RGB i sprawdziłem zgodność detekcji z wynikami zapisanymi podczas ruchu.
 
 **Centrowanie.** Pilotaż znajduje się w praca/opoznienia/seria_01, seria główna w praca/faza/seria_01, weryfikacja w praca/weryfikacja/seria_02, a porównanie wersji programu w praca/wspolrzedne/seria_01. W obrębie serii próbę identyfikują łącznie numer bloku i numer ruchu. Pliki z nazwą obrazy zawierają współrzędne detekcji. W tych seriach centrowania nie przechowywałem pełnych obrazów z ruchu.
+
+**Okres decyzji.** W praca/okres program ocena_okres.py odtwarza 18 wyników i dziewięć różnic w parach. Program wykres_okres.py tworzy rys. 15 z pliku seria_01/pary.csv.
 
 **Widok stanowiska.** Trzy pliki PNG w katalogu praca/stanowisko pochodzą z osobnego uruchomienia Gazebo. Do wykonania rys. 2 dodałem do świata dwie zewnętrzne kamery. Nie korzystałem z nich w pomiarach.
 
