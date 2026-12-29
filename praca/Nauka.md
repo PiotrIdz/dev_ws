@@ -1,5 +1,55 @@
 # Jak działa wizyjne pozycjonowanie kamery
 
+## Od czego zacząć, jeśli liczby się mieszają
+
+Zacznij od dwóch ruchów tej samej kamery. W obu przypadkach znacznik jest nieruchomy. Wyobraź sobie, że przesuwasz telefon w prawo. W pewnej chwili fotografowany przedmiot znajdzie się na środku ekranu. Jeśli ręka przesunie się jeszcze trochę, na kolejnym zdjęciu przedmiot będzie już z boku. Co się stanie, jeśli program oceni ustawienie telefonu z pierwszego zdjęcia?
+
+W symulacji tę sytuację można odtworzyć z dwóch prób. Z głównego katalogu repozytorium uruchom jedno polecenie.
+
+```bash
+python3 praca/dyskusja/przyklad.py
+```
+
+Program czyta [dziennik decyzji](faza/seria_01/decyzje_1.csv) i [zapis wykrytych środków](faza/seria_01/obrazy_1.csv.gz). Nie wymaga instalacji ROS. Najpierw porównaj dwa wiersze z napisem „wybrana”. Są to różne ruchy wykonane w pierwszym bloku serii głównej. W obu pierwsza decyzja uruchomiła obrót, a następna nastąpiła 1800 ms później.
+
+| Co sprawdzić | Próba 4 | Próba 1 |
+|---|---:|---:|
+| Reguła wyboru | Najnowsza klatka | Klatka mająca przynajmniej 200 ms |
+| Czas drugiej decyzji od uruchomienia symulacji | 51 215 ms | 6716 ms |
+| Czas zdjęcia według tego samego zegara | 51 184 ms | 6502 ms |
+| Wiek, czyli różnica powyższych czasów | 31 ms | 214 ms |
+| Jak daleko od środka był znacznik na wybranym zdjęciu | 5,54 px | 1,70 px |
+| Czy wynik przekraczał 4 px | Tak | Nie |
+| Po jakim czasie od początku próby program zlecił kolejny ruch | 1,8 s | 3,6 s |
+| Kiedy według obrazów znacznik wszedł do pasma i już w nim został | 2,396 s | 4,193 s |
+
+**Skąd 1,70 px?** W drugiej decyzji próby 1 środek turkusowej plamy był przesunięty o 1,46981 px w lewo i 0,85182 px w górę względem punktu zadanego. Te odległości tworzą przyprostokątne trójkąta. Pierwiastek z sumy ich kwadratów to 1,69880 px. Program porównuje wynik przed zaokrągleniem z progiem 4 px. Średnia współrzędnych wielu pikseli może dać ułamek piksela.
+
+**Skąd wiadomo, że zdjęcie wprowadziło program w błąd?** W próbie 1 zdjęcie powstało 1586 ms po pierwszej decyzji. Na obrazach z chwil 1784 i 1817 ms znacznik był już oddalony o 5,60 i 5,63 px. Chwila decyzji, 1800 ms, leży między nimi. Drugi obraz stał się dostępny później. Służy wyłącznie do sprawdzenia przebiegu.
+
+**Skąd 4,193 s?** W tej próbie pierwsza decyzja przypadła w chwili 4916 ms zegara symulacji. Odcinek spełniający kryterium rozpoczął się w chwili 9109 ms. Różnica wynosi 4193 ms. Dopiero po obejrzeniu 56 klatek tego odcinka można potwierdzić, że trwał dostatecznie długo. Ostatnia z nich pochodzi z chwili 6,008 s od początku próby. To dwie różne chwile. W tabeli podajemy początek odcinka.
+
+**Ile kosztował wybór starszego zdjęcia?** Wiek zdjęć różnił się o 214 − 31 = 183 ms. Czas centrowania wzrósł o 4,193 − 2,396 = 1,797 s. Duża część tego czasu to oczekiwanie na kolejną decyzję. W tym przykładzie wystarczyły dwa polecenia w obu próbach. Porównaj też odczyt osi na [rysunku z pierwszym i ostatnim wejściem](dyskusja/wejscia.png). Dla tych samych ruchów różnica wynosi 4,366 − 2,572 = 1,794 s. Oś i detektor oceniają położenie inaczej.
+
+### Które liczby były znane przed doświadczeniem
+
+| Liczba | Skąd się wzięła |
+|---|---|
+| 30 Hz i około 33,3 ms | Kamera ma wykonać 30 zdjęć w sekundę. 1000 ms podzielone przez 30 daje nominalny odstęp. |
+| 1,5 s | Czas zadanej trajektorii. Rzeczywiste położenie może jeszcze się zmieniać po tym czasie. |
+| 1,8 s | Ustawiony okres decyzji. Tyle samo przyjęto do potwierdzenia, że znacznik pozostał w paśmie. |
+| 100 ms | Program obsługi poleceń sprawdza je 10 razy na sekundę. |
+| 200 i 300 ms | Minimalny wiek wybieranych zdjęć. Różnica 1800 − 1500 wynosi 300 ms, a oczekiwanie na obsługę może pochłonąć około 100 ms. |
+| 15 i 75 ms | Dwie zaplanowane chwile startu wewnątrz cyklu 100 ms. Do następnego sprawdzenia zostaje nominalnie 85 lub 25 ms. |
+| 4 px | Umowny promień koła wokół punktu zadanego. Zmiana tego wymagania zmienia ocenę czasu. |
+| 0,1 i 0,2 rad | Dwie zadane wielkości odchylenia rozłożone równomiernie na dwa przeguby. Przy 0,2 rad na każdy przypada około 0,1414 rad. |
+| 5 ms i około 45 ms | Aktualizacja 200 Hz daje 5 ms na cykl. Przy założonym wzmocnieniu 0,1 uchyb za rampą po kroku odpowiada dziewięciu takim odcinkom. To odrębne zjawisko od wieku obrazu. |
+| 0,707 px | Odległość między punktami różniącymi się o pół piksela w obu kierunkach. Zmiana początku układu współrzędnych zmienia porównanie liczb. |
+
+**Sprawdzenie zrozumienia.** Czy na podstawie samego wieku 214 ms wiadomo, że pomiar jest zły? Na postoju idealna kamera może widzieć to samo przez cały ten czas. Podczas przejścia przez środek obrazu sytuacja może zmienić się w ciągu kilku klatek. Właśnie dlatego porównujemy mierzone położenie, czas i decyzję. Do rozdziałów o geometrii można wrócić po prześledzeniu tej jednej pary.
+
+## Dalsza lektura
+
 Te notatki można czytać bez uruchamiania ROS 2. Wszystkie przykłady liczbowe oznaczone jako pomiary pochodzą z tego repozytorium. Przykłady rachunkowe służą do przećwiczenia pojęć. Pełne dane są w [pilotażu](opoznienia/seria_01/) i [serii głównej](faza/seria_01/). Zacznij od jednego wiersza danych, potem wróć do teorii.
 
 | Co chcę zrozumieć | Gdzie zacząć |
