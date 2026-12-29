@@ -11,6 +11,7 @@ folder=opoznienia
 if [[ "$mode" == 1 ]]; then folder=faza; fi
 if [[ "${MGR_VERIFY:-0}" == 1 ]]; then mode=1; folder=weryfikacja; fi
 if [[ "${MGR_COMPARE:-0}" == 1 ]]; then mode=1; folder=wspolrzedne; fi
+if [[ "${MGR_PERIOD:-0}" == 1 ]]; then mode=1; folder=okres; fi
 out="praca/$folder/${1:?Podaj nowy katalog serii}"
 first=${2:-1}
 [[ "$first" =~ ^[123]$ ]] || exit 2

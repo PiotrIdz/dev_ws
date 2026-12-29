@@ -27,6 +27,7 @@ class Pilot(CenterCamera):
         self.files = []
         self.block = block
         self.compare = os.getenv('MGR_COMPARE') == '1'
+        self.period_study = os.getenv('MGR_PERIOD') == '1'
         self.record = False
         for key, columns in [
             ('obrazy', 'ns du dv'),
@@ -35,6 +36,8 @@ class Pilot(CenterCamera):
         ]:
             if self.compare and key == 'decyzje':
                 columns += ' wersja uzyte_du uzyte_dv fx fy cx cy yaw pitch'
+            if self.period_study and key == 'decyzje':
+                columns += ' okres_ms'
             stream = (path / f'{key}_{block}.csv').open('x')
             self.files.append(stream)
             writer = csv.writer(stream, lineterminator='\n')
@@ -101,11 +104,19 @@ class Pilot(CenterCamera):
             from plan_ab import plan_ab
             variants = plan_ab(self.block)
             schedule = [(.2, w, 75) for _, w in variants]
+        if self.period_study:
+            if not trace or self.compare or self.pixel_centers or os.getenv('MGR_VERIFY') == '1':
+                raise ValueError('Niezgodny tryb serii okresów')
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'okres'))
+            from plan_okres import plan
+            periods = plan(self.block)
+            schedule = [(.2, w, 15) for _, w in periods]
         for i, (angle, age, phase) in enumerate(schedule, 1):
             if self.compare:
                 version = variants[i-1][0]
                 self.pixel_centers = version == 'B'
                 print('WERSJA', version, flush=True)
+            period_ms = periods[i-1][0] if self.period_study else 1800
             self.trial = (i, angle, age)
             # Przybliżone ustawienie centralne dla turkusowego znacznika przy spawn_z=0.
             yaw, pitch = .010-angle/sqrt(2), .139-angle/sqrt(2)
@@ -130,7 +141,7 @@ class Pilot(CenterCamera):
             self.centered = False
             start = self.now()
             for k in range(7):
-                self.wait(lambda: self.now() >= start+k*1800000000)
+                self.wait(lambda: self.now() >= start+k*period_ms*1000000)
                 now = self.now()
                 ns, self.image, du, dv = max(
                     (f for f in self.frames if f[0] <= now-age*1000000), key=lambda f:f[0])
@@ -144,6 +155,8 @@ class Pilot(CenterCamera):
                 if self.compare:
                     row.extend([version, *used, *[self.info.k[j] for j in (0, 4, 2, 5)],
                                 self.joints['turret_yaw_joint'], self.joints['sensor_pitch_joint']])
+                if self.period_study:
+                    row.append(period_ms)
                 self.decyzje.writerow(row)
                 print(self.trial, k, 'wiek', (now-ns)/1e6, 'px', round(hypot(*used), 2),
                       status, flush=True)
