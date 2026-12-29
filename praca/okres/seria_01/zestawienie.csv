@@ -1,0 +1,4 @@
+okres_ms,n_os_ms,min_os_ms,mediana_os_ms,max_os_ms,n_obraz_ms,min_obraz_ms,mediana_obraz_ms,max_obraz_ms,n_koniec_mrad,min_koniec_mrad,mediana_koniec_mrad,max_koniec_mrad
+1700,3,756.0,2340.0,2385.0,3,876.0,2468.0,2562.0,3,0.53563223,0.82207856,1.33189104
+1800,3,1796.0,1800.0,2160.0,3,1798.0,1801.0,2226.0,3,-0.07831842,-0.07726841,-0.01540213
+1900,3,69.0,125.0,180.0,3,42.0,65.0,118.0,3,0.53187275,0.86285886,1.13962382
