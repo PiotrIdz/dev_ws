@@ -10,7 +10,7 @@ W symulacji tę sytuację można odtworzyć z dwóch prób. Z głównego katalog
 python3 praca/dyskusja/przyklad.py
 ```
 
-Program czyta [dziennik decyzji](faza/seria_01/decyzje_1.csv) i [zapis wykrytych środków](faza/seria_01/obrazy_1.csv.gz). Nie wymaga instalacji ROS. Najpierw porównaj dwa wiersze z napisem „wybrana”. Są to różne ruchy wykonane w pierwszym bloku serii głównej. W obu pierwsza decyzja uruchomiła obrót, a następna nastąpiła 1800 ms później.
+Program czyta [dziennik decyzji](faza/seria_01/decyzje_1.csv), [zapis wykrytych środków](faza/seria_01/obrazy_1.csv.gz) i [zapis osi kamery](faza/seria_01/poza_1.csv.gz). Nie wymaga instalacji ROS. Najpierw porównaj dwa wiersze z napisem „wybrana”. Są to różne ruchy wykonane w pierwszym bloku serii głównej. W obu pierwsza decyzja uruchomiła obrót, a następna nastąpiła 1800 ms później.
 
 | Co sprawdzić | Próba 4 | Próba 1 |
 |---|---:|---:|
@@ -31,6 +31,29 @@ Program czyta [dziennik decyzji](faza/seria_01/decyzje_1.csv) i [zapis wykrytych
 
 **Ile kosztował wybór starszego zdjęcia?** Wiek zdjęć różnił się o 214 − 31 = 183 ms. Czas centrowania wzrósł o 4,193 − 2,396 = 1,797 s. Duża część tego czasu to oczekiwanie na kolejną decyzję. W tym przykładzie wystarczyły dwa polecenia w obu próbach. Porównaj też odczyt osi na [rysunku z pierwszym i ostatnim wejściem](dyskusja/wejscia.png). Dla tych samych ruchów różnica wynosi 4,366 − 2,572 = 1,794 s. Oś i detektor oceniają położenie inaczej.
 
+### Co można sprawdzić, zmieniając jedno wymaganie
+
+Popatrz na ostatnie trzy wiersze z programu. Wszystkie dotyczą tej samej pary z tabeli 7 na stronie z podrozdziałem 7.3. Za każdym razem odejmujemy czas próby 4 od czasu próby 1.
+
+| Co obserwujemy | Kiedy uznajemy wynik za dobry | Rachunek w milisekundach |
+|---|---|---:|
+| Środek kolorowej plamy na obrazie | Do 4 px od punktu zadanego | 4193 − 2396 = 1797 |
+| Kierunek osi odczytany w Gazebo | Odchylenie odpowiada najwyżej 4 px | 4366 − 2572 = 1794 |
+| Ten sam zapis kierunku osi | Odchylenie odpowiada najwyżej 7 px | 1551 − 1552 = −1 |
+
+W każdej z tych ocen wymagamy, aby położenie utrzymało się przez co najmniej 1,8 s. Po co więc program podaje osobno pierwsze i ostatnie wejście? Wyobraź sobie dwa okręgi narysowane wokół środka kadru. Jeden ma promień 4 px, drugi 7 px. Śledź punkt odpowiadający kierunkowi do kuli.
+
+1. W próbie 1 po 1571 ms punkt wszedł do mniejszego koła. Po chwili wyszedł. Od pierwszej do ostatniej próbki w tym krótkim przejściu minęło tylko 65 ms.
+2. Przy drugiej decyzji punkt był między okręgami. Przy wymaganiu 7 px takie ustawienie wystarczało. Przy 4 px trzeba było jeszcze skorygować położenie.
+3. Po powrocie do mniejszego koła punkt pozostał w nim do końca próby. Dopiero ten powrót spełnił wymaganie przy 4 px. Zobacz, jak przesuwa się pełny punkt względem pustego na rys. 11.
+4. Odstęp próbek osi wynosił 5 ms. Różnicy −1 ms z ostatniego wiersza nie interpretujemy jako przyspieszenia.
+
+**Co było z góry wiadome?** Gdy program przepuścił jedną okazję do korekty, na następną musiał poczekać około 1,8 s. Wynika to z harmonogramu.
+
+**Co trzeba było sprawdzić?** Czy na wybranym zdjęciu kamera wyglądała na dobrze ustawioną, czy w chwili decyzji nadal była dobrze ustawiona i jak długo trwał skutek tej decyzji. Przy pierwszym przejściu przez środek wystarczało kilka setnych sekundy, żeby ocena się zmieniła. W niektórych próbach weryfikacyjnych program od razu zlecił ruch, po którym potrzebował jeszcze jednego. Dlatego nie wolno tłumaczyć wszystkich wyników czekaniem na następną decyzję.
+
+**Czego nie zrobiliśmy w tym rachunku?** Nie uruchomiliśmy sterownika z progiem 7 px. Zmieniliśmy tylko sposób oceniania już zarejestrowanych ruchów. Gdyby program miał inny próg, mógłby wydać inne polecenia. Wyniki dla pozostałych par są w tabeli 15 w podrozdziale 9.5.
+
 ### Które liczby były znane przed doświadczeniem
 
 | Liczba | Skąd się wzięła |
@@ -47,6 +70,17 @@ Program czyta [dziennik decyzji](faza/seria_01/decyzje_1.csv) i [zapis wykrytych
 | 0,707 px | Odległość między punktami różniącymi się o pół piksela w obu kierunkach. Zmiana początku układu współrzędnych zmienia porównanie liczb. |
 
 **Sprawdzenie zrozumienia.** Czy na podstawie samego wieku 214 ms wiadomo, że pomiar jest zły? Na postoju idealna kamera może widzieć to samo przez cały ten czas. Podczas przejścia przez środek obrazu sytuacja może zmienić się w ciągu kilku klatek. Właśnie dlatego porównujemy mierzone położenie, czas i decyzję. Do rozdziałów o geometrii można wrócić po prześledzeniu tej jednej pary.
+
+### Jak samemu sprawdzić wniosek na innej parze
+
+Otwórz [zestawienie wersji A i B](wspolrzedne/seria_01/proby.csv). Odszukaj blok 1, próby 1 i 2. Oba ruchy wykonano z najnowszym zdjęciem. Zasłoń na razie [gotowe różnice](wspolrzedne/seria_01/pary.csv).
+
+- Z kolumny `gz_wejscie_s` odczytaj 2,507 s dla A i 2,326 s dla B. Odejmij A od B i pomnóż przez 1000. Wynik −181 ms oznacza wcześniejsze wejście w B.
+- Z kolumny `gz_koniec_mrad` odczytaj 0,61226479 i 0,03942239 mrad. Odejmij w tej samej kolejności. Po zaokrągleniu różnica wynosi −0,573 mrad.
+- Sprawdź `wiek2_ms`. Otrzymasz 42 i 27 ms. Wiek też się zmienił. Ta para pokazuje różnicę między przebiegami, ale nie pozwala obliczyć, jaka część poprawy wynikała wyłącznie ze zmiany współrzędnych.
+- Porównaj to z pierwszym wierszem tabeli 18 w załączniku B. Potem spróbuj samodzielnie odtworzyć wynik dla prób 3 i 4. Tym razem zdjęcie w B było starsze.
+
+Do samodzielnego sprawdzenia zostają także opis własnego udziału w przygotowaniu stanowiska i tekstu oraz fragmenty lektur wskazane w [notatkach do literatury](Literatura.md). Warto umieć wskazać w projekcie, od którego momentu obliczenia są własne, co robi gotowa biblioteka i z jakiej pomocy korzystano.
 
 ## Dalsza lektura
 
