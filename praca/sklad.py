@@ -1,10 +1,17 @@
-"""Roboczy PDF z Praca.md. Python 3, ReportLab, Matplotlib, CairoSVG, Pillow i fonty Liberation Sans."""
+"""Roboczy PDF z Praca.md. Python 3, ReportLab, Matplotlib, CairoSVG lub librsvg, Pillow i fonty Liberation Sans."""
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.sax.saxutils import escape
 import re
-import cairosvg
+try:
+    import cairosvg
+except ImportError:
+    import cairo
+    import gi
+    gi.require_version('Rsvg', '2.0')
+    from gi.repository import Rsvg
+    cairosvg = None
 from PIL import Image as Bitmap
 from matplotlib.mathtext import math_to_image
 from matplotlib.font_manager import FontProperties
@@ -62,7 +69,7 @@ def link(m):
     text,url = m.groups()
     if not url.startswith('https://'):
         path = (base/url).resolve().relative_to(base.parent)
-        url = 'https://github.com/PiotrIdz/dev_ws/blob/19431b1b73afa7f795916062ec45b65de7f11e48/'+str(path)
+        url = 'https://github.com/PiotrIdz/dev_ws/blob/5c1f014c0b16e3ef82dadc045123b5eccfbe2035/'+str(path)
     return f'<a href="{url}">{text}</a>'
 
 
@@ -71,6 +78,7 @@ def markup(s):
         v = re.sub(r'\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)',link,escape(v))
         v = re.sub(r'\*\*(.*?)\*\*',r'<b>\1</b>',v)
         v = re.sub(r'\*([^*]+)\*',r'<i>\1</i>',v)
+        v = re.sub(r'(\d) (ms|px|mrad|rad|µrad|Hz|s|mm|m)\b', r'\1' + '\u00a0' + r'\2', v)
         return re.sub(r'(?<!\S)([aAiIoOuUwWzZ]) ',r'\1'+'\u00a0',v)
     return ''.join(inline(re.match(r'\$(.*)\$',v)) if v.startswith('$') else plain(v)
                    for v in re.split(r'(\$[^$]+\$)',s) if v)
@@ -113,7 +121,17 @@ def figure(v):
                                  'a34319':'555555', 'cfdae1':'bbbbbb', 'e8f4f3':'eeeeee',
                                  'e2f1ef':'dddddd', 'f2f6f7':'f5f5f5'}.items():
                 svg = svg.replace('#'+color, '#'+shade)
-            cairosvg.svg2png(bytestring=svg.encode(),write_to=str(dest),output_width=2060)
+            if cairosvg:
+                cairosvg.svg2png(bytestring=svg.encode(),write_to=str(dest),output_width=2060)
+            else:
+                handle = Rsvg.Handle.new_from_data(svg.encode())
+                _, _, _, _, _, box = handle.get_intrinsic_dimensions()
+                size = Rsvg.Rectangle()
+                size.width = 2060
+                size.height = round(size.width * box.height / box.width)
+                surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(size.width), int(size.height))
+                handle.render_document(cairo.Context(surface), size)
+                surface.write_to_png(str(dest))
         path=dest
     with Bitmap.open(path) as im:
         x,y = im.size
@@ -141,6 +159,14 @@ def data_table(v):
         ratios = [.145,.095,.15,.135,.135,.17,.17]
     if v.startswith('| Kierunek startu | Blok'):
         ratios = [.195,.08,.17,.17,.145,.24]
+    for prefix, columns in (
+            ('| Wielkość | Wartość', [.32,.23,.45]),
+            ('| Seria | Warunki', [.19,.4,.15,.26]),
+            ('| Wielkość | Próba', [.5,.25,.25]),
+            ('| Przewidywanie', [.4,.25,.35]),
+            ('| Promień oceny', [.16,.28,.28,.28])):
+        if v.startswith(prefix):
+            ratios = columns
     return Table(data,colWidths=[width*r for r in ratios],style=TableStyle([
         ('LINEABOVE',(0,0),(-1,0),.8,colors.black),
         ('LINEBELOW',(0,0),(-1,0),.5,colors.black),
@@ -165,7 +191,7 @@ def render(old):
           Spacer(1,3*mm),centered('Wersja robocza do konsultacji',11,'LI'),
           Spacer(1,54*mm),centered('Warszawa 2026',12)]
     cap=style(9,11.5,spaceBefore=5,spaceAfter=5)
-    body=style(11,13.8,spaceAfter=5,alignment=4,autoLeading='max')
+    body=style(11,13.8,spaceAfter=4,alignment=4,autoLeading='max')
     chapter=''
     heads,figs,tabs=[],[],[]
     toc=[]
@@ -179,12 +205,12 @@ def render(old):
     def listing(items):
         result=[]
         for tag,label,lev in items:
-            st=style(10 if lev else 10.5,12.6,'L' if lev else 'LB',leftIndent=12*lev)
+            st=style(9.8 if lev else 10.5,12.1,'L' if lev else 'LB',leftIndent=12*lev)
             pair=[Paragraph(f'<a href="#{tag}">'+escape(label)+'</a>',st),
                   Paragraph(str(old.get(tag,0)),style(10,12.6,'L',alignment=2))]
             result.append(Table([pair],colWidths=[width-25,25],style=TableStyle([
-                ('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),1.6 if lev else 4),
-                ('BOTTOMPADDING',(0,0),(-1,-1),1.6),('LEFTPADDING',(0,0),(-1,-1),0),
+                ('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),1.2 if lev else 3),
+                ('BOTTOMPADDING',(0,0),(-1,-1),1.2),('LEFTPADDING',(0,0),(-1,-1),0),
                 ('RIGHTPADDING',(0,0),(-1,-1),0)])))
         return result
     for v in seq:
@@ -205,7 +231,7 @@ def render(old):
                 flow.append(PageBreak())
             header(chapter)
         elif v.startswith('### '):
-            if chapter=='Bibliografia' and v.startswith('### Dokumentacja'):
+            if v == '### Dokumentacja techniczna i metodyka doświadczeń':
                 flow.append(PageBreak())
             header(v[4:],1)
         elif v.startswith('!['):
@@ -247,7 +273,7 @@ def render(old):
             if 'dostęp' in v:
                 url = re.search(r'\]\((https://[^)]+)\)', v)[1]
                 extra = '<br/><font size="8.6">'+escape(url)+'</font>'
-            flow.append(KeepTogether([Paragraph(markup(v)+extra,style(10,12.8,spaceAfter=7))]))
+            flow.append(KeepTogether([Paragraph(markup(v)+extra,style(9.7,11.8,spaceAfter=5))]))
         elif chapter=='Wykaz symboli i skrótów' and ' • ' in v:
             symbol, desc = v.split(' • ', 1)
             row = [Paragraph(markup(c),style(10.5,13,autoLeading='max')) for c in (symbol,desc)]
@@ -259,7 +285,7 @@ def render(old):
             if v.startswith('[') and ' · [' in v:
                 continue
             flow.append(Paragraph(markup(v),body))
-    assert len(tabs)==13 and len(figs)==14
+    assert len(tabs)==18 and len(figs)==15
     # Tabele w załącznikach są wczytywane po spisie tabel.
     flow[table_list_at:table_list_at]=listing(tabs)
     flow[toc:toc]=listing(heads)

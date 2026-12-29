@@ -1,6 +1,6 @@
 # Od wersji roboczej do złożenia pracy magisterskiej
 
-Stan na 28 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PDF](../output/pdf/Praca_robocza.pdf), [notatki do literatury](Literatura.md) oraz [ocenę krytyczną](Recenzja.md). Próby centrowania są zamknięte. Dodano analizę modelu pozycyjnego oraz uzupełniający pomiar w Gazebo z ruchem samego azymutu. Tytuły w obu językach są propozycją. Termin ukończenia tekstu w planie pracy jest terminem własnym.
+Stan na 29 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PDF](../output/pdf/Praca_robocza.pdf), [notatki do literatury](Literatura.md) oraz [ocenę krytyczną](Recenzja.md). Próby centrowania są zamknięte. Dodano analizę modelu pozycyjnego oraz uzupełniający pomiar w Gazebo z ruchem samego azymutu. Tytuły w obu językach są propozycją. Termin ukończenia tekstu w planie pracy jest terminem własnym.
 
 ## 1. Temat i wznowienie
 
@@ -11,9 +11,9 @@ Stan na 28 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PD
 
 ## 2. Praca dla promotora
 
-- [x] Dziesięć rozdziałów, streszczenia z tytułami i słowami kluczowymi po polsku i angielsku, bibliografia, wykaz oznaczeń, spisy, 14 rysunków, 13 tabel, opis archiwum badań i porównania w blokach w załączniku B.
-- [x] Przygotowano osobne archiwum Dane_do_recenzji_2026-12-28.zip i [instrukcję odtworzenia](Odtworzenie.md). W kopii danych uruchomiono 41 testów. Po ponownym przeliczeniu serii jednoosiowej porównano jej pliki z oryginałami, łącznie z rysunkiem i kontrolą 3100 klatek RGB. Archiwum jest przeznaczone do analizy zarejestrowanych pomiarów.
-- [x] Sprawdzono zgodność 22 pozycji bibliografii z cytowaniami, wskazanymi fragmentami źródeł i plikiem BibTeX. Ujęcia z Gazebo na rys. 2 wykonano po pomiarach.
+- [x] Dziesięć rozdziałów, streszczenia z tytułami i słowami kluczowymi po polsku i angielsku, bibliografia, wykaz oznaczeń, spisy, 15 rysunków, 18 tabel i trzy załączniki. Tabela 7 prowadzi przez jedną parę prób. Tabela 15 pokazuje, jak wynik zmienia się przy innej tolerancji oceny. Tabela 16 zestawia przewidywania i wyniki.
+- [x] Przygotowano osobne archiwum Dane_do_recenzji_2026-12-29.zip i [instrukcję odtworzenia](Odtworzenie.md). W kopii danych uruchomiono 41 testów. Po ponownym przeliczeniu serii jednoosiowej porównano jej pliki z oryginałami, łącznie z rysunkiem i kontrolą 3100 klatek RGB. Archiwum jest przeznaczone do analizy zarejestrowanych pomiarów.
+- [x] Zestawiono wszystkie 26 pozycji bibliografii z odwołaniami w tekście, PDF i plikiem BibTeX. Zakres sprawdzenia opisano w notatkach. W dwóch z czterech dodanych publikacji wykorzystano wyłącznie informacje ze streszczeń i opisów wydawcy. Ujęcia z Gazebo na rys. 2 wykonano po pomiarach.
 - [ ] Samodzielnie sprawdzić wyprowadzenia, przykładową parę pomiarów i interpretację wyników. Przeczytać wykorzystane fragmenty publikacji. Rozróżnić raport Zhanga i późniejszy artykuł. Szczegóły w [notatkach](Literatura.md).
 - [ ] Uzgodnić z promotorem sposób wykazania własnego wkładu oraz zakres dopuszczalnego korzystania z narzędzi wspomagających programowanie i redakcję, w tym generatywnej AI. Udokumentować faktyczny zakres ich użycia. Zweryfikować treść i autorstwo przed złożeniem oświadczenia o samodzielności.
 - [ ] Przekazać tekst do uwag, nanieść poprawki i uzyskać akceptację ukończonej pracy. Sprawdzić, czy promotor i recenzent będą mieli dostęp do materiału z załącznika A. Uzgodnić sposób przekazania przygotowanego archiwum danych.
@@ -27,4 +27,4 @@ Stan na 28 grudnia 2026 r. Wersja do konsultacji obejmuje [tekst](Praca.md), [PD
 
 ## Ponowne przygotowanie PDF do konsultacji
 
-Z katalogu głównego repozytorium uruchomić `python3 praca/sklad.py`. Potrzebne są Python 3, ReportLab, Matplotlib, CairoSVG, Pillow, systemowa biblioteka Cairo i rodzina Liberation Sans w katalogu `/usr/share/fonts/truetype/liberation`. Skrypt składa tekst z pliku Praca.md, numeruje strony i tworzy spisy. Nie wykonuje symulacji. Nadpisuje wyłącznie roboczy PDF. Odsyłacze do danych wskazują wersję projektu z dnia zamknięcia badań.
+Z katalogu głównego repozytorium uruchomić `python3 praca/sklad.py`. Potrzebne są Python 3, ReportLab, Matplotlib, Pillow, systemowa biblioteka Cairo, CairoSVG lub librsvg z modułami gi i cairo i rodzina Liberation Sans w katalogu `/usr/share/fonts/truetype/liberation`. Skrypt składa tekst z pliku Praca.md, numeruje strony i tworzy spisy. Nie wykonuje symulacji. Nadpisuje wyłącznie roboczy PDF. Odsyłacze do danych wskazują wersję 5c1f014 z danymi pomiarowymi i skryptem do przykładu.

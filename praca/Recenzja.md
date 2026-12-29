@@ -4,16 +4,16 @@ Materiał do przygotowania pracy i obrony. Ocena dotyczy [tekstu](Praca.md), [we
 
 ## Ponowna ocena z 29 grudnia 2026 r.
 
-Najwięcej do obrony daje porównanie dwóch ruchów, po których kamera po raz pierwszy przechodzi przez pasmo niemal jednocześnie, lecz wraca do niego w różnym czasie. Warto postawić we wstępie pytanie, kiedy obraz z końca obrotu daje inną podstawę do podjęcia decyzji niż obraz dostępny później. Odpowiedź wymaga odróżnienia trzech rzeczy. Są to położenie osi w chwili zdjęcia, wynik detekcji na zdjęciu oraz położenie osi w chwili decyzji.
+Najwięcej do obrony daje porównanie dwóch ruchów, po których kamera po raz pierwszy przechodzi przez pasmo niemal jednocześnie, lecz wraca do niego w różnym czasie. We wstępie postawiono pytanie, kiedy obraz z końca obrotu daje inną podstawę do podjęcia decyzji niż obraz dostępny później. Odpowiedź wymaga odróżnienia trzech rzeczy. Są to położenie osi w chwili zdjęcia, wynik detekcji na zdjęciu oraz położenie osi w chwili decyzji.
 
-Najtrudniejsze pytanie recenzenta dotyczy celowego doboru czasów. Rampa trwa 1,5 s, a program ponawia ocenę co 1,8 s. Sięgnięcie o 300 ms wstecz wypada blisko końca rampy już z założenia. Taki dobór pozwala zbadać przypadek graniczny. Nie wiadomo, jak często podobne warunki występują w innych urządzeniach. Kamera pracuje nominalnie z częstotliwością 30 Hz, ale między decyzjami upływa około 54 okresów kamery. Warto nazwać ten sposób pracy serią oddzielnych korekt położenia. W [pracy Liu i współautorów, część 2](https://www.mdpi.com/1424-8220/24/14/4626) analizowano wielokrotne wykorzystanie informacji w szybszej pętli i przewidywanie zmian cech obrazu. Tu program ma wiele nowych obrazów i na potrzeby doświadczenia wybiera jeden z nich. To istotna różnica przy odnoszeniu wyników do literatury.
+Najtrudniejsze pytanie recenzenta dotyczy celowego doboru czasów. Rampa trwa 1,5 s, a program ponawia ocenę co 1,8 s. Sięgnięcie o 300 ms wstecz wypada blisko końca rampy już z założenia. Taki dobór pozwala zbadać przypadek graniczny. Nie wiadomo, jak często podobne warunki występują w innych urządzeniach. Kamera pracuje nominalnie z częstotliwością 30 Hz, ale między decyzjami upływa około 54 okresów kamery. Jest to seria oddzielnych korekt położenia. W [pracy Liu i współautorów, część 2](https://www.mdpi.com/1424-8220/24/14/4626) analizowano wielokrotne wykorzystanie informacji w szybszej pętli i przewidywanie zmian cech obrazu. Tu program ma wiele nowych obrazów i na potrzeby doświadczenia wybiera jeden z nich. To istotna różnica przy odnoszeniu wyników do literatury.
 
 ### Co wynika z ponownego odczytu danych
 
 [Skrypt kontroli](dyskusja/sprawdzenie_oceny.py) korzysta z dzienników decyzji, wyników detekcji i zapisów położenia kamery. W katalogu głównym projektu wystarczy uruchomić `python3 praca/dyskusja/sprawdzenie_oceny.py` z zainstalowaną biblioteką NumPy. Obliczenia nie zmieniają plików z wynikami.
 
 - W 78 próbach sprawdzono 546 decyzji. Zapisane wskazania odpowiadają wybranym klatkom i regule porównania z progiem. Czasy z obrazów zgadzają się z zestawieniami. Dla 60 prób z zapisem osi potwierdzono również czas z geometrii oraz medianę kąta końcowego. Kontrola zaczyna się od wyników detekcji. Bez historii czasu odbioru każdej klatki w tych seriach nie można niezależnie odtworzyć pełnej zawartości bufora w chwili decyzji.
-- W sześciu parach serii głównej dla 0,2 rad rzeczywista różnica wieku przy drugiej decyzji wynosiła 163 do 185 ms. Oznaczenie 200 ms określa dolną granicę wieku w jednym wariancie. Przy opisie przykładu z rozdziału 1 warto podać także wynik odniesienia z próby 4 tego samego bloku. Wiek wynosił tam 31 ms wobec 214 ms w próbie 1.
+- W sześciu parach serii głównej dla 0,2 rad rzeczywista różnica wieku przy drugiej decyzji wynosiła 163 do 185 ms. Oznaczenie 200 ms określa dolną granicę wieku w jednym wariancie. W tabeli 7 wynik odniesienia pochodzi z próby 4 tego samego bloku. Wiek wynosił tam 31 ms wobec 214 ms w próbie 1.
 - W dwunastu próbach serii głównej przy minimum 300 ms pierwsza wybrana klatka miała 307 do 326 ms. Kontrola postoju w ostatnich 300 ms przed decyzją nie obejmowała więc tej klatki. Dodatkowe porównanie obu współrzędnych na wybranym zdjęciu ze wszystkimi klatkami z tego okna dało maksymalną różnicę 0 px. Potwierdza to zgodność wskazań na starcie w tych zapisach.
 
 ### Jak silnie wniosek zależy od wymaganej dokładności
@@ -34,15 +34,15 @@ Dla każdej próby serii głównej wybrano ostatnią próbkę osi ze znacznikiem
 
 W weryfikacji przy 7 px w dwóch parach z odroczeniem różnice wyniosły −3 i 0 ms. W pozostałych czterech parach, w których program wysłał trzecie polecenie, wyniosły od 2530 do 2738 ms. Sama rozpiętość w prawej kolumnie ukrywa tę różnicę. Podział według liczby poleceń powstał po wykonaniu prób. Nie były to oddzielnie losowane warunki. Wyniki uzasadniają opis dwóch przebiegów, bez szacowania częstości ich występowania.
 
-### Decyzje dotyczące zakresu i tekstu
+### Jak uwzględniono uwagi w pracy
 
-1. **Zachować serię główną, weryfikację i porównanie wersji programu.** W streszczeniach dopisać wynik porównania A i B wraz z ograniczeniem do jednej fazy i jednego kierunku. Wariant B nadal odraczał korektę we wszystkich trzech próbach ze starszą klatką. Zmienione współrzędne i różny rzeczywisty wiek zdjęć nie pozwalają przypisać całej poprawy jednej przyczynie.
-2. **Uporządkować rozdziały 3, 5 i 9.** Przedstawić w jednym miejscu plan czterech serii, miary główne, dane rejestrowane w każdej serii oraz sposób parowania prób. Oddzielić elementy opracowane w projekcie od gotowych funkcji Gazebo, ROS 2 i OpenCV. Przenieść opis metody i wyników A/B z dyskusji do części doświadczalnej. W dyskusji wyjaśnić, dlaczego ponowne przeliczenie jednej klatki prowadziło do innego przewidywania niż pełna próba.
-3. **Uściślić rozdziały 7 i 10.** Dodać sprawdzenie początkowej klatki oraz krótką kontrolę tolerancji, oznaczoną jako analiza po pomiarach. Zastąpić niejednoznaczne określenie „druga korekta” przez „drugie polecenie” lub „pierwsza korekta po ruchu początkowym”. Ograniczyć opis wyniku 45 ms do modelu interfejsu pozycyjnego. [Dokumentacja wersji Jazzy](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html#notes-on-the-command-interface) podaje domyślne wzmocnienie i zależność prędkości od uchybu. Aktywnej wartości w trakcie prób nie zapisano.
-4. **Skrócić opis jednej osi.** Zostawić przykład wyboru innego zdjęcia według czasu odbioru i czasu wykonania. W czterech z pięciu par przy pierwszym podejściu tylko odstępy między odbiorami przekroczyły limit w oknie kontroli. Tylko w trzeciej parze wykryto także odstęp ponad limit między znacznikami zdjęć. Widać to w [dzienniku luk](jedna_os/obraz/luki.csv) po wyborze serii 03, bloków 1 do 5 i kolumny okno równej 1. Nie każdą taką przerwę można nazwać utratą klatki. Po powtórzeniach tylko jedna para spełniła oba kryteria. Szczegóły techniczne mogą trafić do załącznika.
-5. **Pozostawić budowę osi USB jako możliwość.** Bez niezależnego pomiaru kąta i bez pętli wizyjnej można sprawdzić powtarzalność położenia znacznika na odbieranych obrazach. Taka próba nie potwierdzi wartości 1,8 s ani dokładności dwóch osi. Nie ma uzasadnienia do dokładania testów masy, szumu, ruchomego obiektu ani rozbudowy scenerii na potrzeby obecnego pytania.
+- Pytanie badawcze i trzy pytania pomocnicze są w podrozdziale 1.1. W podrozdziałach 1.2 i 3.3 rozdzielono programy stanowiska od gotowych elementów Gazebo, ROS 2 i OpenCV. Podrozdział 2.4 porównuje zastosowaną metodę z rozwiązaniami z literatury.
+- W tabeli 2 zestawiono parametry i ich pochodzenie. Rysunek 7 i tabela 5 pokazują kolejność i liczebność serii. Rozdział 5 uzasadnia dobór chwil decyzji i zdjęć. W podrozdziale 4.4 zachowano zastrzeżenie o braku odczytu aktywnego wzmocnienia.
+- Tabela 7 łączy przykład ze wstępu z rzeczywistymi danymi z dwóch prób. Sprawdzenie okna początkowego przy minimum 300 ms opisano w podrozdziale 7.4, a ocenę niezależną od wymogu potwierdzania przez 1,8 s w podrozdziale 7.6. Odstępy między decyzjami nadal wynoszą nominalnie 1,8 s.
+- Próby A i B opisano w podrozdziale 8.6. Wynik i ograniczenia są też w obu streszczeniach i wnioskach. Tabela 15 dotyczy ponownej oceny zarejestrowanych ruchów. Tabela 16 pokazuje również przewidywanie, które sprawdziło się tylko w dwóch z sześciu prób.
+- W podrozdziale 9.6 rozróżniono czas wykonania i odebrania zdjęcia. Szczegóły powtórzeń jednoosiowych przeniesiono do załącznika C. Dla kontroli ciągłości w [dzienniku luk](jedna_os/obraz/luki.csv) wybierz serię 03, bloki 1 do 5 i okno równe 1. Tylko jedna z pięciu par po powtórzeniach spełniła oba warunki w całości.
 
-Powyższe uwagi odnoszą się do tekstu z 28 grudnia. Nie zostały jeszcze wprowadzone do rozdziałów ani do PDF. Zestawienie tolerancji jest materiałem do dyskusji, bez zmiany protokołu, pierwotnych tabel i archiwum z 28 grudnia.
+**Decyzja o dalszych badaniach.** Pozostawiłbym obecny zakres. Budowa jednej osi USB bez niezależnego pomiaru kąta i bez pętli wizyjnej umożliwiłaby ocenę powtarzalności przesunięcia znacznika na odbieranych obrazach. Nie potwierdziłaby wartości 1,8 s ani dokładności dwóch osi. Nie ma uzasadnienia do dokładania testów masy, szumu, ruchomego obiektu ani rozbudowy scenerii na potrzeby obecnego pytania.
 
 ## Czy praca jest gotowa do oceny
 
@@ -66,19 +66,19 @@ Wartość 45 ms ma uzasadnienie w modelu interfejsu pozycyjnego. Sprawdzenie na 
 
 Po pominięciu korekty program czeka do następnej decyzji. Przy okresie 1,8 s wielkość takiej zwłoki można przewidzieć bez symulacji. Trudniejsze pytanie brzmi, kiedy sterownik pominie potrzebną korektę i czy widać to w ruchu osi, jeśli usunie się wymóg potwierdzania wyniku przez 1,8 s.
 
-Na rys. 10 widać, że różnica czasu pierwszego wejścia mieściła się w granicach jednego odstępu próbkowania. W tych samych sześciu parach ostatnie wejście następowało przy starszym obrazie o 1,790 do 1,800 s później. Ostatnie wejście wyznaczono bez wymogu minimalnego czasu pobytu, na podstawie próbek do końca dwunastej sekundy. To kontrola wykonana po badaniach. Nie jest kolejnym niezależnym doświadczeniem.
+Na rys. 11 widać, że różnica czasu pierwszego wejścia mieściła się w granicach jednego odstępu próbkowania. W tych samych sześciu parach ostatnie wejście następowało przy starszym obrazie o 1,790 do 1,800 s później. Ostatnie wejście wyznaczono bez wymogu minimalnego czasu pobytu, na podstawie próbek do końca dwunastej sekundy. To kontrola wykonana po badaniach. Nie jest kolejnym niezależnym doświadczeniem.
 
 Najlepszym przykładem do obrony jest [próba 3 z drugiego bloku serii głównej](dyskusja/wejscia.csv). W chwili wykonania zdjęcia kamera była odchylona o 4,127 mrad przy limicie 3,608 mrad. Na [tym samym obrazie](dyskusja/prog.csv) algorytm wyznaczył 3,81 px przy limicie 4 px. Już w chwili pomiaru obie oceny różniły się. Przypisanie wszystkich odroczeń ruchowi kamery w czasie oczekiwania na decyzję byłoby nieuprawnione. Dla porównania w pierwszej próbie pierwszego bloku obie oceny były zgodne, a po wykonaniu zdjęcia oś opuściła pasmo.
 
-Na rys. 9 dwie klatki mają po 314 ms. Ich wiek jest taki sam, ale czas od początku próby do wykonania zdjęcia i późniejszy obrót kamery są różne. Po obu stronach progu znalazły się dwa wyniki obliczeń. Nie ustalono jednej fizycznej przyczyny tej różnicy. Przekroczenie progu o 0,002 px nie świadczy o takiej dokładności pomiaru.
+Na rys. 10 dwie klatki mają po 314 ms. Ich wiek jest taki sam, ale czas od początku próby do wykonania zdjęcia i późniejszy obrót kamery są różne. Po obu stronach progu znalazły się dwa wyniki obliczeń. Nie ustalono jednej fizycznej przyczyny tej różnicy. Przekroczenie progu o 0,002 px nie świadczy o takiej dokładności pomiaru.
 
 ## Trzy wyniki, które warto umieć sprawdzić
 
 | Pytanie recenzenta | Co wynika z danych | Gdzie sprawdzić |
 |---|---|---|
-| Skąd prawie 1,8 s różnicy przy zmianie warunku o 200 ms? | Dla 0,2 rad różnice w parach wyniosły od 1,783 do 1,800 s przy fazie 15 ms i od 1,795 do 1,800 s przy 75 ms. Gdy sterownik pominął korektę, następną decyzję mógł podjąć dopiero po 1,8 s. | [Warunki serii głównej](faza/seria_01/warunki.csv), rozdz. 7.3 |
+| Skąd prawie 1,8 s różnicy przy zmianie warunku o 200 ms? | Dla 0,2 rad różnice w parach wyniosły od 1,783 do 1,800 s przy fazie 15 ms i od 1,795 do 1,800 s przy 75 ms. Gdy sterownik pominął korektę, następną decyzję mógł podjąć dopiero po 1,8 s. | [Warunki serii głównej](faza/seria_01/warunki.csv), podrozdz. 7.4 |
 | Czy starsza klatka przyspieszyła ruch o ponad sekundę? | Dla 0,1 rad, fazy 75 ms i pierwszego bloku różnica wyniosła −1,567 s z obrazu, +0,001 s z orientacji i −0,016 s po dopuszczeniu przerwy do 100 ms przy ponownej ocenie. Pierwszej liczby nie można przypisać zmianie dynamiki. | [Różnice, blok 1, próby 3 i 12](dyskusja/roznice.csv), rozdz. 9.4 |
-| Czy usunięcie rozbieżności o około 0,7 px rozwiązało problem czasu? | W sześciu parach A i B zmalał kąt końcowy, ale przy starszej klatce w obu wersjach pozostawało odroczenie. Badanie objęło tylko +0,2 rad i fazę 75 ms. | [Porównania w blokach](wspolrzedne/seria_01/pary.csv), rozdz. 9.5 |
+| Czy usunięcie rozbieżności o około 0,7 px rozwiązało problem czasu? | W sześciu parach A i B zmalał kąt końcowy, ale przy starszej klatce w obu wersjach pozostawało odroczenie. Badanie objęło tylko +0,2 rad i fazę 75 ms. | [Porównania w blokach](wspolrzedne/seria_01/pary.csv), podrozdz. 8.6 |
 
 ## Najpoważniejsze zastrzeżenia
 
@@ -110,7 +110,7 @@ W próbach centrowania nie zachowano sekwencji RGB. Obliczenia można odtworzyć
 
 ## Ocena rozdziałów po zmianach
 
-- **Rozdziały 1 i 2.** Pytanie badawcze jest mierzalne. Przy ocenie literatury warto oddzielić badania dynamiki sterowania wizyjnego od dokumentacji oprogramowania. Pierwsze uzasadniają przyjęte rozróżnienia, druga pozwala sprawdzić działanie stanowiska. W bibliografii pozostało 12 publikacji i 10 pozycji dokumentacyjnych.
+- **Rozdziały 1 i 2.** Pytanie badawcze jest mierzalne. Przy ocenie literatury warto oddzielić badania dynamiki sterowania wizyjnego od dokumentacji oprogramowania. Pierwsze uzasadniają przyjęte rozróżnienia, druga pozwala sprawdzić działanie stanowiska. W bibliografii jest 16 publikacji i 10 pozycji dokumentacyjnych.
 - **Rozdziały 3 i 4.** Model i pomiar rampy wyjaśniają wybór chwil wykonania zdjęć. Wnioskowanie o rzeczywistym napędzie byłoby za daleko idące. Analiza szumu na jednej klatce, zmiana masy razem z bezwładnością oraz dopasowanie do już znanego obrotu pozostały w [materiałach pomocniczych](Proby_pomocnicze.md). Żadna z tych prób nie rozstrzyga głównego pytania.
 - **Rozdziały 5 i 6.** Definicje czasu, kąta i odroczenia poprzedzają wyniki. Pilotaż posłużył do sformułowania przewidywań. Jego 18 prób nie należy dodawać do powtórzeń serii głównej.
 - **Rozdziały 7 i 8.** Najważniejszy jest wynik weryfikacji. Wydłużenie czasu się powtórzyło, a przewidywane odroczenie wystąpiło tylko w dwóch z sześciu prób. W pozostałych czterech pojawiła się dodatkowa korekta. Drugi kierunek ruchu sprawdzono wzdłuż tej samej przekątnej.
@@ -118,15 +118,15 @@ W próbach centrowania nie zachowano sekwencji RGB. Obliczenia można odtworzyć
 
 ## Co udało się odtworzyć
 
-W rozpakowanej kopii archiwum z 27 grudnia 2026 r. ponownie przeliczono pomiary dynamiki i cztery serie centrowania obejmujące kolejno 18, 36, 12 i 12 prób. Po uruchomieniu poleceń z [instrukcji](Odtworzenie.md) wyniki były zgodne bajt po bajcie z archiwum. Wszystkie 21 testów zakończyło się powodzeniem. W 60 próbach z zapisem orientacji czas potwierdzonego wejścia osi pokrywał się z czasem ostatniego wejścia przed końcem obserwacji. Nie uruchamiano ponownie Gazebo.
+W rozpakowanej kopii danych z 29 grudnia 2026 r. ponownie przeliczono pomiary dynamiki i cztery serie centrowania obejmujące kolejno 18, 36, 12 i 12 prób. W 60 próbach z zapisem orientacji czas potwierdzonego wejścia osi pokrywał się z czasem ostatniego wejścia przed końcem obserwacji. Wszystkie 41 testów zakończyło się powodzeniem. Osobno sprawdzono 3100 klatek RGB z 26 nagrań jednoosiowych. Po odtworzeniu obliczeń i wykresów w tym samym środowisku wszystkie pliki objęte spisem sum kontrolnych były identyczne z rozpakowanymi oryginałami. Podstawą była [instrukcja](Odtworzenie.md). Nie uruchamiano ponownie Gazebo.
 
-Załącznik B zawiera 24 różnice czasu z serii głównej i sześć porównań obu wersji programu. W tabeli 12 wynik dodatni oznacza dłuższe centrowanie przy starszej klatce. W tabeli 13 ujemne różnice czasu i błędu przemawiają na korzyść B.
+Załącznik B zawiera 24 różnice czasu z serii głównej i sześć porównań obu wersji programu. W tabeli 17 wynik dodatni oznacza dłuższe centrowanie przy starszej klatce. W tabeli 18 ujemne różnice czasu i błędu przemawiają na korzyść B.
 
 ## Co pozostało przed złożeniem
 
 1. Uzgodnić temat, zakres i tytuły w obu językach. Jeżeli zakres zostanie zaakceptowany, pozostawiłbym badania zamknięte.
 2. Przeczytać wykorzystane fragmenty publikacji i sprawdzić, czy odwołania oddają sens źródeł. W [notatkach do literatury](Literatura.md) lektury dodatkowe oddzielono od bibliografii.
-3. Na podstawie plików z załącznika A samodzielnie odtworzyć przykład z pierwszego rozdziału i jedną parę z tabeli 13. Wyjaśnić własny udział w projekcie, kodzie, analizie i redakcji oraz faktyczny zakres wykorzystania narzędzi pomocniczych.
+3. Na podstawie plików z załącznika A samodzielnie odtworzyć przykład z pierwszego rozdziału i jedną parę z tabeli 18. Wyjaśnić własny udział w projekcie, kodzie, analizie i redakcji oraz faktyczny zakres wykorzystania narzędzi pomocniczych.
 4. Uzyskać uwagi promotora, potwierdzić dostęp do danych, uzupełnić dokumentację i sprawdzić skład po wstawieniu właściwej strony tytułowej i karty pracy. Szczegóły zawiera [lista przed złożeniem](Do_zlozenia.md).
 
 Dodatkowe doświadczenie miałoby sens przy odrębnym pytaniu o to, czy wersja B ogranicza liczbę korekt przy fazie 15 ms. W dotychczasowym zakresie wystarczy zaznaczyć, że tego nie sprawdzono.

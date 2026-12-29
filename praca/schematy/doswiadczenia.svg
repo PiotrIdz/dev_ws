@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="792pt" height="385.92pt" viewBox="0 0 792 385.92" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.6.3, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 385.92
+L 792 385.92
+L 792 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 10.8 79.92
+L 234 79.92
+L 234 45.36
+L 10.8 45.36
+z
+" clip-path="url(#p222e10f947)" style="fill: #ffffff; stroke: #183347; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 122.4 80.64
+Q 122.4 90.36 122.4 98.850163
+" clip-path="url(#p222e10f947)" style="fill: none; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 125.2 93.250163
+L 122.4 98.850163
+L 119.6 93.250163
+L 125.2 93.250163
+z
+" clip-path="url(#p222e10f947)" style="fill: #183347; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 10.8 135.36
+L 234 135.36
+L 234 100.8
+L 10.8 100.8
+z
+" clip-path="url(#p222e10f947)" style="fill: #ffffff; stroke: #183347; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 122.4 136.08
+Q 122.4 145.8 122.4 154.290163
+" clip-path="url(#p222e10f947)" style="fill: none; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 125.2 148.690163
+L 122.4 154.290163
+L 119.6 148.690163
+L 125.2 148.690163
+z
+" clip-path="url(#p222e10f947)" style="fill: #183347; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 10.8 190.8
+L 234 190.8
+L 234 156.24
+L 10.8 156.24
+z
+" clip-path="url(#p222e10f947)" style="fill: #ffffff; stroke: #183347; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 122.4 191.52
+Q 122.4 201.24 122.4 209.730163
+" clip-path="url(#p222e10f947)" style="fill: none; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 125.2 204.130163
+L 122.4 209.730163
+L 119.6 204.130163
+L 125.2 204.130163
+z
+" clip-path="url(#p222e10f947)" style="fill: #183347; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 10.8 246.24
+L 234 246.24
+L 234 211.68
+L 10.8 211.68
+z
+" clip-path="url(#p222e10f947)" style="fill: #ffffff; stroke: #183347; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 122.4 246.96
+Q 122.4 256.68 122.4 265.170163
+" clip-path="url(#p222e10f947)" style="fill: none; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 125.2 259.570163
+L 122.4 265.170163
+L 119.6 259.570163
+L 125.2 259.570163
+z
+" clip-path="url(#p222e10f947)" style="fill: #183347; stroke: #183347; stroke-width: 1.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 10.8 301.68
+L 234 301.68
+L 234 267.12
+L 10.8 267.12
+z
+" clip-path="url(#p222e10f947)" style="fill: #ffffff; stroke: #183347; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 10.8 319.68
+L 781.2 319.68
+" clip-path="url(#p222e10f947)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #506676"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #183347; font: 700 13px 'DejaVu Sans'; text-anchor: start" x="10.8" y="24.467188" transform="rotate(-0 10.8 24.467188)">Etap</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #183347; font: 700 13px 'DejaVu Sans'; text-anchor: start" x="267.12" y="24.467188" transform="rotate(-0 267.12 24.467188)">Co sprawdzam</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #183347; font: 700 13px 'DejaVu Sans'; text-anchor: end" x="781.2" y="24.727188" transform="rotate(-0 781.2 24.727188)">Liczba prób</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #183347; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="122.4" y="66.165" transform="rotate(-0 122.4 66.165)">Odpowiedź przegubów</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #183347; font: 12px 'DejaVu Sans'; text-anchor: start" x="267.12" y="66.211875" transform="rotate(-0 267.12 66.211875)">Kiedy kończy się ruch przy zadanej rampie?</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #183347; font: 13px 'DejaVu Sans'; text-anchor: end" x="774" y="66.227188" transform="rotate(-0 774 66.227188)">12 + 12</text>
+   </g>
+   <g id="text_7">
+    <text style="fill: #183347; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="122.4" y="121.39125" transform="rotate(-0 122.4 121.39125)">Pilotaż</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #183347; font: 12px 'DejaVu Sans'; text-anchor: start" x="267.12" y="121.63125" transform="rotate(-0 267.12 121.63125)">W których warunkach zmienia się decyzja?</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #183347; font: 13px 'DejaVu Sans'; text-anchor: end" x="774" y="121.667188" transform="rotate(-0 774 121.667188)">18</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #183347; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="122.4" y="177.024375" transform="rotate(-0 122.4 177.024375)">Seria główna</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #183347; font: 12px 'DejaVu Sans'; text-anchor: start" x="267.12" y="177.07125" transform="rotate(-0 267.12 177.07125)">Czy wynik powraca przy dwóch fazach startu?</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #183347; font: 13px 'DejaVu Sans'; text-anchor: end" x="774" y="177.107188" transform="rotate(-0 774 177.107188)">36</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #183347; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="122.4" y="232.224375" transform="rotate(-0 122.4 232.224375)">Weryfikacja</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #183347; font: 12px 'DejaVu Sans'; text-anchor: start" x="267.12" y="232.27125" transform="rotate(-0 267.12 232.27125)">Co zmienia rozpoczęcie ruchu z przeciwnej strony?</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #183347; font: 13px 'DejaVu Sans'; text-anchor: end" x="774" y="232.547188" transform="rotate(-0 774 232.547188)">12</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #183347; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="122.4" y="287.71125" transform="rotate(-0 122.4 287.71125)">Porównanie A i B</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #183347; font: 12px 'DejaVu Sans'; text-anchor: start" x="267.12" y="287.95125" transform="rotate(-0 267.12 287.95125)">Co zmienia wspólna konwencja współrzędnych?</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #183347; font: 13px 'DejaVu Sans'; text-anchor: end" x="774" y="287.987188" transform="rotate(-0 774 287.987188)">12</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #183347; font: 700 12px 'DejaVu Sans'; text-anchor: start" x="10.8" y="346.224375" transform="rotate(-0 10.8 346.224375)">Osobna próba jednej osi</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #183347; font: 12px 'DejaVu Sans'; text-anchor: start" x="267.12" y="346.27125" transform="rotate(-0 267.12 346.27125)">Które zdjęcia były dostępne pod koniec ruchu?</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #183347; font: 13px 'DejaVu Sans'; text-anchor: end" x="774" y="346.307187" transform="rotate(-0 774 346.307187)">5 par¹</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #183347; font: 11px 'DejaVu Sans'; text-anchor: start" x="10.8" y="375.514219" transform="rotate(-0 10.8 375.514219)">¹ Plan obejmował pięć par. Po powtórzeniach jedna spełniła oba warunki ciągłości.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p222e10f947">
+   <rect x="0" y="0" width="792" height="385.92"/>
+  </clipPath>
+ </defs>
+</svg>

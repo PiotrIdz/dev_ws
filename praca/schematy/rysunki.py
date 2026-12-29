@@ -1,4 +1,4 @@
-"""Schematy do rozdziałów 2 i 3. Uruchomienie nie wymaga ROS."""
+"""Schematy do rozdziałów 2, 3, 5 i 8. Uruchomienie nie wymaga ROS."""
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -216,8 +216,37 @@ def piksele():
     save(fig,'piksele')
 
 
+def doswiadczenia():
+    fig, ax = canvas(536)
+    label(ax, 15, 507, 'Etap', size=13, bold=True, align='left')
+    label(ax, 371, 507, 'Co sprawdzam', size=13, bold=True, align='left')
+    label(ax, 1085, 507, 'Liczba prób', size=13, bold=True, align='right')
+    rows = [
+        ('Odpowiedź przegubów', 'Kiedy kończy się ruch przy zadanej rampie?', '12 + 12'),
+        ('Pilotaż', 'W których warunkach zmienia się decyzja?', '18'),
+        ('Seria główna', 'Czy wynik powraca przy dwóch fazach startu?', '36'),
+        ('Weryfikacja', 'Co zmienia rozpoczęcie ruchu z przeciwnej strony?', '12'),
+        ('Porównanie A i B', 'Co zmienia wspólna konwencja współrzędnych?', '12'),
+    ]
+    for i, (name, question, count) in enumerate(rows):
+        y = 449 - 77*i
+        ax.add_patch(Rectangle((15, y-24), 310, 48, ec=INK, fc='white', lw=1.1))
+        label(ax, 170, y, name, size=12, bold=True)
+        label(ax, 371, y, question, size=12, align='left')
+        label(ax, 1075, y, count, size=13, align='right')
+        if i < 4:
+            arrow(ax, [(170, y-25), (170, y-52)], lw=1.1)
+    line(ax, [(15, 92), (1085, 92)], GREY, 1, '--')
+    label(ax, 15, 60, 'Osobna próba jednej osi', size=12, bold=True, align='left')
+    label(ax, 371, 60, 'Które zdjęcia były dostępne pod koniec ruchu?', size=12, align='left')
+    label(ax, 1075, 60, '5 par¹', size=13, align='right')
+    label(ax, 15, 19, '¹ Plan obejmował pięć par. Po powtórzeniach jedna spełniła oba warunki ciągłości.', size=11, align='left')
+    save(fig, 'doswiadczenia')
+
+
 if __name__ == '__main__':
     geometria()
     petla()
     czas()
     piksele()
+    doswiadczenia()

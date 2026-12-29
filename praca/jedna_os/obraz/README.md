@@ -18,7 +18,7 @@ Różnica położenia między postojami wynosiła 113,07 px. Mediany pięciu pie
 
 ## Interpretacja
 
-W tej serii detektor nie wydaje poleceń. Rejestruję odpowiedź na ten sam zadany obrót azymutu o 0,1 rad. Litery A i B oznaczają tutaj czas rampy 1,50 i 0,75 s. W rozdziale 9.5 tymi literami oznaczono inne porównanie, dotyczące wersji programu. Pierwsza cyfra oznacza numer bloku. Zero to pilotaż. Każdy obrót wykonano w nowej sesji Gazebo.
+W tej serii detektor nie wydaje poleceń. Rejestruję odpowiedź na ten sam zadany obrót azymutu o 0,1 rad. Litery A i B oznaczają tutaj czas rampy 1,50 i 0,75 s. W podrozdziale 8.6 tymi literami oznaczono inne porównanie, dotyczące wersji programu. Pierwsza cyfra oznacza numer bloku. Zero to pilotaż. Każdy obrót wykonano w nowej sesji Gazebo.
 
 Zapisuję ostatni obraz odebrany do 1,80 s od komendy. Porównuję go z ostatnim odebranym do 1,60 s oraz do 1,50 s. W analizie wrażliwości przesuwam wszystkie trzy terminy o ten sam czas. Obraz mógł powstać wcześniej. Różnica położeń między klatkami nie jest odległością od środka kadru, a odstęp między terminami nie jest dokładnym wiekiem obrazu.
 
